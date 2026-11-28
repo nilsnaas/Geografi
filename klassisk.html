@@ -118,7 +118,7 @@
           <a href="kunnskapstre.html?view=tree&kap=3" class="elevated-surface border px-2.5 py-2 rounded-xl text-center font-medium">🌳 Tre (Kap. 3)</a>
           <a href="kunnskapstre.html?view=tree&kap=4" class="elevated-surface border px-2.5 py-2 rounded-xl text-center font-medium">🌳 Tre (Kap. 4)</a>
           <a href="kunnskapstre.html?view=tree&kap=5" class="elevated-surface border px-2.5 py-2 rounded-xl text-center font-medium">🌳 Tre (Kap. 5)</a>
-          <a href="#startside" class="mobile-close-link elevated-surface border px-2.5 py-2 rounded-xl text-center font-medium">🏠 Startside</a>
+          <a href="#startside" class="go-home-btn mobile-close-link elevated-surface border px-2.5 py-2 rounded-xl text-center font-medium">🏠 Startside</a>
           <button type="button" onclick="window.print()" class="col-span-2 bg-emerald-700 text-white px-2.5 py-2 rounded-xl text-center font-semibold">📄 PDF</button>
         </div>
       </div>
@@ -132,7 +132,7 @@
     <aside class="hidden lg:flex panel-surface border rounded-2xl flex-col sticky top-5 max-h-[calc(100vh-2.5rem)] overflow-hidden shadow-lg">
       <!-- Brand + Theme Toggle -->
       <div class="p-4 border-b border-slate-500/15 flex items-center justify-between gap-2 shrink-0">
-        <a href="#startside" class="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity">
+        <a href="#startside" class="go-home-btn flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity">
           <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-serif font-bold text-xs flex items-center justify-center tracking-tight shadow-sm shrink-0">NN</div>
           <div class="min-w-0 leading-tight">
             <p class="text-sm font-bold truncate">Nils sin geografibok</p>
@@ -165,7 +165,7 @@
           <a href="kunnskapstre.html?view=tree&kap=3" class="elevated-surface border hover:border-emerald-500/50 px-2.5 py-2 rounded-xl font-medium text-center transition-colors truncate">🌳 Tre (Kap. 3)</a>
           <a href="kunnskapstre.html?view=tree&kap=4" class="elevated-surface border hover:border-emerald-500/50 px-2.5 py-2 rounded-xl font-medium text-center transition-colors truncate">🌳 Tre (Kap. 4)</a>
           <a href="kunnskapstre.html?view=tree&kap=5" class="elevated-surface border hover:border-emerald-500/50 px-2.5 py-2 rounded-xl font-medium text-center transition-colors truncate">🌳 Tre (Kap. 5)</a>
-          <a href="#startside" class="elevated-surface border hover:border-emerald-500/50 px-2.5 py-2 rounded-xl font-medium text-center transition-colors">🏠 Startside</a>
+          <a href="#startside" class="go-home-btn elevated-surface border hover:border-emerald-500/50 px-2.5 py-2 rounded-xl font-medium text-center transition-colors">🏠 Startside</a>
           <button id="btn-print" type="button" class="col-span-2 bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-2 rounded-xl font-semibold text-center transition-colors">📄 PDF</button>
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
@@ -1371,9 +1371,44 @@
       }
     ];
 
-    const expandedChapters = new Set([3]);
+    const expandedChapters = new Set();
+    let activeChapterView = null; // null = kun startside, 3/4/5 = valgt kapittel
     let activeSectionId = 'startside';
     let readingMode = 'full';
+
+    function openStartPage() {
+      activeChapterView = null;
+      activeSectionId = 'startside';
+      renderClassicContent();
+      renderClassicNav('desktop-nav-list', false);
+      renderClassicNav('mobile-nav-list', true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const progBar = document.getElementById('reading-progress');
+      const progPct = document.getElementById('progress-pct');
+      if (progBar) progBar.style.width = '0%';
+      if (progPct) progPct.textContent = '0 %';
+    }
+
+    function openChapter(chapNum, targetNodeId = null) {
+      const changed = activeChapterView !== chapNum;
+      activeChapterView = chapNum;
+      expandedChapters.add(chapNum);
+      if (targetNodeId) activeSectionId = targetNodeId;
+      else {
+        const ch = BOOK_CHAPTERS.find(c => c.num === chapNum);
+        if (ch) activeSectionId = ch.firstNode;
+      }
+      if (changed) renderClassicContent();
+      renderClassicNav('desktop-nav-list', false);
+      renderClassicNav('mobile-nav-list', true);
+      setTimeout(() => {
+        if (targetNodeId) {
+          document.getElementById(targetNodeId)?.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 20);
+    }
 
     function renderClassicNav(targetId, closeDrawerOnClick = false) {
       const el = document.getElementById(targetId);
@@ -1382,14 +1417,14 @@
       const chaptersHtml = BOOK_CHAPTERS.map(ch => {
         const isOpen = expandedChapters.has(ch.num);
         const groups = CHAPTER_GROUPS.filter(gr => gr.bookChapter === ch.num);
-        const hasActive = groups.some(gr => gr.nodeIds.includes(activeSectionId)) || activeSectionId === ch.id;
+        const hasActive = activeChapterView === ch.num;
 
         const subItemsHtml = groups.map(group => {
           const nodeLinks = group.nodeIds.map(nid => {
             const n = NODES.find(x => x.id === nid);
             if (!n) return '';
-            const isActive = activeSectionId === n.id;
-            return `<a href="#${n.id}" data-target="${n.id}" class="nav-link block w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] transition-colors leading-snug ${isActive ? 'bg-emerald-600 text-white font-semibold' : 'text-sec hover:text-current hover:bg-slate-500/10'}">${n.title}</a>`;
+            const isActive = activeSectionId === n.id && activeChapterView === ch.num;
+            return `<a href="#${n.id}" data-chap="${ch.num}" data-target="${n.id}" class="nav-link block w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] transition-colors leading-snug ${isActive ? 'bg-emerald-600 text-white font-semibold' : 'text-sec hover:text-current hover:bg-slate-500/10'}">${n.title}</a>`;
           }).join('');
           return `
             <div class="pt-1.5">
@@ -1422,105 +1457,91 @@
       el.querySelectorAll('.chap-acc-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const cnum = Number(btn.dataset.chap);
-          if (expandedChapters.has(cnum)) expandedChapters.delete(cnum);
-          else expandedChapters.add(cnum);
-          renderClassicNav('desktop-nav-list', false);
-          renderClassicNav('mobile-nav-list', true);
+          if (activeChapterView !== cnum) {
+            openChapter(cnum);
+          } else {
+            if (expandedChapters.has(cnum)) expandedChapters.delete(cnum);
+            else expandedChapters.add(cnum);
+            renderClassicNav('desktop-nav-list', false);
+            renderClassicNav('mobile-nav-list', true);
+          }
         });
       });
 
-      if (closeDrawerOnClick) {
-        el.querySelectorAll('a.nav-link').forEach(a => {
-          a.addEventListener('click', () => document.getElementById('mobile-drawer').classList.add('hidden'));
+      el.querySelectorAll('a.nav-link').forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const cnum = Number(a.dataset.chap);
+          const tid = a.dataset.target;
+          openChapter(cnum, tid);
+          if (closeDrawerOnClick) document.getElementById('mobile-drawer').classList.add('hidden');
         });
-      }
+      });
     }
 
     function renderClassicContent() {
       const main = document.getElementById('classic-main');
-      const heroSection = `
-        <div class="flex justify-end no-print -mb-4">
+      const topBar = `
+        <div class="flex justify-between items-center gap-3 no-print">
+          <div>
+            ${activeChapterView !== null ? `<button type="button" id="btn-back-start" class="elevated-surface border hover:border-emerald-500/50 px-3 py-1.5 rounded-full text-xs font-medium transition-colors">← Tilbake til startsiden</button>` : ''}
+          </div>
           <a href="https://nilsnaas.github.io/Startside/" class="fagportal-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold shadow-xs transition-colors">📚 Fagportal <span class="text-sec">↗</span></a>
         </div>
-        <section id="startside" class="scroll-mt-header panel-surface border rounded-2xl p-6 sm:p-10 shadow-lg">
-          <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] xl:grid-cols-[270px_1fr] gap-7 lg:gap-10 items-center">
-            <div class="mx-auto md:mx-0">
-              <div class="bg-white p-2 rounded-2xl shadow-2xl">
-                <img src="Images/cover-geografi.jpg" alt="Omslag til Geografi for videregående skole vg2 (LK20) av Nils" class="w-52 sm:w-60 md:w-full rounded-xl object-cover" />
-              </div>
-            </div>
-
-            <div class="space-y-5">
-              <div>
-                <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full mb-3">Fellesfag Vg2 · LK20</span>
-                <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight">Velkommen til Geografi</h1>
-                <p class="text-sm sm:text-base text-sec mt-2.5 leading-relaxed">
-                  Dette er din digitale læringsplattform i geografi. Her utforsker du sammenhenger mellom ytre krefter, norske landformer, vær, klima og lokale eksempler fra Telemark.
-                </p>
-              </div>
-
-              <div class="elevated-surface border rounded-2xl p-4 sm:p-5 space-y-3">
-                <p class="text-xs font-bold uppercase tracking-wider text-current">Slik bruker du boken:</p>
-                <div class="space-y-2.5 text-xs sm:text-sm text-sec leading-relaxed">
-                  <p>
-                    <span class="mr-1.5">📖</span>
-                    <strong class="text-current">Velg kapittel i menyen til venstre:</strong> Klikk på et kapittel for å lese i klassisk bokvisning med begrepsforklaringer, figurer, lokale eksempler og oppgaver.
-                  </p>
-                  <p>
-                    <span class="mr-1.5">🌳</span>
-                    <strong class="text-current">Bytt visningsmåte med Kunnskapstreet:</strong> Ønsker du å se hvordan temaer og prosesser henger sammen på tvers? Klikk på <strong>Kunnskapstreet</strong> i menyen (eller knappen under) for en visuell og interaktiv oversikt.
-                  </p>
-                </div>
-              </div>
-
-              <div class="space-y-2.5 pt-1">
-                <div>
-                  <a href="#n1" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">Start med Kapittel 3: Ytre krefter →</a>
-                </div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <a href="kunnskapstre.html?view=tree&kap=3" class="elevated-surface border border-amber-500/30 hover:border-emerald-500/50 px-4 py-2 rounded-xl text-xs font-semibold transition-colors">🌳 Kunnskapstre (Kap. 3)</a>
-                  <a href="kunnskapstre.html?view=tree&kap=4" class="elevated-surface border border-amber-500/30 hover:border-emerald-500/50 px-4 py-2 rounded-xl text-xs font-semibold transition-colors">🌳 Kunnskapstre (Kap. 4)</a>
-                  <a href="kunnskapstre.html?view=tree&kap=5" class="elevated-surface border border-amber-500/30 hover:border-emerald-500/50 px-4 py-2 rounded-xl text-xs font-semibold transition-colors">🌳 Kunnskapstre (Kap. 5)</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Kapitler i boken -->
-        <section class="space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="font-serif text-xl sm:text-2xl font-bold">Kapitler i boken</h2>
-            <span class="text-xs text-sec">${BOOK_CHAPTERS.length} kapitler tilgjengelig</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${BOOK_CHAPTERS.map(ch => `
-              <a href="#${ch.firstNode}" class="panel-surface border hover:border-emerald-500/50 rounded-2xl p-5 flex flex-col justify-between gap-3 transition-all hover:-translate-y-0.5 shadow-sm">
-                <div>
-                  <div class="flex items-center justify-between gap-2 mb-3">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center">${ch.num}</span>
-                    <span class="text-xs text-sec font-medium">${ch.partsLabel} · Åpne →</span>
-                  </div>
-                  <h3 class="font-serif text-lg font-bold mb-1.5">${ch.title}</h3>
-                  <p class="text-xs sm:text-sm text-sec leading-relaxed">${ch.desc}</p>
-                </div>
-              </a>
-            `).join('')}
-          </div>
-        </section>
       `;
 
-      let prevBookChap = null;
-      const topicSections = NODES.map(n => {
-        const bc = n.bookChapter || 3;
-        const chapBanner = bc !== prevBookChap ? `
-          <div id="kap${bc}" class="scroll-mt-header panel-surface border border-emerald-500/35 rounded-2xl px-6 py-5 shadow-xs">
-            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Kapittel ${bc}</p>
-            <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-1">${bc === 3 ? 'Ytre krefter og landformene i Norge' : bc === 4 ? 'Vær og klima' : 'Klimaendringer'}</h2>
+      if (activeChapterView === null) {
+        main.innerHTML = topBar + `
+          <section id="startside" class="scroll-mt-header panel-surface border rounded-2xl p-6 sm:p-10 shadow-lg">
+            <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] xl:grid-cols-[270px_1fr] gap-7 lg:gap-10 items-center">
+              <div class="mx-auto md:mx-0">
+                <div class="bg-white p-2 rounded-2xl shadow-2xl">
+                  <img src="Images/cover-geografi.jpg" alt="Omslag til Geografi for videregående skole vg2 (LK20) av Nils" class="w-52 sm:w-60 md:w-full rounded-xl object-cover" />
+                </div>
+              </div>
+
+              <div class="space-y-5">
+                <div>
+                  <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full mb-3">Fellesfag Vg2 · LK20</span>
+                  <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight">Velkommen til Geografi</h1>
+                  <p class="text-sm sm:text-base text-sec mt-2.5 leading-relaxed">
+                    Dette er din digitale læringsplattform i geografi. Her utforsker du sammenhenger mellom ytre krefter, norske landformer, vær, klima og lokale eksempler fra Telemark.
+                  </p>
+                </div>
+
+                <div class="elevated-surface border rounded-2xl p-4 sm:p-5 space-y-3">
+                  <p class="text-xs font-bold uppercase tracking-wider text-current">Slik bruker du boken:</p>
+                  <div class="space-y-2.5 text-xs sm:text-sm text-sec leading-relaxed">
+                    <p>
+                      <span class="mr-1.5">📖</span>
+                      <strong class="text-current">Velg kapittel i menyen til venstre:</strong> Klikk på et kapittel for å lese i klassisk bokvisning med begrepsforklaringer, figurer, lokale eksempler og oppgaver.
+                    </p>
+                    <p>
+                      <span class="mr-1.5">🌳</span>
+                      <strong class="text-current">Bytt visningsmåte med Kunnskapstreet:</strong> Ønsker du å se hvordan temaer og prosesser henger sammen på tvers? Klikk på <strong>Kunnskapstreet</strong> i menyen til venstre for en visuell og interaktiv oversikt.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      const chapInfo = BOOK_CHAPTERS.find(c => c.num === activeChapterView);
+      const chapNodes = NODES.filter(n => (n.bookChapter || 3) === activeChapterView);
+      const chapBanner = `
+        <div id="kap${activeChapterView}" class="scroll-mt-header panel-surface border border-emerald-500/35 rounded-2xl px-6 py-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Kapittel ${activeChapterView}</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-1">${chapInfo ? chapInfo.title : ''}</h2>
           </div>
-        ` : '';
-        prevBookChap = bc;
-        return chapBanner + `
+          <a href="kunnskapstre.html?view=tree&kap=${activeChapterView}" class="elevated-surface border hover:border-emerald-500/50 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors">🌳 Åpne Kunnskapstre (Kap. ${activeChapterView}) ↗</a>
+        </div>
+      `;
+
+      const topicSections = chapNodes.map(n => `
         <section id="${n.id}" class="scroll-mt-header panel-surface border rounded-2xl p-6 sm:p-9 shadow-xs space-y-5">
           <div class="border-l-4 border-emerald-500 pl-4">
             <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">${n.part}</span>
@@ -1547,27 +1568,10 @@
             <p><strong>Tenk over:</strong> ${n.reflection}</p>
           </div>
         </section>
-      `;
-      }).join('');
+      `).join('');
 
-      const glossarySection = `
-        <section id="ordliste" class="scroll-mt-header panel-surface border rounded-2xl p-6 sm:p-9 space-y-6">
-          <div class="border-l-4 border-emerald-500 pl-4">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Begreper</span>
-            <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-1">Samlet ordliste</h2>
-          </div>
-          <div class="grid sm:grid-cols-2 gap-4">
-            ${Object.values(GLOSSARY).map(item => `
-              <div class="elevated-surface border rounded-xl p-4">
-                <p class="font-serif font-bold text-base text-emerald-400 mb-1">${item.title}</p>
-                <p class="text-sm text-sec leading-relaxed">${item.definition}</p>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-      `;
-
-      main.innerHTML = heroSection + topicSections + glossarySection;
+      main.innerHTML = topBar + chapBanner + topicSections;
+      document.getElementById('btn-back-start')?.addEventListener('click', openStartPage);
       bindTooltips();
     }
 
@@ -1680,9 +1684,25 @@
     document.getElementById('btn-theme')?.addEventListener('click', toggleTheme);
     document.getElementById('mobile-theme-btn')?.addEventListener('click', toggleTheme);
 
-    renderClassicContent();
-    renderClassicNav('desktop-nav-list', false);
-    renderClassicNav('mobile-nav-list', true);
+    document.querySelectorAll('.go-home-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openStartPage();
+      });
+    });
+
+    const initialHash = window.location.hash.replace('#', '');
+    if (initialHash === 'kap3' || initialHash === 'kap4' || initialHash === 'kap5') {
+      openChapter(Number(initialHash.replace('kap', '')));
+    } else if (initialHash.startsWith('n')) {
+      const hit = NODES.find(x => x.id === initialHash);
+      if (hit) openChapter(hit.bookChapter || 3, hit.id);
+      else { renderClassicContent(); renderClassicNav('desktop-nav-list', false); renderClassicNav('mobile-nav-list', true); }
+    } else {
+      renderClassicContent();
+      renderClassicNav('desktop-nav-list', false);
+      renderClassicNav('mobile-nav-list', true);
+    }
   </script>
 </body>
 </html>
