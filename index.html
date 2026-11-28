@@ -47,6 +47,18 @@
     .panel-surface { background-color: var(--bg-panel); border-color: var(--border-subtle); }
     .elevated-surface { background-color: var(--bg-elevated); border-color: var(--border-subtle); }
     .text-sec { color: var(--text-secondary); }
+    .fagportal-btn {
+      border: 2px solid #38bdf8;
+      background-color: var(--bg-panel);
+      color: var(--text-primary);
+    }
+    .fagportal-btn:hover { background-color: rgba(56, 189, 248, 0.14); }
+    html.light-theme .fagportal-btn {
+      border-color: #2563eb;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    html.light-theme .fagportal-btn:hover { background-color: #eff6ff; }
     .scroll-mt-header { scroll-margin-top: 2rem; }
     .glossary-term {
       font-weight: 700; color: #34d399; border-bottom: 1.5px dotted #10b981;
@@ -1427,6 +1439,9 @@
     function renderClassicContent() {
       const main = document.getElementById('classic-main');
       const heroSection = `
+        <div class="flex justify-end no-print -mb-4">
+          <a href="https://nilsnaas.github.io/" class="fagportal-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold shadow-xs transition-colors">📚 Fagportal <span class="text-sec">↗</span></a>
+        </div>
         <section id="startside" class="scroll-mt-header panel-surface border rounded-2xl p-6 sm:p-10 shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] xl:grid-cols-[270px_1fr] gap-7 lg:gap-10 items-center">
             <div class="mx-auto md:mx-0">

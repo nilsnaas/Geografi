@@ -71,6 +71,18 @@
     }
     html.light-theme .node-glass { background: rgba(255, 255, 255, 0.90); }
     .text-sec { color: var(--text-secondary); }
+    .fagportal-btn {
+      border: 2px solid #38bdf8;
+      background-color: var(--bg-panel);
+      color: var(--text-primary);
+    }
+    .fagportal-btn:hover { background-color: rgba(56, 189, 248, 0.14); }
+    html.light-theme .fagportal-btn {
+      border-color: #2563eb;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    html.light-theme .fagportal-btn:hover { background-color: #eff6ff; }
     .glossary-term {
       font-weight: 700; color: #34d399; border-bottom: 1.5px dotted #10b981;
       padding: 0 2px; border-radius: 3px; cursor: help; transition: background-color 150ms ease;
@@ -148,6 +160,7 @@
       <div id="chapter-filter-bar" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
 
       <div id="tree-switcher-bar" class="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <a href="https://nilsnaas.github.io/" class="fagportal-btn inline-flex items-center gap-1 px-3 py-1 rounded-full font-semibold transition-colors">📚 Fagportal <span class="text-sec">↗</span></a>
         <a href="index.html" class="elevated-surface border hover:border-emerald-500/50 px-2.5 py-1 rounded-lg font-medium transition-colors">🏠 Startside</a>
         <button type="button" data-bookchap="3" class="bookchap-pill px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-600 text-white font-semibold transition-colors">🌳 Tre 1 (Kap. 3)</button>
         <button type="button" data-bookchap="4" class="bookchap-pill px-2.5 py-1 rounded-lg elevated-surface border text-sec hover:text-current font-medium transition-colors">🌳 Tre 2 (Kap. 4)</button>
