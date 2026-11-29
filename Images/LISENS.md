@@ -16,9 +16,11 @@ Alle bilder og illustrasjoner i mappen `Images/` er **egenproduserte** for dette
   - `info-forvitring.jpg`
   - `info-karbonkretslop.jpg`
   - `info-klimaendring-temp.jpg`
+  - `info-klimatilpasning-skien.jpg`
   - `info-kvikkleire.jpg`
   - `info-langskip-brevik.jpg`
   - `info-maringrense.jpg`
+  - `info-milankovic.jpg`
   - `info-nedborstyper.jpg`
   - `info-telemark-geiteryggen.jpg`
   - `info-telemark-jomfruland.jpg`
@@ -28,6 +30,7 @@ Alle bilder og illustrasjoner i mappen `Images/` er **egenproduserte** for dette
   - `info-vindsirkulasjon.jpg`
   - `kalksteinshule.jpg`
   - `klima-bygeskyer.jpg`
+  - `klima-torke-ekstremvaer.jpg`
   - `kvikkleire-skredgrop.jpg`
   - `marin-grense-landbruk.jpg`
   - `nigardsbreen-isbre.jpg`
