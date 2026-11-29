@@ -1119,6 +1119,27 @@
           <p>• <strong>Ekvator (0°):</strong> Sterk oppvarming gir stigende luft, lavtrykk, mye skyer og tropisk regnskog.<br>• <strong>Subtropisk høytrykkssone (ca. 30°):</strong> Lufta synker ned igjen, varmes opp og tørker ut – her ligger verdens store ørkener som Sahara.<br>• <strong>Passatvinder og vestavinder:</strong> Fra 30° blåser <em>passatvindene</em> tilbake mot ekvator, mens mild og fuktig <em>vestavind</em> (bøyd mot høyre av ${g('corioliseffekten', 'corioliseffekten')}) blåser over Atlanterhavet inn mot Norge.<br>• <strong>${g('polarfronten', 'Polarfronten')} og ${g('jetstrommen', 'jetstrømmen')} (ca. 60° N):</strong> Her møter mild vestavind de kalde østlige <em>polarvindene</em>. Det gir ustabilt vær med lavtrykk og høst-/vinterstormer langs norskekysten. Omtrent 10 000 meter oppe blåser den kraftige ${g('jetstrommen', 'jetstrømmen')} fra vest mot øst, som både forsterker lavtrykkene og gjør at fly fra USA til Europa bruker kortere tid enn motsatt vei.</p>
         `,
         caseHtml: `
+          <div class="elevated-surface border rounded-xl p-4 space-y-3 text-sm mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">🎬 Animasjon · Global vindsirkulasjon</p>
+                <p class="text-xs text-sec">Se hvordan varme fra ekvator driver vindbeltene, corioliseffekten og polarfronten mot Norge.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button type="button" class="wind-play-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-500 transition-colors">⏸ Pause</button>
+                <button type="button" data-focus="all" class="wind-focus-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white font-semibold transition-colors">Alle belter</button>
+                <button type="button" data-focus="hadley" class="wind-focus-btn px-2.5 py-1 rounded-lg panel-surface border text-sec hover:text-current transition-colors">Ekvator &amp; Passat</button>
+                <button type="button" data-focus="westerlies" class="wind-focus-btn px-2.5 py-1 rounded-lg panel-surface border text-sec hover:text-current transition-colors">Vestavind &amp; Norge</button>
+                <button type="button" data-focus="polar" class="wind-focus-btn px-2.5 py-1 rounded-lg panel-surface border text-sec hover:text-current transition-colors">Polarfronten</button>
+              </div>
+            </div>
+            <div class="overflow-hidden rounded-xl border border-slate-500/20 bg-[#0b1322]">
+              <canvas class="wind-sim-canvas w-full h-auto block" width="840" height="430"></canvas>
+            </div>
+            <p class="wind-focus-caption text-xs text-sec leading-relaxed">
+              <strong>Alle belter:</strong> Varm luft stiger ved ekvator (0°), synker ved 30° N (ørkenbeltet), strømmer nordøstover som mild vestavind mot Norge, og møter kald polarluft ved 60° N (polarfronten).
+            </p>
+          </div>
           <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Høyden over havet i praksis: Telemark</p>
             <p>Fra <strong>Skien</strong> (nær havnivå) til toppen av <strong>Gaustatoppen</strong> (1883 moh.) er det nesten 1900 høydemeter. Med et temperaturfall på 0,6–1 °C per 100 meter er det ofte <strong>11 til 18 °C kaldere</strong> på toppen enn nede i dalen samme dag.</p>
@@ -1800,6 +1821,7 @@
         });
       }
       bindTooltips();
+      if (typeof initWindAnimations === 'function') initWindAnimations();
     }
 
     document.querySelectorAll('.content-tab').forEach(tab => {
@@ -2216,6 +2238,254 @@
     const urlParams = new URLSearchParams(window.location.search);
     const paramKap = Number(urlParams.get('kap'));
     const initialChap = (paramKap === 3 || paramKap === 4 || paramKap === 5) ? paramKap : 3;
+
+    function initWindAnimations() {
+      if (window._windAnimRaf) cancelAnimationFrame(window._windAnimRaf);
+      const canvases = document.querySelectorAll('.wind-sim-canvas');
+      if (!canvases.length) return;
+
+      const captions = {
+        all: '<strong>Alle belter:</strong> Varm luft stiger ved ekvator (0°), synker ved 30° N (ørkenbeltet), strømmer nordøstover som mild vestavind mot Norge, og møter kald polarluft ved 60° N (polarfronten).',
+        hadley: '<strong>Ekvator &amp; Passat (0°–30° N):</strong> Sterk solinnstråling løfter varm, fuktig luft ved ekvator (regnskog). I høyden strømmer lufta nordover, synker ved 30° N (tørre ørkener som Sahara) og blåser tilbake som passatvind.',
+        westerlies: '<strong>Vestavind &amp; Norge (30°–60° N):</strong> Mild luft fra 30° N bøyes mot høyre av corioliseffekten og blåser over Atlanterhavet som fuktig vestavind rett inn mot norskekysten.',
+        polar: '<strong>Polarfronten (ca. 60° N):</strong> Iskald polarvind fra Nordpolen møter mild vestavind fra sør. Den lette varmlufta presses opp og danner lavtrykk, skyer og frontnedbør.'
+      };
+
+      const instances = Array.from(canvases).map(canvas => {
+        const root = canvas.closest('.elevated-surface');
+        const playBtn = root?.querySelector('.wind-play-btn');
+        const capEl = root?.querySelector('.wind-focus-caption');
+        const focusBtns = root ? Array.from(root.querySelectorAll('.wind-focus-btn')) : [];
+        const state = { canvas, ctx: canvas.getContext('2d'), playing: true, focus: 'all', t: 0 };
+
+        if (playBtn) {
+          playBtn.addEventListener('click', () => {
+            state.playing = !state.playing;
+            playBtn.textContent = state.playing ? '⏸ Pause' : '▶ Spill';
+          });
+        }
+        focusBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.focus = btn.dataset.focus;
+            focusBtns.forEach(b => {
+              const on = b.dataset.focus === state.focus;
+              b.className = on
+                ? 'wind-focus-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white font-semibold transition-colors'
+                : 'wind-focus-btn px-2.5 py-1 rounded-lg panel-surface border text-sec hover:text-current transition-colors';
+            });
+            if (capEl && captions[state.focus]) capEl.innerHTML = captions[state.focus];
+          });
+        });
+        return state;
+      });
+
+      function bezierPoint(p0, p1, p2, t) {
+        const u = 1 - t;
+        return {
+          x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
+          y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y
+        };
+      }
+
+      function drawArrow(ctx, x, y, angle, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(6, 0);
+        ctx.lineTo(-4, -3.8);
+        ctx.lineTo(-2, 0);
+        ctx.lineTo(-4, 3.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function renderFrame() {
+        instances.forEach(inst => {
+          if (inst.playing) inst.t += 0.0045;
+          const ctx = inst.ctx;
+          const W = inst.canvas.width;
+          const H = inst.canvas.height;
+          const t = inst.t;
+          const f = inst.focus;
+
+          // Bakgrunn
+          ctx.clearRect(0, 0, W, H);
+          const bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, '#09111f');
+          bg.addColorStop(1, '#101d33');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+
+          // Tittel
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 16px Inter, system-ui, sans-serif';
+          ctx.fillText('Global vindsirkulasjon (nordlige halvkule)', 24, 30);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '12px Inter, system-ui, sans-serif';
+          ctx.fillText('Corioliseffekten bøyer vinden mot høyre · Varme transporteres fra ekvator mot polene', 24, 49);
+
+          // Halvkule
+          const cx = 310, cy = 380, R = 285;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, Math.PI, 0, false);
+          ctx.closePath();
+          const globeGrad = ctx.createRadialGradient(cx, cy - 80, 40, cx, cy, R);
+          globeGrad.addColorStop(0, '#164e63');
+          globeGrad.addColorStop(1, '#0c2d48');
+          ctx.fillStyle = globeGrad;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.clip();
+
+          // Forenklet Europa/Norge og Afrika-kontinent på halvkulen
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.20)';
+          ctx.beginPath(); // Afrika / Sahara
+          ctx.ellipse(340, 325, 95, 58, 0.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath(); // Europa / Norge
+          ctx.moveTo(275, 225); ctx.quadraticCurveTo(320, 175, 365, 162);
+          ctx.quadraticCurveTo(385, 185, 355, 225); ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#86efac';
+          ctx.font = 'bold 11px Inter, system-ui, sans-serif';
+          ctx.fillText('Norge', 332, 186);
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText('Sahara', 325, 308);
+
+          // Breddegradslinjer
+          const y30 = cy - R * Math.sin(Math.PI / 6);
+          const y60 = cy - R * Math.sin(Math.PI / 3);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+          ctx.setLineDash([5, 5]);
+          ctx.lineWidth = 1.2;
+          [y30, y60].forEach(y => { ctx.beginPath(); ctx.moveTo(cx - R, y); ctx.lineTo(cx + R, y); ctx.stroke(); });
+          ctx.setLineDash([]);
+
+          // Polarfront-sone
+          ctx.strokeStyle = f === 'polar' || f === 'all' ? 'rgba(248, 113, 113, 0.8)' : 'rgba(248, 113, 113, 0.25)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let x = cx - 170; x <= cx + 170; x += 10) {
+            const wy = y60 + Math.sin(x * 0.05 + t * 5) * 4;
+            if (x === cx - 170) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+          }
+          ctx.stroke();
+
+          // Vindbaner + animerte partikler
+          const tracks = [
+            { group: 'hadley', color: '#fbbf24', p0: {x: 205, y: y30 + 6}, p1: {x: 185, y: 315}, p2: {x: 145, y: cy - 12} },
+            { group: 'hadley', color: '#fbbf24', p0: {x: 325, y: y30 + 6}, p1: {x: 300, y: 315}, p2: {x: 258, y: cy - 12} },
+            { group: 'hadley', color: '#fbbf24', p0: {x: 445, y: y30 + 6}, p1: {x: 418, y: 315}, p2: {x: 375, y: cy - 12} },
+            { group: 'westerlies', color: '#34d399', p0: {x: 165, y: y30 - 6}, p1: {x: 205, y: 195}, p2: {x: 255, y: y60 + 8} },
+            { group: 'westerlies', color: '#34d399', p0: {x: 280, y: y30 - 6}, p1: {x: 318, y: 195}, p2: {x: 365, y: y60 + 8} },
+            { group: 'westerlies', color: '#34d399', p0: {x: 395, y: y30 - 6}, p1: {x: 432, y: 195}, p2: {x: 472, y: y60 + 8} },
+            { group: 'polar', color: '#38bdf8', p0: {x: 270, y: 108}, p1: {x: 245, y: 122}, p2: {x: 215, y: y60 - 6} },
+            { group: 'polar', color: '#38bdf8', p0: {x: 350, y: 108}, p1: {x: 325, y: 122}, p2: {x: 295, y: y60 - 6} },
+            { group: 'polar', color: '#38bdf8', p0: {x: 415, y: 112}, p1: {x: 392, y: 124}, p2: {x: 368, y: y60 - 6} }
+          ];
+
+          tracks.forEach(tr => {
+            const active = f === 'all' || f === tr.group;
+            ctx.strokeStyle = tr.color;
+            ctx.globalAlpha = active ? 0.25 : 0.06;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tr.p0.x, tr.p0.y);
+            ctx.quadraticCurveTo(tr.p1.x, tr.p1.y, tr.p2.x, tr.p2.y);
+            ctx.stroke();
+
+            for (let k = 0; k < 3; k++) {
+              const prog = (t + k / 3) % 1;
+              const pt = bezierPoint(tr.p0, tr.p1, tr.p2, prog);
+              const pt2 = bezierPoint(tr.p0, tr.p1, tr.p2, Math.min(1, prog + 0.02));
+              const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x);
+              drawArrow(ctx, pt.x, pt.y, ang, tr.color, active ? 0.95 : 0.15);
+            }
+            ctx.globalAlpha = 1;
+          });
+
+          ctx.restore();
+
+          // Etiketter rundt halvkulen
+          ctx.font = 'bold 11px Inter, system-ui, sans-serif';
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText('0° Ekvator (L)', 14, cy + 4);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText('30° N (H)', 42, y30 + 4);
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillText('60° N Polarfront', 92, y60 + 4);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillText('90° Nordpolen (H)', cx - 50, cy - R - 10);
+
+          // Beltenavn på halvkulen
+          ctx.font = 'bold 11.5px Inter, system-ui, sans-serif';
+          ctx.fillStyle = f === 'hadley' || f === 'all' ? '#fde047' : 'rgba(253,224,71,0.3)';
+          ctx.fillText('Passatvinder', 210, 315);
+          ctx.fillStyle = f === 'westerlies' || f === 'all' ? '#6ee7b7' : 'rgba(110,231,183,0.3)';
+          ctx.fillText('Vestavinder', 235, 200);
+          ctx.fillStyle = f === 'polar' || f === 'all' ? '#7dd3fc' : 'rgba(125,211,252,0.3)';
+          ctx.fillText('Polarvinder', 278, 122);
+
+          // Høyre side: Sirkulasjonsceller i tverrsnitt
+          const cellX = 635;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(615, 74, 205, 330, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 12px Inter, system-ui, sans-serif';
+          ctx.fillText('Sirkulasjon i høyden', cellX, 98);
+
+          const cells = [
+            { name: 'Polarcellen (60°–90°)', yTop: 112, yBot: 185, dir: -1, color: '#38bdf8', active: f === 'all' || f === 'polar', note: 'Kald luft synker ved polen' },
+            { name: 'Vestavind / Ferrel (30°–60°)', yTop: 202, yBot: 278, dir: 1, color: '#34d399', active: f === 'all' || f === 'westerlies', note: 'Stiger ved polarfronten' },
+            { name: 'Hadleycellen (0°–30°)', yTop: 295, yBot: 374, dir: -1, color: '#fbbf24', active: f === 'all' || f === 'hadley', note: 'Stiger ved ekvator, synker 30°' }
+          ];
+
+          cells.forEach(c => {
+            ctx.globalAlpha = c.active ? 1 : 0.28;
+            ctx.fillStyle = c.color;
+            ctx.font = 'bold 10.5px Inter, system-ui, sans-serif';
+            ctx.fillText(c.name, cellX, c.yTop + 4);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px Inter, system-ui, sans-serif';
+            ctx.fillText(c.note, cellX, c.yBot + 14);
+
+            const rx = cellX + 18, rw = 150, ry = c.yTop + 14, rh = c.yBot - c.yTop - 18;
+            ctx.strokeStyle = c.color;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(rx, ry, rw, rh);
+
+            for (let k = 0; k < 4; k++) {
+              let p = (t * 0.9 + k / 4) % 1;
+              if (c.dir < 0) p = 1 - p;
+              const per = p * 4;
+              let px, py, ang;
+              if (per < 1) { px = rx + rw * per; py = ry; ang = 0; }
+              else if (per < 2) { px = rx + rw; py = ry + rh * (per - 1); ang = Math.PI / 2; }
+              else if (per < 3) { px = rx + rw * (1 - (per - 2)); py = ry + rh; ang = Math.PI; }
+              else { px = rx; py = ry + rh * (1 - (per - 3)); ang = -Math.PI / 2; }
+              if (c.dir < 0) ang += Math.PI;
+              drawArrow(ctx, px, py, ang, c.color, 1);
+            }
+            ctx.globalAlpha = 1;
+          });
+        });
+        window._windAnimRaf = requestAnimationFrame(renderFrame);
+      }
+      renderFrame();
+    }
     setLeftView('tree');
     switchBookChapter(initialChap);
     setTimeout(fitOverview, 50);
