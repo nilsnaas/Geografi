@@ -1,8 +1,27 @@
-# Bildelisens – Geografi (Kapittel 3)
+# Bildelisens – Geografi (Kapittel 3, 4 og 5)
 
-Alle bilder og illustrasjoner i mappen `Images/` er **egenproduserte** for dette undervisningsopplegget og har **åpen lisens (CC0 1.0 Public Domain / CC BY 4.0)**:
+Alle egenproduserte illustrasjoner, diagrammer og omslag i `Images/` har **åpen lisens (CC0 1.0 Public Domain / CC BY 4.0)**, mens de ekte fotografiene i Kapittel 3 (`ekte-*.jpg`) er hentet fra Wikimedia Commons med åpne Creative Commons-lisenser (CC0 / CC BY / CC BY-SA). Gamle AI-genererte landskapsbilder er tatt vare på i mappen `Images/`.
 
-- **Fotorealistiske landskaps- og naturillustrasjoner (`.jpg`):** AI-generert direkte for denne læreboka uten opphavsrettslige begrensninger:
+- **Ekte fotografier i Kapittel 3 (`ekte-*.jpg`, Wikimedia Commons):**
+  - `ekte-delta.jpg` — Mackenzie Delta (CC BY-SA 2.0, Wikimedia Commons)
+  - `ekte-flom.jpg` — Flom i Glomma ved Refset (CC BY-SA 2.0, Wikimedia Commons)
+  - `ekte-frostforvitring.jpg` — Rondane steinur (CC BY-SA 4.0, Øyvind Holmstad)
+  - `ekte-gaustatoppen.jpg` — Gaustatoppen, Telemark (CC BY-SA 3.0, Calxibe)
+  - `ekte-gjerdrum.jpg` — Kvikkleireskredet i Gjerdrum (CC BY-SA 4.0, Tommy Gildseth)
+  - `ekte-kalksteinshule.jpg` — Grønligrotta, Rana (CC BY-SA 4.0, Ranværing)
+  - `ekte-lysefjorden.jpg` — Lysefjorden (CC BY-SA 4.0, Carsten Steger)
+  - `ekte-meander.jpg` — Meanderelv (CC0 1.0, Gary Houston)
+  - `ekte-nigardsbreen.jpg` — Nigardsbreen 2021 (CC BY-SA 4.0, Daragon Photos)
+  - `ekte-norsjo.jpg` — Norsjø i Midt-Telemark (CC BY-SA 3.0, Helge Høifødt)
+  - `ekte-rognstranda.jpg` — Rognstranda i Bamble, Telemark (CC BY-SA 3.0, Bjoertvedt)
+  - `ekte-romerike.jpg` — Romerike fra lufta (CC BY-SA 2.0, Wikimedia Commons)
+  - `ekte-romsdalen.jpg` — Romsdalen og Trolltindene (CC BY-SA 3.0, Ximonic)
+  - `ekte-sautso.jpg` — Alta canyon / Sautso (CC BY-SA 4.0, Afoxens)
+  - `ekte-trykkavlastning.jpg` — Lembert Dome granitt (CC BY-SA 2.0, Wikimedia Commons)
+  - `ekte-vega.jpg` — Vega, Helgelandskysten (CC BY 3.0, Wikimedia Commons)
+  - `ekte-voringsfossen.jpg` — Vøringsfossen, Eidfjord (CC BY-SA 4.0, Netha Hussain)
+
+- **Egenproduserte illustrasjoner, infografikker og arkiverte AI-bilder (`.jpg`):** AI-generert direkte for denne læreboka uten opphavsrettslige begrensninger:
   - `cover-geografi.jpg`
   - `flom-elveslette.jpg`
   - `frostforvitring-fjell.jpg`
