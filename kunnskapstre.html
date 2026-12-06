@@ -162,6 +162,7 @@
       <div id="tree-switcher-bar" class="flex flex-wrap items-center gap-1.5 text-[11px]">
         <a href="https://nilsnaas.github.io/Startside/" class="fagportal-btn inline-flex items-center gap-1 px-3 py-1 rounded-full font-semibold transition-colors">📚 Fagportal <span class="text-sec">↗</span></a>
         <a href="index.html" class="elevated-surface border hover:border-emerald-500/50 px-2.5 py-1 rounded-lg font-medium transition-colors">🏠 Startside</a>
+        <button type="button" data-bookchap="0" class="bookchap-pill px-2.5 py-1 rounded-lg elevated-surface border text-sec hover:text-current font-medium transition-colors">🌳 Tre 0 (Kap. 0)</button>
         <button type="button" data-bookchap="3" class="bookchap-pill px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-600 text-white font-semibold transition-colors">🌳 Tre 1 (Kap. 3)</button>
         <button type="button" data-bookchap="4" class="bookchap-pill px-2.5 py-1 rounded-lg elevated-surface border text-sec hover:text-current font-medium transition-colors">🌳 Tre 2 (Kap. 4)</button>
         <button type="button" data-bookchap="5" class="bookchap-pill px-2.5 py-1 rounded-lg elevated-surface border text-sec hover:text-current font-medium transition-colors">🌳 Tre 3 (Kap. 5)</button>
@@ -177,7 +178,7 @@
     <aside id="sidebar-pane" class="panel-surface border rounded-2xl flex flex-col min-h-[260px] lg:min-h-0 overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-500/15 flex items-center justify-between gap-2 shrink-0">
         <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Innhold · Kapittel 3 &amp; 4</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Innhold · Kapittel 0, 3, 4 &amp; 5</p>
           <p id="sidebar-progress-text" class="text-xs text-sec mt-0.5">0 / 21 utforsket</p>
         </div>
         <button id="btn-toggle-all-chapters" type="button" class="elevated-surface border px-2.5 py-1 rounded-lg text-[11px] font-medium text-sec hover:text-current transition-colors">Lukk alle</button>
@@ -402,12 +403,288 @@
       'havforsuring': { title: 'Havforsuring', definition: 'At havvannet blir surere når det tar opp store mengder CO₂ fra atmosfæren, noe som gjør det vanskelig for organismer med kalkskall og korallrev å overleve.' },
       'klimatilpasning': { title: 'Klimatilpasning', definition: 'Tiltak og løsninger i samfunnet for å begrense skader fra klimaendringene, som flomsonekart, flomvern, overvannshåndtering og naturbaserte grøntområder.' },
       'parisavtalen': { title: 'Parisavtalen', definition: 'Den globale klimaavtalen fra 2015 (194 land) som har som mål å begrense oppvarmingen til godt under 2 °C, helst 1,5 °C, og gjøre verden klimanøytral.' },
-      'karbonfangst': { title: 'Karbonfangst (CCS / Langskip)', definition: 'Teknologi for å fange CO₂ fra industri før gassen slipper ut i lufta, frakte den og lagre den permanent dypt under havbunnen – som ved Heidelberg Materials i Brevik.' }
+      'karbonfangst': { title: 'Karbonfangst (CCS / Langskip)', definition: 'Teknologi for å fange CO₂ fra industri før gassen slipper ut i lufta, frakte den og lagre den permanent dypt under havbunnen – som ved Heidelberg Materials i Brevik.' },
+      'geo01-02': { title: 'Læreplan GEO01-02', definition: 'Den nasjonale læreplanen i geografi fellesfag (LK20), fastsatt av Kunnskapsdepartementet 15.11.2019 og gjeldende fra 01.08.2020 for Vg1 studiespesialisering og Vg2 yrkesfag/studieforberedende.' },
+      'kjerneelement': { title: 'Kjerneelementer', definition: 'Det mest sentrale faglige innholdet som elevene må lære for å kunne mestre og bruke faget. Geografi har tre kjerneelementer.' },
+      'baerekraftig-utvikling': { title: 'Bærekraftig utvikling', definition: 'Utvikling som dekker dagens behov uten å ødelegge mulighetene for framtidige generasjoner, der sosiale, økonomiske og miljømessige forhold ses i sammenheng.' },
+      'kompetansemal': { title: 'Kompetansemål', definition: 'Mål for hva eleven skal kunne ved avslutningen av opplæringen i geografi. Læreplanen GEO01-02 har 8 kompetansemål.' },
+      'underveisvurdering': { title: 'Underveisvurdering', definition: 'Løpende vurdering og veiledning underveis i skoleåret som skal fremme læring, utvikle kompetanse og gi eleven mulighet til å medvirke og prøve seg fram.' },
+      'standpunktkarakter': { title: 'Standpunktkarakter', definition: 'Sluttvurderingen i faget som settes ved avslutningen av opplæringen på bakgrunn av den samlede kompetansen eleven har vist i ulike sammenhenger.' },
+      'sapmi': { title: 'Sápmi / Sábme / Sáepmie', definition: 'Det tradisjonelle samiske bosettingsområdet på tvers av Norge, Sverige, Finland og Kolahalvøya, der samspillet mellom natur og menneske er en viktig del av kultur og levemåte.' }
     };
 
     const g = (term, label) => `<button type="button" class="glossary-term" data-term="${term}">${label}</button>`;
 
     const NODES = [
+      {
+        id: 'n0_1', bookChapter: 0, chapter: 'laereplan-grunnlag', type: 'hovedstamme', icon: '🧭',
+        x: 540, y: 720, parents: [],
+        period: 'Kapittel 0 · Del 0.1',
+        part: 'Læreplan (GEO01-02)',
+        title: '0.1 Fagets relevans, verdier & kjerneelementer',
+        subtitle: 'Hvorfor vi har geografi i skolen, og de tre kjerneelementene i læreplanen GEO01-02',
+        image: '',
+        caption: '',
+        enkel: `
+          <p><strong>Geografi</strong> handler om samspillet mellom natur og mennesker. Faget skal hjelpe deg å se sammenhenger mellom ressursbruk, natur, miljø og samfunn – og hvilke konsekvenser naturskapte og menneskeskapte endringer har for oss.</p>
+          <p>I følge ${g('geo01-02', 'læreplanen GEO01-02')} skal du utforske lokale og globale problemstillinger, utvikle miljøbevissthet og lære hvordan samspillet mellom natur og menneske også er en del av ${g('sapmi', 'samisk kultur og levemåte')}.</p>
+          <p>Faget bygger på tre ${g('kjerneelement', 'kjerneelementer')}: <strong>1) Utforsking og geografiske metoder</strong>, <strong>2) Naturgitt og menneskeskapt rom</strong> og <strong>3) Bærekraftig utvikling og globalisering</strong>.</p>
+        `,
+        full: `
+          <div class="elevated-surface border rounded-xl p-4 space-y-2 mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Fastsatt læreplan · Kunnskapsløftet 2020 (LK20)</span>
+              <span class="text-xs text-sec">Kode: <strong>GEO01-02</strong> · Gjeldende fra 01.08.2020</span>
+            </div>
+            <p class="text-sm leading-relaxed">Læreplanen i geografi fellesfag ble fastsatt av Kunnskapsdepartementet 15.11.2019 (eksamensordning 29.06.2020). Faget skal gjøre deg til en deltakende medborger med utforskertrang, kritisk tenkning, etisk bevissthet og vilje til å tenke og handle bærekraftig.</p>
+          </div>
+          <p><strong>Fagets relevans og sentrale verdier:</strong> Geografi er et sentralt fag for å forstå samspillet mellom natur og mennesker. Du skal se sammenhenger mellom ressursbruk, natur, miljø og samfunn, og hvilke konsekvenser naturskapte endringer har for menneskene. Faget skal også gi innsikt i og forståelse av på hvilken måte samspillet mellom natur og menneske er en del av ${g('sapmi', 'samisk kultur og levemåte')}.</p>
+          <h4 class="font-serif text-lg font-bold mt-4 mb-2">De tre kjerneelementene i geografi</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="elevated-surface border border-emerald-500/30 rounded-xl p-4 space-y-1.5">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Kjerneelement 1</p>
+              <h5 class="font-serif font-bold text-base">Utforsking og geografiske metoder</h5>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed">Utforske, gjennomføre undersøkelser og være aktivt skapende med utgangspunkt i nærmiljøet ditt. Bruke informasjon fra ulike typer kilder og kritisk vurdere hvor pålitelige og relevante de er.</p>
+            </div>
+            <div class="elevated-surface border border-sky-500/30 rounded-xl p-4 space-y-1.5">
+              <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Kjerneelement 2</p>
+              <h5 class="font-serif font-bold text-base">Naturgitt og menneskeskapt rom</h5>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed">Forstå sammenhenger mellom natur og samfunn som rammer for livsgrunnlag og levekår. Utvikle forståelse av geografisk mangfold og identifisere likheter og forskjeller mellom ulike geografiske nivåer.</p>
+            </div>
+            <div class="elevated-surface border border-amber-500/30 rounded-xl p-4 space-y-1.5">
+              <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Kjerneelement 3</p>
+              <h5 class="font-serif font-bold text-base">Bærekraftig utvikling og globalisering</h5>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed">Vurdere bakgrunn for, konsekvenser av og handlingsalternativ for ${g('baerekraftig-utvikling', 'bærekraftig utvikling')}. Drøfte spenningene mellom sosiale, miljømessige og økonomiske aspekter på ulike geografiske nivåer.</p>
+            </div>
+          </div>
+        `,
+        caseHtml: `
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Spørsmål til oppstart i klassen</p>
+            <p class="text-sm leading-relaxed">Se rundt deg i lokalmiljøet ditt: Hva er <strong>naturgitt</strong> (fjell, elver, klima, jordsmonn), og hva er <strong>menneskeskapt</strong> (byer, jordbruk, vannkraft, veier)? Hvordan påvirker disse to hverandre der du bor?</p>
+          </div>
+        `,
+        goal: 'Forstå hva geografifaget handler om, og kjenne til de tre kjerneelementene i GEO01-02.',
+        reflection: 'Hvorfor er det viktig å kunne vurdere både miljømessige, sosiale og økonomiske sider når vi diskuterer areal- og ressursbruk?',
+        quiz: {
+          q: 'Hvilke tre kjerneelementer utgjør kjernen i læreplanen i geografi (GEO01-02)?',
+          options: [
+            'Utforsking og geografiske metoder, Naturgitt og menneskeskapt rom, og Bærekraftig utvikling og globalisering',
+            'Politikk og demokrati, Økonomi og handel, og Historisk utvikling',
+            'Kun kartlesing, geologi og meteorologi'
+          ],
+          correct: 0,
+          explain: 'De tre kjerneelementene i GEO01-02 er Utforsking og geografiske metoder, Naturgitt og menneskeskapt rom, og Bærekraftig utvikling og globalisering.'
+        }
+      },
+      {
+        id: 'n0_2', bookChapter: 0, chapter: 'laereplan-ferdigheter', type: 'fordypning', icon: '🛠️',
+        x: 310, y: 500, parents: ['n0_1'],
+        period: 'Kapittel 0 · Del 0.2',
+        part: 'Læreplan (GEO01-02)',
+        title: '0.2 Tverrfaglig tema & grunnleggende ferdigheter',
+        subtitle: 'Bærekraftig utvikling og de fem ferdighetene du trener på i geografi',
+        image: '',
+        caption: '',
+        enkel: `
+          <p>I geografi har det tverrfaglige temaet ${g('baerekraftig-utvikling', 'bærekraftig utvikling')} en sentral plass. Her lærer du om årsaker til og konsekvenser av klimaendringer, fordeling og bruk av ressurser, arealbruk, globalisering og teknologisk utvikling.</p>
+          <p>I tillegg skal du trene på fem <strong>grunnleggende ferdigheter</strong> gjennom hele faget: muntlige ferdigheter, å kunne skrive, å kunne lese, å kunne regne og digitale ferdigheter (som digitale kart og digital kildekritikk).</p>
+        `,
+        full: `
+          <div class="elevated-surface border border-emerald-500/30 rounded-xl p-4 space-y-2 mb-4">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Tverrfaglig tema</p>
+            <h4 class="font-serif text-lg font-bold">🌱 Bærekraftig utvikling</h4>
+            <p class="text-sm leading-relaxed">I geografifaget handler bærekraftig utvikling om at du skal utvikle kunnskap om årsaker til og konsekvenser av klimaendringer og fordeling og bruk av ressurser nå og i framtiden. Du skal lære hvilke konsekvenser endringer i lokalisering av næringsliv, arealbruk, økt globalisering og teknologisk utvikling kan ha for natur og mennesker – og se <strong>sosiale, økonomiske og miljømessige forhold i sammenheng</strong>.</p>
+          </div>
+          <h4 class="font-serif text-lg font-bold mb-2">Fem grunnleggende ferdigheter i geografi</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="elevated-surface border rounded-xl p-3.5 space-y-1">
+              <p class="font-bold">🗣️ Muntlige ferdigheter</p>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed">Presentere eget arbeid med geografiske temaer, forklare og drøfte problemstillinger ved å argumentere, lytte og gi respons.</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-3.5 space-y-1">
+              <p class="font-bold">✍️ Å kunne skrive</p>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed">Utforme faglige tekster, strukturere tanker, dokumentere observasjoner, drøfte og vurdere geografiske forhold, og bruke og vise til kilder.</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-3.5 space-y-1">
+              <p class="font-bold">📖 Å kunne lese</p>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed">Utforske, tolke og reflektere over tekster, kart, bilder, figurer og statistikk. Velge kilder bevisst og skille mellom meninger, fakta og påstander.</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-3.5 space-y-1">
+              <p class="font-bold">🔢 Å kunne regne</p>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed">Innhente, arbeide med, tolke, sammenligne og vurdere tallmateriale, tabeller og grafiske framstillinger for å forstå og begrunne geografiske sammenhenger.</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-3.5 space-y-1 sm:col-span-2">
+              <p class="font-bold">💻 Digitale ferdigheter</p>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed">Bruke digitale ressurser til å finne, behandle og navigere i digitale kilder – inkludert <strong>digitale kart</strong> –, utøve digital kildekritikk og lage geografiske illustrasjoner og faglige produkter.</p>
+            </div>
+          </div>
+        `,
+        caseHtml: `
+          <div class="bg-sky-500/10 border border-sky-500/30 rounded-xl p-4 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Slik trener du i denne boka</p>
+            <p class="text-sm leading-relaxed">Når du leser klimagrafer i kapittel 4 og 5 trener du på <strong>å kunne regne</strong> og <strong>lese figurer</strong>. Når du utforsker kart og lokale eksempler fra Telemark og Norge trener du på <strong>digitale ferdigheter</strong> og <strong>muntlig/skriftlig argumentasjon</strong>.</p>
+          </div>
+        `,
+        goal: 'Kjenne til det tverrfaglige temaet bærekraftig utvikling og hvordan de fem grunnleggende ferdighetene brukes i geografi.',
+        reflection: 'Hva vil det si å «skille mellom meninger, fakta og påstander» når du leser om klimaendringer eller arealbruk i mediene?',
+        quiz: {
+          q: 'Hvilket tverrfaglig tema er spesifikt løftet fram i læreplanen for geografi (GEO01-02)?',
+          options: [
+            'Bærekraftig utvikling',
+            'Kun folkehelse og livsmestring',
+            'Kun fremmedspråk og kultur'
+          ],
+          correct: 0,
+          explain: 'I geografi fellesfag er det tverrfaglige temaet «Bærekraftig utvikling» sentralt, der sosiale, økonomiske og miljømessige forhold ses i sammenheng.'
+        }
+      },
+      {
+        id: 'n0_3', bookChapter: 0, chapter: 'laereplan-mal', type: 'hovedstamme', icon: '🎯',
+        x: 770, y: 500, parents: ['n0_1'],
+        period: 'Kapittel 0 · Del 0.3',
+        part: 'Læreplan (GEO01-02)',
+        title: '0.3 De 8 kompetansemålene i geografi',
+        subtitle: 'Alt du skal kunne ved avslutningen av opplæringen – og hvor du finner det i boka',
+        image: '',
+        caption: '',
+        enkel: `
+          <p>Læreplanen har åtte ${g('kompetansemal', 'kompetansemål')} som beskriver hva du skal kunne når du er ferdig med geografi:</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm">
+            <li>Utforske og presentere geografiske forhold ved å bruke ulike kilder, inkludert kart</li>
+            <li>Gjøre rede for indre og ytre krefter, landskap og ressursutnyttelse</li>
+            <li>Drøfte interesser knyttet til ressurs- og arealbruk i Norge, ${g('sapmi', 'Sápmi/Sábme/Sáepmie')} og nordområdene</li>
+            <li>Reflektere over egen ressursbruk og Norges ressursbruk i et globalt, bærekraftig perspektiv</li>
+            <li>Utforske hva klimaendringer betyr for natur og samfunn lokalt, regionalt og globalt</li>
+            <li>Gjøre rede for årsaker til og konsekvenser av en aktuell natur- eller miljøkatastrofe</li>
+            <li>Gjøre rede for demografiske endringer og drøfte ulike levekår i verden</li>
+            <li>Gjennomføre et feltarbeid for å undersøke og presentere geografiske forhold</li>
+          </ul>
+        `,
+        full: `
+          <p class="text-sm text-sec mb-3">Mål for opplæringen i <strong>GEO01-02</strong> er at eleven skal kunne:</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">Mål 1 · Kilder &amp; kart</span>
+              <p class="font-medium leading-snug">Utforske og presentere geografiske forhold og prosesser ved å bruke ulike kilder, inkludert kart.</p>
+              <p class="text-xs text-sec">Brukes gjennomgående i hele boka (Kap. 3–5 og feltarbeid).</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">Mål 2 · Landskap &amp; ressurser</span>
+              <p class="font-medium leading-snug">Gjøre rede for hvordan indre og ytre krefter har dannet ulike landskap, og utforske og gi eksempler på hvordan menneskene som bor der, kan utnytte ressursene.</p>
+              <p class="text-xs text-sec">Dekkes særlig i <strong>Kapittel 3 · Ytre krefter</strong> (forvitring, elver, isbreer, marin leire).</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400">Mål 3 · Arealbruk &amp; Sápmi</span>
+              <p class="font-medium leading-snug">Drøfte ulike interesser knyttet til ressurs- og arealbruk i Norge, Sápmi/Sábme/Sáepmie og nordområdene.</p>
+              <p class="text-xs text-sec">Interessekonflikter om natur, energi, reindrift, gruvedrift og vern.</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400">Mål 4 · Bærekraftig ressursbruk</span>
+              <p class="font-medium leading-snug">Reflektere over sin egen ressursbruk og ressursbruken i Norge i et globalt og bærekraftig perspektiv.</p>
+              <p class="text-xs text-sec">Kobles bl.a. til forbruk, utslipp og løsninger i <strong>Kapittel 5</strong>.</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400">Mål 5 · Vær &amp; klimaendringer</span>
+              <p class="font-medium leading-snug">Utforske hva endringer i klimaet betyr for natur og samfunn lokalt, regionalt eller globalt.</p>
+              <p class="text-xs text-sec">Hovedtema i <strong>Kapittel 4 · Vær og klima</strong> og <strong>Kapittel 5 · Klimaendringer</strong>.</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400">Mål 6 · Natur- og miljøkatastrofer</span>
+              <p class="font-medium leading-snug">Utforske og gjøre rede for årsakene til en aktuell natur- eller miljøkatastrofe og konsekvenser for mennesker, samfunn og natur.</p>
+              <p class="text-xs text-sec">Dekkes i <strong>Kapittel 3.5 (Skred og ras)</strong> og <strong>Kapittel 5.3 (Ekstremvær)</strong>.</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-400">Mål 7 · Demografi &amp; levekår</span>
+              <p class="font-medium leading-snug">Gjøre rede for årsaker til demografiske endringer og drøfte ulike levekår i forskjellige deler av verden.</p>
+              <p class="text-xs text-sec">Befolkningsutvikling, migrasjon, alderssammensetning og globale forskjeller.</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">Mål 8 · Feltarbeid</span>
+              <p class="font-medium leading-snug">Gjennomføre et feltarbeid for å undersøke og presentere geografiske forhold.</p>
+              <p class="text-xs text-sec">Praktisk observasjon, datainnsamling og kartfesting i nærmiljøet.</p>
+            </div>
+          </div>
+        `,
+        caseHtml: `
+          <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Tips: Bruk verbene i kompetansemålene!</p>
+            <p class="text-sm leading-relaxed">Legg merke til hva målene ber deg gjøre: <strong>gjøre rede for</strong> (forklare grundig med fagbegreper), <strong>utforske</strong> (undersøke med kilder/kart), <strong>drøfte</strong> (se flere sider og interesser mot hverandre) og <strong>reflektere</strong> (vurdere egne og samfunnets valg).</p>
+          </div>
+        `,
+        goal: 'Ha full oversikt over alle 8 kompetansemålene i GEO01-02 og hvordan de henger sammen med bokas kapitler.',
+        reflection: 'Hvilket av de åtte kompetansemålene gleder du deg mest til å jobbe med – og hvorfor?',
+        quiz: {
+          q: 'Hvor mange kompetansemål har læreplanen i geografi fellesfag (GEO01-02)?',
+          options: [
+            '8 kompetansemål',
+            '4 kompetansemål',
+            '16 kompetansemål'
+          ],
+          correct: 0,
+          explain: 'Læreplanen GEO01-02 har nøyaktig 8 kompetansemål, som dekker alt fra kart og landskap til klimaendringer, demografi og feltarbeid.'
+        }
+      },
+      {
+        id: 'n0_4', bookChapter: 0, chapter: 'laereplan-vurdering', type: 'motperspektiv', icon: '🎓',
+        x: 540, y: 260, parents: ['n0_2', 'n0_3'],
+        period: 'Kapittel 0 · Del 0.4',
+        part: 'Læreplan (GEO01-02)',
+        title: '0.4 Vurdering, standpunkt & eksamen',
+        subtitle: 'Hvordan du blir vurdert underveis, hvordan standpunkt settes, og reglene for eksamen',
+        image: '',
+        caption: '',
+        enkel: `
+          <p>${g('underveisvurdering', 'Underveisvurderingen')} i geografi skal hjelpe deg å lære. Du skal få prøve deg fram muntlig, skriftlig og praktisk (for eksempel gjennom feltarbeid) og være i dialog med læreren om hva du får til.</p>
+          <p>Ved slutten av faget får du én ${g('standpunktkarakter', 'standpunktkarakter')}. Denne bygger på den samlede kompetansen du har vist når du kombinerer kunnskaper og ferdigheter.</p>
+          <p><strong>Eksamen:</strong> Elever kan trekkes ut til <strong>muntlig eksamen med forberedelsesdel</strong> (lokalt utarbeidet og sensurert). Privatister skal opp til muntlig eksamen.</p>
+        `,
+        full: `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+            <div class="elevated-surface border rounded-xl p-4 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Underveis i året</p>
+              <h4 class="font-serif font-bold text-base">${g('underveisvurdering', 'Underveisvurdering')}</h4>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed">Skal fremme læring og utvikle kompetanse. Du viser kompetanse når du bruker kunnskap om natur og samfunn til å utforske, reflektere og se sammenhenger på ulike geografiske nivåer. Læreren skal legge til rette for <strong>elevmedvirkning</strong> gjennom muntlige, skriftlige og praktiske arbeidsmåter.</p>
+            </div>
+            <div class="elevated-surface border rounded-xl p-4 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Sluttvurdering</p>
+              <h4 class="font-serif font-bold text-base">${g('standpunktkarakter', 'Én standpunktkarakter')}</h4>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed">Standpunktkarakteren skal uttrykke din <strong>samlede kompetanse</strong> ved avslutningen av opplæringen (Vg1 studiespesialisering; Vg2 idrettsfag, MDD, KDA og MK). Karakteren settes ut fra hvordan du bruker <strong>kunnskaper og ferdigheter i kombinasjon</strong>.</p>
+            </div>
+            <div class="elevated-surface border border-amber-500/35 rounded-xl p-4 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Eksamen</p>
+              <h4 class="font-serif font-bold text-base">Muntlig eksamen</h4>
+              <p class="text-xs sm:text-sm text-sec leading-relaxed"><strong>Elever:</strong> Kan trekkes ut til muntlig eksamen med forberedelsesdel (Vg1 studiespesialisering og Vg2 idrett, MDD, KDA, MK).<br/><strong>Privatister:</strong> Skal opp til muntlig eksamen (fylkeskommunen avgjør forberedelsesdel). Alle eksamener utarbeides og sensureres lokalt.</p>
+            </div>
+          </div>
+          <div class="elevated-surface border rounded-xl p-4 space-y-2">
+            <h4 class="font-serif font-bold text-base">Slik lykkes du i geografi og på en eventuell muntlig eksamen</h4>
+            <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-sec">
+              <li>Bruk aktive fagbegreper (som <em>forvitring</em>, <em>marin grense</em>, <em>drivhuseffekt</em>, <em>albedo</em>) i stedet for hverdagsspråk.</li>
+              <li>Koble alltid prosessene til konkrete steder, kart og eksempler (for eksempel fra Telemark, Norge eller globalt).</li>
+              <li>Øv på å drøfte: se både muligheter og utfordringer (natur, økonomi og samfunn) ved ressursbruk og klimaendringer.</li>
+            </ul>
+          </div>
+        `,
+        caseHtml: `
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Kilde: Utdanningsdirektoratet</p>
+            <p class="text-sm leading-relaxed">Innholdet i dette kapittelet bygger direkte på forskrift om <strong>Læreplan i geografi fellesfag (GEO01-02)</strong>, fastsatt av Kunnskapsdepartementet 15.11.2019 (udir.no/lk20/GEO01-02).</p>
+          </div>
+        `,
+        goal: 'Forstå hvordan underveisvurdering, standpunktkarakter og muntlig eksamen fungerer i geografi fellesfag.',
+        reflection: 'Hvordan kan du gjennom skoleåret vise kompetansen din på varierte måter – både muntlig, skriftlig og praktisk?',
+        quiz: {
+          q: 'Hvilken eksamensform gjelder for elever som trekkes ut til eksamen i geografi fellesfag (GEO01-02)?',
+          options: [
+            'Muntlig eksamen med forberedelsesdel (lokalt utarbeidet og sensurert)',
+            'Sentralgitt skriftlig eksamen uten hjelpemidler',
+            'Ingen eksamensordning i faget'
+          ],
+          correct: 0,
+          explain: 'Elever i Vg1 studiespesialisering og Vg2 idrett, MDD, KDA og MK kan trekkes ut til muntlig eksamen med forberedelsesdel, utarbeidet og sensurert lokalt.'
+        }
+      },
       {
         id: 'n1', chapter: 'forvitring', type: 'hovedstamme', icon: '🌍',
         x: 540, y: 745, parents: [],
@@ -1559,7 +1836,7 @@
       treeNodes.innerHTML = '';
       const activePathEdges = getAncestorEdgeSet(activeNodeId);
 
-      const visibleNodes = NODES.filter(n => (n.bookChapter || 3) === activeBookChapter);
+      const visibleNodes = NODES.filter(n => (n.bookChapter ?? 3) === activeBookChapter);
       const visitedInChap = visibleNodes.filter(n => visitedNodes.has(n.id)).length;
       const progEl = document.getElementById('tree-progress-text');
       if (progEl) progEl.textContent = `${visitedInChap} / ${visibleNodes.length} utforsket`;
@@ -1711,15 +1988,23 @@
       const classicLink = document.getElementById('classic-chap-link');
       if (classicLink) {
         classicLink.href = `index.html#kap${activeBookChapter}`;
-        classicLink.textContent = activeBookChapter === 3 ? '3. Ytre krefter ↗' : activeBookChapter === 4 ? '4. Vær og klima ↗' : '5. Klimaendringer ↗';
+        classicLink.textContent = activeBookChapter === 0
+          ? '0. Læreplan ↗'
+          : activeBookChapter === 3
+            ? '3. Ytre krefter ↗'
+            : activeBookChapter === 4
+              ? '4. Vær og klima ↗'
+              : '5. Klimaendringer ↗';
       }
       const headerTitle = document.getElementById('header-chap-title');
       if (headerTitle) {
-        headerTitle.textContent = activeBookChapter === 3
-          ? 'Kapittel 3 · Ytre krefter og landformene i Norge'
-          : activeBookChapter === 4
-            ? 'Kapittel 4 · Vær og klima'
-            : 'Kapittel 5 · Klimaendringer';
+        headerTitle.textContent = activeBookChapter === 0
+          ? 'Kapittel 0 · Læreplan i geografi (GEO01-02)'
+          : activeBookChapter === 3
+            ? 'Kapittel 3 · Ytre krefter og landformene i Norge'
+            : activeBookChapter === 4
+              ? 'Kapittel 4 · Vær og klima'
+              : 'Kapittel 5 · Klimaendringer';
       }
     }
 
@@ -1727,7 +2012,7 @@
       activeBookChapter = chapNum;
       activeFilter = 'all';
       renderRow2();
-      const firstInChap = NODES.find(n => (n.bookChapter || 3) === chapNum);
+      const firstInChap = NODES.find(n => (n.bookChapter ?? 3) === chapNum);
       if (firstInChap) {
         selectNode(firstInChap.id);
       } else {
@@ -1745,7 +2030,7 @@
       visitedNodes.add(id);
       const node = NODES.find(n => n.id === id);
       if (!node) return;
-      activeBookChapter = node.bookChapter || 3;
+      activeBookChapter = node.bookChapter ?? 3;
       renderRow2();
 
       const welcomeView = document.getElementById('welcome-view');
@@ -1770,10 +2055,18 @@
       document.getElementById('node-title').textContent = node.title;
       document.getElementById('node-subtitle').textContent = node.subtitle;
       const imgEl = document.getElementById('node-image');
-      imgEl.src = node.image;
-      imgEl.alt = node.title;
-      imgEl.className = 'w-full h-auto block';
-      document.getElementById('node-caption').textContent = node.caption;
+      const figEl = imgEl.closest('figure');
+      if (node.image) {
+        if (figEl) figEl.classList.remove('hidden');
+        imgEl.src = node.image;
+        imgEl.alt = node.title;
+        imgEl.className = 'w-full h-auto block';
+        document.getElementById('node-caption').textContent = node.caption;
+      } else {
+        if (figEl) figEl.classList.add('hidden');
+        imgEl.removeAttribute('src');
+        document.getElementById('node-caption').textContent = '';
+      }
       document.getElementById('node-goal').textContent = node.goal;
 
       renderTabContent();
@@ -1868,12 +2161,12 @@
     });
 
     document.getElementById('btn-prev-node').addEventListener('click', () => {
-      const chapNodes = NODES.filter(n => (n.bookChapter || 3) === activeBookChapter);
+      const chapNodes = NODES.filter(n => (n.bookChapter ?? 3) === activeBookChapter);
       const idx = chapNodes.findIndex(n => n.id === activeNodeId);
       selectNode(chapNodes[(idx - 1 + chapNodes.length) % chapNodes.length].id);
     });
     document.getElementById('btn-next-node').addEventListener('click', () => {
-      const chapNodes = NODES.filter(n => (n.bookChapter || 3) === activeBookChapter);
+      const chapNodes = NODES.filter(n => (n.bookChapter ?? 3) === activeBookChapter);
       const idx = chapNodes.findIndex(n => n.id === activeNodeId);
       selectNode(chapNodes[(idx + 1) % chapNodes.length].id);
     });
@@ -2106,6 +2399,10 @@
     });
 
     const CHAPTER_GROUPS = [
+      { id: 'laereplan-grunnlag', bookChapter: 0, title: '0.1 Relevans & kjerneelementer', dot: 'bg-emerald-400', nodeIds: ['n0_1'] },
+      { id: 'laereplan-ferdigheter', bookChapter: 0, title: '0.2 Tverrfaglig & ferdigheter', dot: 'bg-sky-400', nodeIds: ['n0_2'] },
+      { id: 'laereplan-mal', bookChapter: 0, title: '0.3 Kompetansemål (8)', dot: 'bg-amber-400', nodeIds: ['n0_3'] },
+      { id: 'laereplan-vurdering', bookChapter: 0, title: '0.4 Vurdering & eksamen', dot: 'bg-violet-400', nodeIds: ['n0_4'] },
       { id: 'forvitring', bookChapter: 3, title: '3.1 Forvitring og erosjon', dot: 'bg-emerald-400', nodeIds: ['n1', 'n2', 'n3', 'n4'] },
       { id: 'elver', bookChapter: 3, title: '3.2 Elvelandformer', dot: 'bg-amber-400', nodeIds: ['n5', 'n6', 'n7'] },
       { id: 'isbreer', bookChapter: 3, title: '3.3 Isbreer', dot: 'bg-sky-400', nodeIds: ['n8', 'n9', 'n10'] },
@@ -2121,6 +2418,7 @@
       { id: 'klima-losninger', bookChapter: 5, title: '5.4 Tilpasning, Paris & Brevik', dot: 'bg-emerald-400', nodeIds: ['n27', 'n28'] }
     ];
     const BOOK_CHAPTER_TITLES = {
+      0: 'Kapittel 0 · Læreplan (GEO01-02)',
       3: 'Kapittel 3 · Ytre krefter',
       4: 'Kapittel 4 · Vær og klima',
       5: 'Kapittel 5 · Klimaendringer'
@@ -2236,8 +2534,9 @@
     document.getElementById('btn-try-tree')?.addEventListener('click', () => setLeftView('tree'));
 
     const urlParams = new URLSearchParams(window.location.search);
+    const hasKapParam = urlParams.has('kap');
     const paramKap = Number(urlParams.get('kap'));
-    const initialChap = (paramKap === 3 || paramKap === 4 || paramKap === 5) ? paramKap : 3;
+    const initialChap = (hasKapParam && (paramKap === 0 || paramKap === 3 || paramKap === 4 || paramKap === 5)) ? paramKap : 3;
 
     function initWindAnimations() {
       if (window._windAnimRaf) cancelAnimationFrame(window._windAnimRaf);
