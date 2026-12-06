@@ -420,7 +420,7 @@
         id: 'n0_1', bookChapter: 0, chapter: 'laereplan-grunnlag', type: 'hovedstamme', icon: '🧭',
         x: 540, y: 720, parents: [],
         period: 'Kapittel 0 · Del 0.1',
-        part: 'Læreplan (GEO01-02)',
+        part: 'Innledning og læreplan',
         title: '0.1 Fagets relevans, verdier & kjerneelementer',
         subtitle: 'Hvorfor vi har geografi i skolen, og de tre kjerneelementene i læreplanen GEO01-02',
         image: '',
@@ -481,7 +481,7 @@
         id: 'n0_2', bookChapter: 0, chapter: 'laereplan-ferdigheter', type: 'fordypning', icon: '🛠️',
         x: 310, y: 500, parents: ['n0_1'],
         period: 'Kapittel 0 · Del 0.2',
-        part: 'Læreplan (GEO01-02)',
+        part: 'Innledning og læreplan',
         title: '0.2 Tverrfaglig tema & grunnleggende ferdigheter',
         subtitle: 'Bærekraftig utvikling og de fem ferdighetene du trener på i geografi',
         image: '',
@@ -543,7 +543,7 @@
         id: 'n0_3', bookChapter: 0, chapter: 'laereplan-mal', type: 'hovedstamme', icon: '🎯',
         x: 770, y: 500, parents: ['n0_1'],
         period: 'Kapittel 0 · Del 0.3',
-        part: 'Læreplan (GEO01-02)',
+        part: 'Innledning og læreplan',
         title: '0.3 De 8 kompetansemålene i geografi',
         subtitle: 'Alt du skal kunne ved avslutningen av opplæringen – og hvor du finner det i boka',
         image: '',
@@ -629,7 +629,7 @@
         id: 'n0_4', bookChapter: 0, chapter: 'laereplan-vurdering', type: 'motperspektiv', icon: '🎓',
         x: 540, y: 260, parents: ['n0_2', 'n0_3'],
         period: 'Kapittel 0 · Del 0.4',
-        part: 'Læreplan (GEO01-02)',
+        part: 'Innledning og læreplan',
         title: '0.4 Vurdering, standpunkt & eksamen',
         subtitle: 'Hvordan du blir vurdert underveis, hvordan standpunkt settes, og reglene for eksamen',
         image: '',
@@ -1989,7 +1989,7 @@
       if (classicLink) {
         classicLink.href = `index.html#kap${activeBookChapter}`;
         classicLink.textContent = activeBookChapter === 0
-          ? '0. Læreplan ↗'
+          ? '0. Innledning og læreplan ↗'
           : activeBookChapter === 3
             ? '3. Ytre krefter ↗'
             : activeBookChapter === 4
@@ -1999,7 +1999,7 @@
       const headerTitle = document.getElementById('header-chap-title');
       if (headerTitle) {
         headerTitle.textContent = activeBookChapter === 0
-          ? 'Kapittel 0 · Læreplan i geografi (GEO01-02)'
+          ? 'Kapittel 0 · Innledning og læreplan'
           : activeBookChapter === 3
             ? 'Kapittel 3 · Ytre krefter og landformene i Norge'
             : activeBookChapter === 4
@@ -2418,7 +2418,7 @@
       { id: 'klima-losninger', bookChapter: 5, title: '5.4 Tilpasning, Paris & Brevik', dot: 'bg-emerald-400', nodeIds: ['n27', 'n28'] }
     ];
     const BOOK_CHAPTER_TITLES = {
-      0: 'Kapittel 0 · Læreplan (GEO01-02)',
+      0: 'Kapittel 0 · Innledning og læreplan',
       3: 'Kapittel 3 · Ytre krefter',
       4: 'Kapittel 4 · Vær og klima',
       5: 'Kapittel 5 · Klimaendringer'
