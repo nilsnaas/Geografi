@@ -1296,24 +1296,17 @@
           <div class="elevated-surface border rounded-xl p-4 space-y-3 text-sm mb-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">🎬 Animasjon · Global vindsirkulasjon</p>
-                <p class="text-xs text-sec">Se hvordan varme fra ekvator driver vindbeltene, corioliseffekten og polarfronten mot Norge.</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">🌍 3D-simulator · Global vindsirkulasjon</p>
+                <p class="text-xs text-sec">Enkel visning av globale vindbelter og sirkulasjonsceller – klikk på kloden for å åpne full versjon.</p>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                <a href="vindsimulator.html" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-semibold hover:bg-amber-500/30 transition-colors">🌍 Åpne 3D-jordklode-simulator ↗</a>
-                <button type="button" class="wind-play-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-500 transition-colors">⏸ Pause</button>
-                <button type="button" data-focus="all" class="wind-focus-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white font-semibold transition-colors">Alle belter</button>
-                <button type="button" data-focus="hadley" class="wind-focus-btn px-2.5 py-1 rounded-lg panel-surface border text-sec hover:text-current transition-colors">Ekvator &amp; Passat</button>
-                <button type="button" data-focus="westerlies" class="wind-focus-btn px-2.5 py-1 rounded-lg panel-surface border text-sec hover:text-current transition-colors">Vestavind &amp; Norge</button>
-                <button type="button" data-focus="polar" class="wind-focus-btn px-2.5 py-1 rounded-lg panel-surface border text-sec hover:text-current transition-colors">Polarfronten</button>
-              </div>
+              <a href="vindsimulator.html" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold hover:bg-amber-500/30 transition-colors">🌍 Åpne full simulator ↗</a>
             </div>
-            <div class="overflow-hidden rounded-xl border border-slate-500/20 bg-[#0b1322]">
-              <canvas class="wind-sim-canvas w-full h-auto block" width="840" height="430"></canvas>
+            <div class="relative overflow-hidden rounded-xl border border-slate-500/20 bg-[#050a14] aspect-[16/10]">
+              <iframe src="vindsimulator.html?embed=1" title="Enkel 3D-visning av global vindsirkulasjon" class="w-full h-full border-0 pointer-events-none" loading="lazy"></iframe>
+              <a href="vindsimulator.html" aria-label="Klikk for å åpne full 3D-vindsimulator" class="absolute inset-0 z-10 flex items-end justify-end p-3 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent hover:from-slate-950/75 transition-colors group">
+                <span class="px-3 py-1.5 rounded-full bg-slate-950/85 border border-emerald-500/40 text-xs font-semibold text-emerald-300 shadow-lg group-hover:scale-105 transition-transform">Klikk for full 3D-simulator (zoom, Norge, Coriolis &amp; statistikk) ↗</span>
+              </a>
             </div>
-            <p class="wind-focus-caption text-xs text-sec leading-relaxed">
-              <strong>Alle belter:</strong> Varm luft stiger ved ekvator (0°), synker ved 30° N (ørkenbeltet), strømmer nordøstover som mild vestavind mot Norge, og møter kald polarluft ved 60° N (polarfronten).
-            </p>
           </div>
           <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Høyden over havet i praksis: Telemark</p>

@@ -41,7 +41,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Top Header -->
-  <header class="panel-surface border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <header id="sim-header" class="panel-surface border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-serif font-bold text-xs flex items-center justify-center shrink-0">NN</div>
       <div>
@@ -57,12 +57,12 @@
   </header>
 
   <!-- Main Layout -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-[1fr_390px] gap-5 items-start">
+  <main id="sim-main" class="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-[1fr_390px] gap-5 items-start">
 
     <!-- LEFT: 3D Interactive Globe + Controls -->
-    <section class="panel-surface border rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
+    <section id="sim-globe-card" class="panel-surface border rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
       <!-- Latitude Focus Pills -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
+      <div id="sim-top-controls" class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 text-xs" id="lat-buttons">
           <button type="button" data-zone="all" class="zone-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold transition-colors">🌍 Hele kloden</button>
           <button type="button" data-zone="0" class="zone-btn px-3 py-1.5 rounded-xl elevated-surface border text-sec hover:text-current font-medium transition-colors">🌴 0° Ekvator (Regn)</button>
@@ -83,7 +83,7 @@
         <canvas id="globe-canvas" class="w-full block cursor-grab active:cursor-grabbing" width="880" height="580"></canvas>
 
         <!-- Floating Legend Overlay -->
-        <div class="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 space-y-1 pointer-events-none">
+        <div id="sim-legend" class="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 space-y-1 pointer-events-none">
           <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Hadleycellen &amp; passatvind (0°–30°)</div>
           <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Ferrelcellen &amp; vestavind (30°–60°)</div>
           <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Polarcellen &amp; polarvind (60°–90°)</div>
@@ -102,14 +102,14 @@
           </div>
         </div>
 
-        <div class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-1.5 text-[11px] text-slate-300 flex items-center gap-2">
+        <div id="sim-hint-bar" class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-1.5 text-[11px] text-slate-300 flex items-center gap-2">
           <span>Dra: roter · Scroll: zoom</span>
           <button id="btn-click-mode" type="button" class="px-2 py-0.5 rounded-md bg-sky-600/90 hover:bg-sky-500 text-white font-semibold transition-colors">Klikk: 📊 Statistikk-popup</button>
         </div>
       </div>
 
       <!-- Simulation Toggles Bar -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 text-xs">
+      <div id="sim-toggles" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 text-xs">
         <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
           <div>
             <p class="font-bold">🔄 Sirkulasjonsceller</p>
@@ -164,7 +164,7 @@
     </section>
 
     <!-- RIGHT: Real-Time Area Stats, Latitude Inspector & Coriolis Lab -->
-    <aside class="space-y-4">
+    <aside id="sim-sidebar" class="space-y-4">
       <!-- Real-Time Area Statistics Card -->
       <div class="panel-surface border border-sky-500/30 rounded-2xl p-5 space-y-3 shadow-lg">
         <div class="flex items-center justify-between gap-2">
@@ -1900,8 +1900,26 @@
       });
     });
 
+    // Embed preview mode (?embed=1): show only the clean 3D globe + circulation cells
+    const isEmbedMode = new URLSearchParams(window.location.search).get('embed') === '1';
+    if (isEmbedMode) {
+      ['sim-header', 'sim-top-controls', 'sim-toggles', 'sim-sidebar', 'sim-hint-bar'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+      const mainEl = document.getElementById('sim-main');
+      if (mainEl) mainEl.className = 'w-full h-screen p-0 m-0 flex items-center justify-center bg-[#050a14]';
+      const cardEl = document.getElementById('sim-globe-card');
+      if (cardEl) cardEl.className = 'w-full h-full border-0 p-0 m-0 bg-[#050a14]';
+      const legEl = document.getElementById('sim-legend');
+      if (legEl) legEl.classList.add('hidden');
+    }
+
     // Initialize default zone text + start render loop
     document.querySelector('.zone-btn[data-zone="all"]').click();
+    if (isEmbedMode) {
+      state.rotLat = 16 * Math.PI / 180;
+      state.targetLat = null;
+    }
     drawGlobe();
   </script>
 </body>
