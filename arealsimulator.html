@@ -192,231 +192,432 @@
         : '<strong class="text-emerald-400">Urørt balanse:</strong> Villrein og tamrein trekker fritt over vidda, matjorda (3 % av Norge) gir korn og grønnsaker, og fiskebestander gyter trygt langs kysten.';
     }
 
+    function drawSpruce(ctx, x, y, s) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = '#5c4033';
+      ctx.fillRect(-1.5, -5, 3, 6);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.8;
+      [
+        { y: -4, w: 9, h: 10, c: '#2d5a3c' },
+        { y: -11, w: 7.5, h: 9, c: '#356b46' },
+        { y: -17, w: 5.5, h: 8, c: '#3f7d52' }
+      ].forEach(t => {
+        ctx.fillStyle = t.c;
+        ctx.beginPath();
+        ctx.moveTo(0, t.y - t.h);
+        ctx.lineTo(-t.w, t.y);
+        ctx.quadraticCurveTo(0, t.y + 1.5, t.w, t.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawReindeer(ctx, x, y, scale, phase, dir = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir * scale, scale);
+      const leg = Math.sin(phase) * 2.5;
+      ctx.strokeStyle = '#3f3a36';
+      ctx.lineWidth = 1.4;
+      // Legs
+      ctx.beginPath();
+      ctx.moveTo(-5, 2); ctx.lineTo(-6 + leg, 9);
+      ctx.moveTo(-3, 2); ctx.lineTo(-2 - leg, 9);
+      ctx.moveTo(4, 2); ctx.lineTo(5 - leg, 9);
+      ctx.moveTo(6, 2); ctx.lineTo(7 + leg, 9);
+      ctx.stroke();
+      // Body & neck
+      ctx.fillStyle = '#78716c';
+      ctx.strokeStyle = '#292524';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7.5, 4, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // White chest/neck ruff
+      ctx.fillStyle = '#e7e5e4';
+      ctx.beginPath();
+      ctx.moveTo(4, -2); ctx.lineTo(9, -6); ctx.lineTo(10, -3); ctx.lineTo(6, 2);
+      ctx.closePath(); ctx.fill();
+      // Head
+      ctx.fillStyle = '#78716c';
+      ctx.beginPath();
+      ctx.ellipse(10.5, -6, 3.2, 1.8, 0.25, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Antlers
+      ctx.strokeStyle = '#a8a29e';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(9, -7.5); ctx.quadraticCurveTo(6, -13, 3, -14);
+      ctx.moveTo(7, -10.5); ctx.lineTo(9, -13);
+      ctx.moveTo(9, -7.5); ctx.quadraticCurveTo(10, -13, 12, -13.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCabin(ctx, x, y, s, smokeSeed) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      // Animated chimney smoke
+      for (let i = 0; i < 3; i++) {
+        const p = ((tick * 0.015 + smokeSeed + i * 0.33) % 1);
+        ctx.fillStyle = `rgba(148, 163, 184, ${(1 - p) * 0.45})`;
+        ctx.beginPath();
+        ctx.arc(8 + p * 8, -18 - p * 18, 2.2 + p * 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Chimney
+      ctx.fillStyle = '#57534e'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+      ctx.fillRect(6, -18, 3.5, 8); ctx.strokeRect(6, -18, 3.5, 8);
+      // 3D cabin body (front + side)
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(-10, -10, 16, 11); ctx.strokeRect(-10, -10, 16, 11);
+      ctx.fillStyle = '#5c1d0c';
+      ctx.beginPath(); ctx.moveTo(6, -10); ctx.lineTo(13, -13); ctx.lineTo(13, -2); ctx.lineTo(6, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Turf/slate roof
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.moveTo(-12, -10); ctx.lineTo(-2, -18); ctx.lineTo(14, -13); ctx.lineTo(6, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Warm glowing window
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(-6, -7, 4, 4); ctx.strokeRect(-6, -7, 4, 4);
+      ctx.fillRect(0, -7, 3, 8); ctx.strokeRect(0, -7, 3, 8);
+      ctx.restore();
+    }
+
+    function drawTurbine(ctx, x, y, h, bladeLen, speedOffset) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Tapered white tower with ink outline
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-2.6, 0); ctx.lineTo(-1.1, -h); ctx.lineTo(1.1, -h); ctx.lineTo(2.6, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Nacelle
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-3.5, -h - 3, 7, 4); ctx.strokeRect(-3.5, -h - 3, 7, 4);
+      // Blades
+      ctx.translate(0, -h - 1);
+      for (let b = 0; b < 3; b++) {
+        ctx.save();
+        ctx.rotate(tick * 0.045 + speedOffset + (b * Math.PI * 2) / 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(0, -1);
+        ctx.quadraticCurveTo(bladeLen * 0.4, -2.5, bladeLen, -0.4);
+        ctx.lineTo(bladeLen, 0.4);
+        ctx.quadraticCurveTo(bladeLen * 0.4, 1.5, 0, 1);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.arc(0, 0, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function drawConflict() {
       const w = cCanvas.width, h = cCanvas.height;
       cCtx.clearRect(0, 0, w, h);
 
-      // Warm off-white paper background + subtle technical border
-      cCtx.fillStyle = '#f7f4ec';
+      // Warm off-white architectural paper
+      cCtx.fillStyle = '#f6f3ea';
       cCtx.fillRect(0, 0, w, h);
-      cCtx.strokeStyle = 'rgba(100, 116, 139, 0.25)';
+      cCtx.strokeStyle = 'rgba(100, 116, 139, 0.28)';
       cCtx.lineWidth = 1;
       cCtx.strokeRect(10, 10, w - 20, h - 20);
 
-      // Soft watercolor sky wash behind mountain & coast
-      const sky = cCtx.createLinearGradient(0, 35, 0, 230);
-      sky.addColorStop(0, 'rgba(186, 220, 240, 0.55)');
-      sky.addColorStop(1, 'rgba(247, 244, 236, 0.05)');
+      // Soft watercolor sky wash
+      const sky = cCtx.createLinearGradient(0, 42, 0, 235);
+      sky.addColorStop(0, 'rgba(176, 214, 235, 0.55)');
+      sky.addColorStop(0.7, 'rgba(220, 236, 245, 0.25)');
+      sky.addColorStop(1, 'rgba(246, 243, 234, 0.0)');
       cCtx.fillStyle = sky;
-      cCtx.fillRect(42, 42, w - 64, 210);
+      cCtx.fillRect(38, 44, w - 58, 210);
 
-      // Technical elevation axis on left (like Telemark klimaprofil)
+      // Distant soft background mountain range (for depth!)
+      cCtx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+      cCtx.beginPath();
+      cCtx.moveTo(38, 155);
+      cCtx.quadraticCurveTo(105, 112, 165, 128);
+      cCtx.quadraticCurveTo(225, 92, 295, 132);
+      cCtx.quadraticCurveTo(355, 160, 420, 205);
+      cCtx.lineTo(420, 240); cCtx.lineTo(38, 240);
+      cCtx.closePath(); cCtx.fill();
+
+      // Technical elevation axis on left ONLY (does not cut across terrain)
       cCtx.strokeStyle = '#64748b';
       cCtx.lineWidth = 1;
       cCtx.beginPath();
-      cCtx.moveTo(42, 62); cCtx.lineTo(42, 330);
-      cCtx.moveTo(42, 268); cCtx.lineTo(w - 22, 268);
+      cCtx.moveTo(38, 65); cCtx.lineTo(38, 332);
       cCtx.stroke();
-      [80, 130, 180, 230, 268].forEach((ty, idx) => {
-        cCtx.beginPath(); cCtx.moveTo(37, ty); cCtx.lineTo(47, ty); cCtx.stroke();
+      [85, 135, 185, 235, 272].forEach((ty, idx) => {
+        cCtx.beginPath(); cCtx.moveTo(33, ty); cCtx.lineTo(43, ty); cCtx.stroke();
         if (idx === 4) {
-          cCtx.fillStyle = '#334155'; cCtx.font = 'bold 11px system-ui';
-          cCtx.fillText('0 m', 14, ty + 4);
+          cCtx.fillStyle = '#334155'; cCtx.font = 'bold 10px system-ui';
+          cCtx.fillText('0 m', 13, ty + 3);
         }
       });
 
       // 3D Bedrock / Geological cut-away slab underneath
-      const rockGrad = cCtx.createLinearGradient(42, 220, 42, 360);
-      rockGrad.addColorStop(0, '#c8beb0');
-      rockGrad.addColorStop(1, '#9e9282');
+      const rockGrad = cCtx.createLinearGradient(38, 180, 38, 362);
+      rockGrad.addColorStop(0, '#cfc5b6');
+      rockGrad.addColorStop(0.55, '#b6aa98');
+      rockGrad.addColorStop(1, '#988c7b');
       cCtx.fillStyle = rockGrad;
       cCtx.beginPath();
-      cCtx.moveTo(42, 132);
-      cCtx.lineTo(135, 88);
-      cCtx.lineTo(250, 122);
-      cCtx.lineTo(355, 228);
-      cCtx.lineTo(540, 258);
-      cCtx.lineTo(540, 358);
-      cCtx.lineTo(42, 326);
+      cCtx.moveTo(38, 165);
+      cCtx.quadraticCurveTo(110, 122, 175, 136);
+      cCtx.quadraticCurveTo(235, 148, 295, 195);
+      cCtx.quadraticCurveTo(345, 238, 405, 250);
+      cCtx.quadraticCurveTo(485, 256, 555, 268);
+      cCtx.lineTo(555, 358);
+      cCtx.lineTo(38, 330);
       cCtx.closePath();
       cCtx.fill();
 
-      // Subtle strata lines in cut-away rock
-      cCtx.strokeStyle = 'rgba(71, 85, 105, 0.25)';
+      // Subtle geological strata lines inside rock slab
+      cCtx.strokeStyle = 'rgba(71, 85, 105, 0.22)';
       cCtx.lineWidth = 1;
       cCtx.beginPath();
-      cCtx.moveTo(42, 240); cCtx.quadraticCurveTo(250, 255, 540, 295);
-      cCtx.moveTo(42, 285); cCtx.quadraticCurveTo(260, 305, 540, 332);
+      cCtx.moveTo(38, 232); cCtx.bezierCurveTo(170, 245, 350, 275, 555, 298);
+      cCtx.moveTo(38, 278); cCtx.bezierCurveTo(190, 296, 360, 318, 555, 334);
       cCtx.stroke();
 
-      // Mountain watercolor surface (Fjell & Sápmi)
-      const mtnGrad = cCtx.createLinearGradient(42, 85, 340, 228);
-      mtnGrad.addColorStop(0, '#dbe6ee');
-      mtnGrad.addColorStop(0.45, '#b6c2b0');
-      mtnGrad.addColorStop(1, '#9ab57c');
+      // Organic mountain & plateau surface (Fjell & Sápmi)
+      const mtnGrad = cCtx.createLinearGradient(38, 118, 360, 250);
+      mtnGrad.addColorStop(0, '#dde7ee');
+      mtnGrad.addColorStop(0.4, '#c2ccb8');
+      mtnGrad.addColorStop(0.75, '#9eb87d');
+      mtnGrad.addColorStop(1, '#84a95c');
       cCtx.fillStyle = mtnGrad;
       cCtx.beginPath();
-      cCtx.moveTo(42, 132);
-      cCtx.lineTo(135, 88);
-      cCtx.lineTo(250, 122);
-      cCtx.lineTo(355, 228);
-      cCtx.lineTo(295, 236);
-      cCtx.lineTo(42, 175);
+      cCtx.moveTo(38, 165);
+      cCtx.quadraticCurveTo(110, 122, 175, 136);
+      cCtx.quadraticCurveTo(235, 148, 295, 195);
+      cCtx.quadraticCurveTo(345, 238, 405, 250);
+      cCtx.lineTo(355, 260);
+      cCtx.quadraticCurveTo(230, 222, 120, 185);
+      cCtx.lineTo(38, 192);
       cCtx.closePath();
       cCtx.fill();
 
-      // Snow ridge highlights with ink contour
-      cCtx.fillStyle = '#f8fafc';
+      // Realistic snow patches on upper ridge
+      cCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
       cCtx.beginPath();
-      cCtx.moveTo(100, 105); cCtx.lineTo(135, 88); cCtx.lineTo(175, 100); cCtx.lineTo(148, 118); cCtx.lineTo(122, 111);
-      cCtx.closePath(); cCtx.fill();
+      cCtx.moveTo(78, 144);
+      cCtx.quadraticCurveTo(118, 122, 168, 136);
+      cCtx.quadraticCurveTo(142, 150, 110, 146);
+      cCtx.closePath();
+      cCtx.fill();
 
-      // Spruce forest on lower mountain slope (ink-outlined watercolor trees)
-      for (let tx = 248; tx <= 332; tx += 14) {
-        const ty = 152 + (tx - 248) * 0.85;
-        cCtx.fillStyle = '#3f7d4c';
-        cCtx.strokeStyle = '#1e293b';
-        cCtx.lineWidth = 1;
-        cCtx.beginPath();
-        cCtx.moveTo(tx, ty - 18); cCtx.lineTo(tx - 6, ty); cCtx.lineTo(tx + 6, ty);
-        cCtx.closePath(); cCtx.fill(); cCtx.stroke();
-      }
-
-      // Farmland / Matjord meadow (340..540)
-      cCtx.fillStyle = state.road ? '#94a3b8' : '#a3c977';
+      // Farmland valley (Grenland / Matjord 380..555)
+      const farmGrad = cCtx.createLinearGradient(360, 242, 555, 278);
+      farmGrad.addColorStop(0, state.road ? '#94a3b8' : '#8db85e');
+      farmGrad.addColorStop(1, state.road ? '#64748b' : '#73a349');
+      cCtx.fillStyle = farmGrad;
       cCtx.beginPath();
-      cCtx.moveTo(315, 228); cCtx.lineTo(540, 252); cCtx.lineTo(540, 290); cCtx.lineTo(315, 260);
-      cCtx.closePath(); cCtx.fill();
+      cCtx.moveTo(355, 244);
+      cCtx.quadraticCurveTo(455, 248, 555, 268);
+      cCtx.lineTo(555, 290);
+      cCtx.lineTo(355, 268);
+      cCtx.closePath();
+      cCtx.fill();
+
+      // Organic spruce forest cluster on lower mountain slope
+      [
+        [235, 188, 0.95], [248, 194, 0.85], [262, 186, 1.05],
+        [275, 202, 0.9], [290, 208, 1.0], [304, 214, 0.85],
+        [318, 224, 0.95], [332, 234, 0.8]
+      ].forEach(([tx, ty, ts]) => drawSpruce(cCtx, tx, ty, ts));
 
       if (!state.road) {
         // Golden wheat field + red Norwegian barn
         cCtx.fillStyle = '#eab308';
-        cCtx.strokeStyle = '#475569'; cCtx.lineWidth = 1;
-        cCtx.beginPath(); cCtx.moveTo(375, 238); cCtx.lineTo(495, 250); cCtx.lineTo(485, 276); cCtx.lineTo(365, 262); cCtx.closePath(); cCtx.fill(); cCtx.stroke();
-        // Red barn
-        cCtx.fillStyle = '#b91c1c'; cCtx.fillRect(342, 224, 24, 15); cCtx.strokeRect(342, 224, 24, 15);
+        cCtx.strokeStyle = '#713f12'; cCtx.lineWidth = 0.8;
+        cCtx.beginPath();
+        cCtx.moveTo(418, 250); cCtx.lineTo(506, 259); cCtx.lineTo(494, 279); cCtx.lineTo(405, 270);
+        cCtx.closePath(); cCtx.fill(); cCtx.stroke();
+        // Wheat furrow lines
+        cCtx.strokeStyle = 'rgba(161, 98, 7, 0.45)';
+        for (let wx = 420; wx < 495; wx += 10) {
+          cCtx.beginPath(); cCtx.moveTo(wx, 252); cCtx.lineTo(wx - 8, 270); cCtx.stroke();
+        }
+        // Red Norwegian barn with white trim
+        cCtx.fillStyle = '#b91c1c'; cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1;
+        cCtx.fillRect(374, 236, 24, 14); cCtx.strokeRect(374, 236, 24, 14);
         cCtx.fillStyle = '#334155';
-        cCtx.beginPath(); cCtx.moveTo(339, 224); cCtx.lineTo(354, 214); cCtx.lineTo(369, 224); cCtx.closePath(); cCtx.fill(); cCtx.stroke();
+        cCtx.beginPath(); cCtx.moveTo(371, 236); cCtx.lineTo(386, 226); cCtx.lineTo(401, 236); cCtx.closePath(); cCtx.fill(); cCtx.stroke();
+        cCtx.fillStyle = '#ffffff'; cCtx.fillRect(384, 241, 4, 9);
       } else {
-        // Asphalt highway & industrial box over farmland
-        cCtx.fillStyle = '#475569';
-        cCtx.fillRect(345, 240, 185, 20);
-        cCtx.strokeStyle = '#1e293b'; cCtx.strokeRect(345, 240, 185, 20);
-        cCtx.strokeStyle = '#facc15'; cCtx.setLineDash([7, 7]);
-        cCtx.beginPath(); cCtx.moveTo(350, 250); cCtx.lineTo(525, 250); cCtx.stroke();
+        // Perspective 4-lane highway & commercial building over farmland
+        cCtx.fillStyle = '#475569'; cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1;
+        cCtx.beginPath();
+        cCtx.moveTo(368, 246); cCtx.lineTo(535, 262); cCtx.lineTo(530, 279); cCtx.lineTo(360, 262);
+        cCtx.closePath(); cCtx.fill(); cCtx.stroke();
+        cCtx.strokeStyle = '#facc15'; cCtx.lineWidth = 1.2; cCtx.setLineDash([6, 6]);
+        cCtx.beginPath(); cCtx.moveTo(365, 254); cCtx.lineTo(532, 270); cCtx.stroke();
         cCtx.setLineDash([]);
-        const carX = 355 + ((tick * 1.8) % 160);
-        cCtx.fillStyle = '#dc2626'; cCtx.fillRect(carX, 243, 14, 6);
-        cCtx.fillStyle = '#0284c7'; cCtx.fillRect(520 - ((tick * 1.4) % 160), 252, 14, 6);
+        // Moving cars along perspective road
+        const p1 = (tick * 0.008) % 1;
+        const p2 = (tick * 0.006 + 0.5) % 1;
+        cCtx.fillStyle = '#dc2626'; cCtx.fillRect(372 + p1 * 145, 247 + p1 * 14, 11, 5);
+        cCtx.fillStyle = '#0284c7'; cCtx.fillRect(518 - p2 * 145, 269 - p2 * 14, 11, 5);
+        // Shopping center / logistics box
+        cCtx.fillStyle = '#cbd5e1'; cCtx.strokeStyle = '#334155';
+        cCtx.fillRect(435, 235, 34, 16); cCtx.strokeRect(435, 235, 34, 16);
+        cCtx.fillStyle = '#0284c7'; cCtx.fillRect(435, 235, 34, 4);
       }
 
-      // 3D Sea / Fjord block on right (540..736)
-      const seaTop = cCtx.createLinearGradient(540, 252, 736, 252);
-      seaTop.addColorStop(0, '#7eb0c9');
-      seaTop.addColorStop(1, '#588ca8');
+      // 3D Sea / Fjord block on right (555..740)
+      const seaTop = cCtx.createLinearGradient(555, 268, 740, 268);
+      seaTop.addColorStop(0, '#78aec9');
+      seaTop.addColorStop(1, '#5287a3');
       cCtx.fillStyle = seaTop;
       cCtx.beginPath();
-      cCtx.moveTo(540, 252); cCtx.lineTo(736, 252); cCtx.lineTo(736, 290); cCtx.lineTo(540, 290);
+      cCtx.moveTo(555, 268); cCtx.lineTo(740, 268); cCtx.lineTo(740, 290); cCtx.lineTo(555, 290);
       cCtx.closePath(); cCtx.fill();
 
-      // Sea side cut-away
-      cCtx.fillStyle = '#46748f';
-      cCtx.fillRect(540, 290, 196, 68);
-      cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1.5;
-      cCtx.beginPath(); cCtx.moveTo(540, 290); cCtx.lineTo(736, 290); cCtx.lineTo(736, 358); cCtx.lineTo(540, 358); cCtx.closePath(); cCtx.stroke();
+      // Rocky shoreline skerries
+      cCtx.fillStyle = '#9ca3af'; cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1;
+      cCtx.beginPath(); cCtx.ellipse(558, 271, 14, 5, 0, 0, Math.PI * 2); cCtx.fill(); cCtx.stroke();
 
-      // Ink contour over entire terrain & slab
+      // Sea side cut-away
+      const seaSide = cCtx.createLinearGradient(555, 290, 555, 358);
+      seaSide.addColorStop(0, '#457691');
+      seaSide.addColorStop(1, '#2c5369');
+      cCtx.fillStyle = seaSide;
+      cCtx.fillRect(555, 290, 185, 68);
+
+      // Ink outlines for entire terrain & 3D block
       cCtx.strokeStyle = '#1e293b';
-      cCtx.lineWidth = 1.8;
+      cCtx.lineWidth = 1.6;
       cCtx.beginPath();
-      cCtx.moveTo(42, 132); cCtx.lineTo(135, 88); cCtx.lineTo(250, 122); cCtx.lineTo(355, 228); cCtx.lineTo(540, 252); cCtx.lineTo(736, 252);
-      cCtx.moveTo(42, 132); cCtx.lineTo(42, 326); cCtx.lineTo(540, 358); cCtx.lineTo(540, 252);
+      cCtx.moveTo(38, 165);
+      cCtx.quadraticCurveTo(110, 122, 175, 136);
+      cCtx.quadraticCurveTo(235, 148, 295, 195);
+      cCtx.quadraticCurveTo(345, 238, 405, 250);
+      cCtx.quadraticCurveTo(485, 256, 555, 268);
+      cCtx.lineTo(740, 268);
+      cCtx.lineTo(740, 358);
+      cCtx.lineTo(555, 358);
+      cCtx.lineTo(38, 330);
+      cCtx.closePath();
+      cCtx.stroke();
+      cCtx.beginPath();
+      cCtx.moveTo(555, 268); cCtx.lineTo(555, 358);
+      cCtx.moveTo(555, 290); cCtx.lineTo(740, 290);
       cCtx.stroke();
 
-      // Animated watercolor waves
-      cCtx.strokeStyle = 'rgba(248, 250, 252, 0.55)'; cCtx.lineWidth = 1.3;
+      // Gentle animated water ripples
+      cCtx.strokeStyle = 'rgba(248, 250, 252, 0.5)'; cCtx.lineWidth = 1.2;
       for (let i = 0; i < 3; i++) {
-        const wy = 262 + i * 11;
-        const ox = Math.sin(tick * 0.04 + i) * 7;
-        cCtx.beginPath(); cCtx.moveTo(558 + ox, wy); cCtx.lineTo(718 + ox, wy); cCtx.stroke();
+        const wy = 276 + i * 5;
+        const ox = Math.sin(tick * 0.035 + i * 1.4) * 8;
+        cCtx.beginPath(); cCtx.moveTo(575 + ox, wy); cCtx.lineTo(718 + ox, wy); cCtx.stroke();
       }
 
-      // Animated reindeer herd on plateau
+      // Animated realistic reindeer herd on plateau
       const herdBlocked = state.cabins || state.wind;
       for (let i = 0; i < 4; i++) {
-        const rx = herdBlocked ? (62 + i * 20 + Math.sin(tick * 0.05 + i) * 3) : (52 + ((tick * 0.45 + i * 48) % 185));
-        const ry = 126 + (rx < 135 ? (135 - rx) * 0.16 : (rx - 135) * 0.14);
-        cCtx.fillStyle = '#57534e'; cCtx.strokeStyle = '#1c1917'; cCtx.lineWidth = 1;
-        cCtx.fillRect(rx, ry, 10, 5); cCtx.strokeRect(rx, ry, 10, 5);
-        cCtx.fillRect(rx + 8, ry - 4, 4, 5);
-        cCtx.beginPath(); cCtx.moveTo(rx + 10, ry - 4); cCtx.lineTo(rx + 12, ry - 8); cCtx.stroke();
+        const rx = herdBlocked ? (64 + i * 21 + Math.sin(tick * 0.04 + i) * 3) : (56 + ((tick * 0.35 + i * 44) % 160));
+        const ry = 148 + Math.sin((rx - 38) * 0.02) * 8;
+        drawReindeer(cCtx, rx, ry, 0.88, tick * 0.1 + i * 1.3, 1);
       }
 
-      // Cabins (traditional Norwegian red/brown cabins)
+      // 3D cabins on plateau
       if (state.cabins) {
-        [152, 188, 224].forEach((cx, idx) => {
-          const cy = 114 + idx * 8;
-          cCtx.fillStyle = '#b45309'; cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1.2;
-          cCtx.fillRect(cx, cy, 18, 12); cCtx.strokeRect(cx, cy, 18, 12);
-          cCtx.fillStyle = '#451a03';
-          cCtx.beginPath(); cCtx.moveTo(cx - 2, cy); cCtx.lineTo(cx + 9, cy - 7); cCtx.lineTo(cx + 20, cy); cCtx.closePath(); cCtx.fill(); cCtx.stroke();
-        });
+        drawCabin(cCtx, 150, 146, 0.85, 0.1);
+        drawCabin(cCtx, 184, 152, 0.85, 0.45);
+        drawCabin(cCtx, 214, 165, 0.8, 0.78);
       }
 
-      // Wind turbines (ink-outlined)
+      // Realistic wind turbines on upper ridge (never overlapping top text!)
       if (state.wind) {
-        [82, 138, 265].forEach(tx => {
-          const ty = tx < 135 ? 115 : 136;
-          cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 2.4;
-          cCtx.beginPath(); cCtx.moveTo(tx, ty); cCtx.lineTo(tx, ty - 42); cCtx.stroke();
-          for (let b = 0; b < 3; b++) {
-            const ang = tick * 0.06 + (b * Math.PI * 2) / 3;
-            cCtx.beginPath(); cCtx.moveTo(tx, ty - 42); cCtx.lineTo(tx + Math.cos(ang) * 19, ty - 42 + Math.sin(ang) * 19); cCtx.stroke();
-          }
-        });
+        drawTurbine(cCtx, 95, 134, 42, 16, 0);
+        drawTurbine(cCtx, 148, 134, 44, 17, 0.9);
+        drawTurbine(cCtx, 252, 174, 40, 15, 1.8);
       }
 
-      // Mine
+      // Realistic terraced open-pit mine carved into lower slope
       if (state.mine) {
-        cCtx.fillStyle = '#78716c'; cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1.3;
-        cCtx.beginPath(); cCtx.moveTo(275, 194); cCtx.lineTo(332, 194); cCtx.lineTo(318, 220); cCtx.lineTo(290, 220); cCtx.closePath(); cCtx.fill(); cCtx.stroke();
-        cCtx.fillStyle = '#d97706'; cCtx.fillRect(298, 204, 12, 8); cCtx.strokeRect(298, 204, 12, 8);
+        cCtx.save();
+        cCtx.fillStyle = '#78716c'; cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1;
+        cCtx.beginPath();
+        cCtx.moveTo(272, 212); cCtx.lineTo(342, 226); cCtx.lineTo(328, 246); cCtx.lineTo(282, 238);
+        cCtx.closePath(); cCtx.fill(); cCtx.stroke();
+        // Terraces
+        cCtx.strokeStyle = '#d6d3d1';
+        cCtx.beginPath();
+        cCtx.moveTo(278, 222); cCtx.lineTo(335, 234);
+        cCtx.moveTo(282, 230); cCtx.lineTo(330, 240);
+        cCtx.stroke();
+        // Tiny yellow excavator
+        cCtx.fillStyle = '#f59e0b'; cCtx.fillRect(302, 226, 9, 5);
+        cCtx.restore();
       }
 
-      // Oil rig or fishing boat
+      // Oil rig or fishing trawler on water block
       if (state.oil) {
-        cCtx.fillStyle = '#94a3b8'; cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1.3;
-        cCtx.fillRect(635, 220, 44, 16); cCtx.strokeRect(635, 220, 44, 16);
-        cCtx.fillRect(643, 236, 5, 18); cCtx.fillRect(666, 236, 5, 18);
+        cCtx.save();
+        // Steel jacket legs
+        cCtx.strokeStyle = '#334155'; cCtx.lineWidth = 2;
+        cCtx.beginPath();
+        cCtx.moveTo(645, 246); cCtx.lineTo(642, 272);
+        cCtx.moveTo(683, 246); cCtx.lineTo(686, 272);
+        cCtx.moveTo(644, 256); cCtx.lineTo(685, 266);
+        cCtx.moveTo(684, 256); cCtx.lineTo(643, 266);
+        cCtx.stroke();
+        // Deck & modules
+        cCtx.fillStyle = '#cbd5e1'; cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1.1;
+        cCtx.fillRect(638, 238, 52, 9); cCtx.strokeRect(638, 238, 52, 9);
+        cCtx.fillStyle = '#94a3b8'; cCtx.fillRect(643, 228, 22, 10); cCtx.strokeRect(643, 228, 22, 10);
+        // Helipad
+        cCtx.fillStyle = '#0f766e'; cCtx.fillRect(628, 236, 12, 3);
+        // Derrick & flare
         cCtx.fillStyle = '#ea580c';
-        cCtx.beginPath(); cCtx.moveTo(652, 220); cCtx.lineTo(657, 193); cCtx.lineTo(662, 220); cCtx.closePath(); cCtx.fill(); cCtx.stroke();
-        cCtx.fillStyle = tick % 20 < 10 ? '#facc15' : '#fb923c';
-        cCtx.beginPath(); cCtx.arc(657, 189, 4, 0, Math.PI * 2); cCtx.fill();
+        cCtx.beginPath(); cCtx.moveTo(670, 238); cCtx.lineTo(674, 212); cCtx.lineTo(678, 238); cCtx.closePath(); cCtx.fill(); cCtx.stroke();
+        cCtx.fillStyle = tick % 18 < 9 ? '#facc15' : '#fb923c';
+        cCtx.beginPath(); cCtx.arc(674, 208, 3.8, 0, Math.PI * 2); cCtx.fill();
+        cCtx.restore();
       } else {
-        const bx = 605 + Math.sin(tick * 0.02) * 32;
-        cCtx.fillStyle = '#059669'; cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1.2;
-        cCtx.beginPath(); cCtx.moveTo(bx, 246); cCtx.lineTo(bx + 32, 246); cCtx.lineTo(bx + 26, 254); cCtx.lineTo(bx + 6, 254); cCtx.closePath(); cCtx.fill(); cCtx.stroke();
-        cCtx.fillStyle = '#ffffff'; cCtx.fillRect(bx + 8, 237, 10, 9); cCtx.strokeRect(bx + 8, 237, 10, 9);
+        const bx = 612 + Math.sin(tick * 0.02) * 28;
+        cCtx.save();
+        cCtx.fillStyle = '#047857'; cCtx.strokeStyle = '#1e293b'; cCtx.lineWidth = 1.1;
+        cCtx.beginPath();
+        cCtx.moveTo(bx, 265); cCtx.lineTo(bx + 36, 265); cCtx.lineTo(bx + 30, 272); cCtx.lineTo(bx + 5, 272);
+        cCtx.closePath(); cCtx.fill(); cCtx.stroke();
+        cCtx.fillStyle = '#ffffff'; cCtx.fillRect(bx + 8, 256, 12, 9); cCtx.strokeRect(bx + 8, 256, 12, 9);
+        cCtx.fillStyle = '#0284c7'; cCtx.fillRect(bx + 11, 258, 6, 4);
+        cCtx.restore();
       }
 
-      // Clean editorial labels & pointer arrows
+      // Clean non-overlapping title & labels in open sky
       cCtx.fillStyle = '#0f172a';
       cCtx.font = 'bold 14px system-ui';
-      cCtx.fillText('Telemark, Sápmi & Nordområdene som arealprofil', 54, 34);
+      cCtx.fillText('Telemark, Sápmi & Nordområdene som arealprofil', 48, 34);
+
       cCtx.font = 'bold 12px system-ui';
-      cCtx.fillText('Fjell & Sápmi', 82, 62);
-      cCtx.fillText('Grenland / Matjord (3 %)', 355, 165);
-      cCtx.fillText('Fjord & Barentshavet', 575, 195);
+      cCtx.fillText('Fjell & Sápmi', 56, 62);
+      cCtx.fillText('Grenland / Matjord (3 %)', 362, 165);
+      cCtx.fillText('Fjord & Barentshavet', 575, 178);
+
       cCtx.fillStyle = '#475569';
       cCtx.font = '11px system-ui';
-      cCtx.fillText('Reinbeite & villrein', 82, 77);
-      cCtx.fillText('Dyrket mark · Jordvern', 355, 180);
-      cCtx.fillText('Fiskeri & energi', 575, 210);
+      cCtx.fillText('Reinbeite & villrein', 56, 76);
+      cCtx.fillText('Dyrket mark · Jordvern', 362, 180);
+      cCtx.fillText('Fiskeri & olje/gass', 575, 193);
 
-      // Curved pointer arrows
+      // Clean curved pointer arrows from labels to terrain
       cCtx.strokeStyle = '#475569'; cCtx.lineWidth = 1;
-      cCtx.beginPath(); cCtx.moveTo(415, 188); cCtx.quadraticCurveTo(405, 210, 412, 232); cCtx.stroke();
-      cCtx.beginPath(); cCtx.moveTo(625, 218); cCtx.quadraticCurveTo(618, 232, 624, 245); cCtx.stroke();
+      cCtx.beginPath(); cCtx.moveTo(422, 188); cCtx.quadraticCurveTo(414, 212, 420, 232); cCtx.stroke();
+      cCtx.beginPath(); cCtx.moveTo(632, 200); cCtx.quadraticCurveTo(626, 218, 632, 234); cCtx.stroke();
     }
 
     // --- TAB 2: ENERGY ANIMATION ---
