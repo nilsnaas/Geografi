@@ -752,6 +752,12 @@
       });
     }
 
+    function getGlobeRadius(W, H) {
+      const zoomBlend = Math.max(0, Math.min(1, (state.zoom - 1.05) / 0.4));
+      const baseFrac = state.cellsOn ? (0.355 + 0.055 * zoomBlend) : 0.41;
+      return Math.min(W, H) * baseFrac * state.zoom;
+    }
+
     // 3D Sphere Projection Helpers
     function project(lon, lat, cx, cy, R) {
       // Rotate around Y (longitude)
@@ -888,7 +894,7 @@
 
       const cx = W * 0.5;
       const cy = H * 0.52;
-      const R = Math.min(W, H) * (state.cellsOn && state.zoom < 1.35 ? 0.355 : 0.41) * state.zoom;
+      const R = getGlobeRadius(W, H);
 
       // Space stars background
       ctx.fillStyle = '#050a14';
@@ -1665,10 +1671,10 @@
           }
           drawArrowHead(bx, by, bang, bCol, 7.0);
 
-          // Labels on right side
+          // Labels on right side (at midpoint of cell, shifted outward past H/L badges)
           if (side === 1) {
             const midLat = d.hemi * (d.lat1 + d.lat2) * 0.5;
-            const lp = projRim(side, midLat, rOut + 14);
+            const lp = projRim(side, midLat, rOut + 18);
             ctx.fillStyle = d.lat1 === 2 ? '#fbbf24' : d.lat1 === 32 ? '#34d399' : '#7dd3fc';
             ctx.font = 'bold 11px Inter, sans-serif';
             ctx.textAlign = d.lat1 === 62 ? 'center' : 'left';
@@ -1676,6 +1682,41 @@
             ctx.fillText(d.name, lp.x, lp.y);
           }
         });
+
+        // Outer H / L pressure badges right outside the circulation cells (following rotation & zoom)
+        if (state.pressureOn) {
+          const outerPressurePts = [
+            { lat: 0,   type: 'L' },
+            { lat: 30,  type: 'H' },
+            { lat: -30, type: 'H' },
+            { lat: 60,  type: 'L' },
+            { lat: -60, type: 'L' }
+          ];
+          // Add poles once (on side === 1)
+          if (side === 1) {
+            outerPressurePts.push({ lat: 90, type: 'H' }, { lat: -90, type: 'H' });
+          }
+
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          outerPressurePts.forEach(op => {
+            const pos = (Math.abs(op.lat) === 90)
+              ? projRim(0, op.lat, rOut + 12)
+              : projRim(side, op.lat, rOut + 11);
+            const isH = op.type === 'H';
+            ctx.fillStyle = isH ? 'rgba(234, 88, 12, 0.94)' : 'rgba(37, 99, 235, 0.94)';
+            ctx.strokeStyle = isH ? '#fed7aa' : '#bfdbfe';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 9.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(op.type, pos.x, pos.y + 0.5);
+          });
+        }
       });
 
       ctx.restore();
@@ -1768,7 +1809,7 @@
         const rect = canvas.getBoundingClientRect();
         const px = (e.clientX - rect.left) * (canvas.width / rect.width);
         const py = (e.clientY - rect.top) * (canvas.height / rect.height);
-        const R = Math.min(canvas.width, canvas.height) * 0.41 * state.zoom;
+        const R = getGlobeRadius(canvas.width, canvas.height);
         const hit = screenToLatLon(px, py, canvas.width * 0.5, canvas.height * 0.52, R);
         if (hit) updateLiveStats(hit.lon, hit.lat);
         return;
@@ -1786,7 +1827,7 @@
         const rect = canvas.getBoundingClientRect();
         const px = (e.clientX - rect.left) * (canvas.width / rect.width);
         const py = (e.clientY - rect.top) * (canvas.height / rect.height);
-        const R = Math.min(canvas.width, canvas.height) * 0.41 * state.zoom;
+        const R = getGlobeRadius(canvas.width, canvas.height);
         const hit = screenToLatLon(px, py, canvas.width * 0.5, canvas.height * 0.52, R);
         if (hit) {
           if (state.clickMode === 'popup') {
