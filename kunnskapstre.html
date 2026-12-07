@@ -163,10 +163,12 @@
         <a href="https://nilsnaas.github.io/Startside/" class="fagportal-btn inline-flex items-center gap-1 px-3 py-1 rounded-full font-semibold transition-colors">📚 Fagportal <span class="text-sec">↗</span></a>
         <a href="index.html" class="elevated-surface border hover:border-emerald-500/50 px-2.5 py-1 rounded-lg font-medium transition-colors">🏠 Startside</a>
         <a href="vindsimulator.html" class="bg-amber-500/20 border border-amber-500/40 hover:bg-amber-500/30 text-amber-300 px-2.5 py-1 rounded-lg font-semibold transition-colors">🌍 3D-vindsimulator</a>
+        <a href="arealsimulator.html" class="bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-300 px-2.5 py-1 rounded-lg font-semibold transition-colors">⚖️ Arealsimulator</a>
         <button type="button" data-bookchap="0" class="bookchap-pill px-2.5 py-1 rounded-lg elevated-surface border text-sec hover:text-current font-medium transition-colors">🌳 Tre 0 (Kap. 0)</button>
         <button type="button" data-bookchap="3" class="bookchap-pill px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-600 text-white font-semibold transition-colors">🌳 Tre 1 (Kap. 3)</button>
         <button type="button" data-bookchap="4" class="bookchap-pill px-2.5 py-1 rounded-lg elevated-surface border text-sec hover:text-current font-medium transition-colors">🌳 Tre 2 (Kap. 4)</button>
         <button type="button" data-bookchap="5" class="bookchap-pill px-2.5 py-1 rounded-lg elevated-surface border text-sec hover:text-current font-medium transition-colors">🌳 Tre 3 (Kap. 5)</button>
+        <button type="button" data-bookchap="6" class="bookchap-pill px-2.5 py-1 rounded-lg elevated-surface border text-sec hover:text-current font-medium transition-colors">🌳 Tre 4 (Kap. 6)</button>
         <a id="classic-chap-link" href="index.html#kap3" class="elevated-surface border hover:border-emerald-500/50 px-2.5 py-1 rounded-lg font-medium transition-colors">3. Ytre krefter ↗</a>
       </div>
     </div>
@@ -422,7 +424,19 @@
       'kompetansemal': { title: 'Kompetansemål', definition: 'Mål for hva eleven skal kunne ved avslutningen av opplæringen i geografi. Læreplanen GEO01-02 har 8 kompetansemål.' },
       'underveisvurdering': { title: 'Underveisvurdering', definition: 'Løpende vurdering og veiledning underveis i skoleåret som skal fremme læring, utvikle kompetanse og gi eleven mulighet til å medvirke og prøve seg fram.' },
       'standpunktkarakter': { title: 'Standpunktkarakter', definition: 'Sluttvurderingen i faget som settes ved avslutningen av opplæringen på bakgrunn av den samlede kompetansen eleven har vist i ulike sammenhenger.' },
-      'sapmi': { title: 'Sápmi / Sábme / Sáepmie', definition: 'Det tradisjonelle samiske bosettingsområdet på tvers av Norge, Sverige, Finland og Kolahalvøya, der samspillet mellom natur og menneske er en viktig del av kultur og levemåte.' }
+      'sapmi': { title: 'Sápmi / Sábme / Sáepmie', definition: 'Det tradisjonelle samiske bosettingsområdet på tvers av Norge, Sverige, Finland og Kolahalvøya, der samspillet mellom natur og menneske er en viktig del av kultur og levemåte.' },
+      'naturressurser': { title: 'Naturressurser', definition: 'Råvarer, energi og naturgrunnlag som finnes i naturen og som mennesker utnytter, som vannkraft, fisk, skog, matjord, mineraler, olje og gass.' },
+      'fornybar-ressurs': { title: 'Fornybar ressurs', definition: 'Naturressurs som fornyes naturlig i et kretsløp eller ikke tar slutt ved fornuftig bruk, som vannkraft, vind, sol, skog og fiskebestander.' },
+      'ikke-fornybar-ressurs': { title: 'Ikke-fornybar ressurs', definition: 'Naturressurs som finnes i begrenset mengde og tar millioner av år å danne, som olje, naturgass, kull og metaller/mineraler i berggrunnen.' },
+      'sirkulaerokonomi': { title: 'Sirkulærøkonomi', definition: 'Et økonomisk system der produkter og materialer repareres, brukes om igjen og resirkuleres lengst mulig i stedet for «bruk og kast» (lineær økonomi).' },
+      'okosystemtjenester': { title: 'Økosystemtjenester', definition: 'Goder og tjenester naturen gir oss gratis, som rent vann, pollinering, karbonlagring i myr og skog, matjord og flomdemping.' },
+      'jordvern': { title: 'Jordvern', definition: 'Politikk og tiltak for å beskytte dyrket og dyrkbar matjord mot nedbygging til veier, boliger og næringsområder.' },
+      'selvforsyningsgrad': { title: 'Selvforsyningsgrad', definition: 'Andelen av maten vi spiser (målt i energi/kalorier) som er produsert i eget land – i Norge ligger den rundt 40–50 %.' },
+      'arealkonflikt': { title: 'Arealkonflikt', definition: 'Uenighet mellom ulike interesser om hvordan et land- eller sjøområde skal brukes, for eksempel mellom naturvern, reindrift, hyttebygging, vei og energiutbygging.' },
+      'ilo-169': { title: 'ILO-konvensjon nr. 169', definition: 'Internasjonal konvensjon om urfolks rettigheter som Norge har ratifisert; gir samer rett til å bli konsultert og beskytter deres tradisjonelle næringer og arealbruk.' },
+      'nordomradene': { title: 'Nordområdene', definition: 'Hav- og landområdene i nord, inkludert Nord-Norge, Svalbard og Barentshavet – viktige for fiskeri, energi, skipsfart og geopolitikk.' },
+      'iskantsonen': { title: 'Iskantsonen', definition: 'Den biologisk svært produktive overgangssonen mellom åpent hav og drivis i Barentshavet der algeoppblomstring, fisk, sjøfugl og sjøpattedyr samles.' },
+      'svalbardtraktaten': { title: 'Svalbardtraktaten (1920)', definition: 'Internasjonal avtale som gir Norge suverenitet over Svalbard, men sikrer lik rett til næringsvirksomhet og forskning for alle signaturland og forbyr militærbaser.' }
     };
 
     const g = (term, label) => `<button type="button" class="glossary-term" data-term="${term}">${label}</button>`;
@@ -607,9 +621,10 @@
               <div class="flex flex-wrap gap-2 text-xs">
                 <a href="#n0_1" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 0.1: Samspillet natur–menneske</a>
                 <a href="#n12" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 3.4: Arealbruk &amp; løsmasser</a>
+                <a href="#n29" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 6.1–6.4: Ressurs- &amp; arealbruk</a>
               </div>
               <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
-                <li><strong>Drøfte ulike interesser knyttet til ressurs- og arealbruk</strong> i Norge, ${g('sapmi', 'Sápmi/Sábme/Sáepmie')} og nordområdene <span class="text-emerald-400 font-medium">(Kap. 0.1, Kap. 3.4 &amp; videre fordypning i arealbruk)</span>.</li>
+                <li><strong>Drøfte ulike interesser knyttet til ressurs- og arealbruk</strong> i Norge, ${g('sapmi', 'Sápmi/Sábme/Sáepmie')} og nordområdene <span class="text-emerald-400 font-medium">(Kap. 0.1, Kap. 3.4 &amp; Kap. 6.1–6.4)</span>.</li>
                 <li><strong>Gjøre rede for årsaker til demografiske endringer</strong> og drøfte ulike levekår i forskjellige deler av verden <span class="text-emerald-400 font-medium">(Befolkning, migrasjon &amp; levekår)</span>.</li>
               </ul>
             </div>
@@ -2086,6 +2101,414 @@
         },
         reflection: 'Hva kan du selv, din skole (Hjalmar Johansen vgs) og din kommune gjøre for både å kutte utslipp og tilpasse dere framtidens klima?',
         goal: 'Kunne forklare sammenhengene i kapittel 5, avkrefte vanlige klimamyter med fagkunnskap og bruke sentrale begreper i muntlig og skriftlig sammenheng.'
+      },
+      {
+        id: 'n29', bookChapter: 6, chapter: 'ressurs-grunnlag', type: 'hovedstamme', icon: '🪨',
+        x: 540, y: 745, parents: [],
+        period: 'Kapittel 6', part: '1. Naturressurser',
+        title: '1. Fornybare & ikke-fornybare ressurser',
+        subtitle: 'Fra olje og sjeldne mineraler til vannkraft, skog, fisk og overgangen til sirkulærøkonomi',
+        image: 'Images/vemork-rjukan.jpg',
+        caption: 'Vemork kraftstasjon i Rjukan, Telemark – norsk vannkraft som fornybar energi i over hundre år. · Foto: LinguineFusilli / Wikimedia Commons (CC BY-SA 4.0)',
+        enkel: `
+          <p>${g('naturressurser', 'Naturressurser')} er alt vi henter fra naturen for å dekke behovene våre. Vi skiller mellom ${g('fornybar-ressurs', 'fornybare ressurser')} (vann, vind, sol, skog, fisk) og ${g('ikke-fornybar-ressurs', 'ikke-fornybare ressurser')} (olje, gass, kull, mineraler).</p>
+          <p>For at ressursene skal vare, må vi ta vare på naturens ${g('okosystemtjenester', 'økosystemtjenester')} og gå fra «bruk og kast» til ${g('sirkulaerokonomi', 'sirkulærøkonomi')}.</p>
+        `,
+        full: `
+          <p><strong>To hovedtyper ${g('naturressurser', 'naturressurser')}:</strong> En ${g('fornybar-ressurs', 'fornybar ressurs')} fornyes kontinuerlig av sola, vannets kretsløp eller biologisk vekst – som vannkraft, vindkraft, solenergi, skog og fisk. Men biologiske ressurser som fisk og skog er bare fornybare så lenge vi ikke høster raskere enn naturen klarer å gjenskape dem (<em>overfiske</em> eller rovdrift). En ${g('ikke-fornybar-ressurs', 'ikke-fornybar ressurs')}, derimot, finnes i begrenset mengde i jordskorpa – som olje, naturgass, kull og metaller (kobber, litium, sjeldne jordarter). Når vi bruker dem opp, tar det millioner av år å danne nye.</p>
+          <p><strong>${g('okosystemtjenester', 'Økosystemtjenester')} og ${g('sirkulaerokonomi', 'sirkulærøkonomi')}:</strong> Naturen gjør også gratis arbeid for oss: myr og skog lagrer karbon, våtmark demper flom, og insekter pollinerer avlinger. Samtidig tvinger knapphet på mineraler og klimakrise oss til å erstatte den <em>lineære økonomien</em> (ta – lag – kast) med <strong>sirkulærøkonomi</strong>, der metaller, elektronikk og byggematerialer repareres, brukes om igjen og gjenvinnes.</p>
+          <div class="elevated-surface border rounded-xl p-3.5 my-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">Animert illustrasjon · Fra lineær økonomi til sirkulærøkonomi</p>
+            <svg viewBox="0 0 640 165" class="w-full h-auto rounded-lg bg-slate-950/90 border border-slate-700/40" role="img" aria-label="Animert diagram over lineær og sirkulær ressursbruk">
+              <defs><marker id="arrE" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><polygon points="0 0, 7 3.5, 0 7" fill="#34d399"/></marker></defs>
+              <text x="20" y="24" fill="#fb7185" font-size="12" font-weight="bold">Lineær (bruk &amp; kast):</text>
+              <rect x="20" y="34" width="110" height="32" rx="8" fill="#1e293b" stroke="#fb7185"/><text x="75" y="54" text-anchor="middle" fill="#e2e8f0" font-size="11">Råvare</text>
+              <line x1="130" y1="50" x2="170" y2="50" stroke="#fb7185" stroke-width="2"/>
+              <rect x="170" y="34" width="110" height="32" rx="8" fill="#1e293b" stroke="#fb7185"/><text x="225" y="54" text-anchor="middle" fill="#e2e8f0" font-size="11">Produksjon</text>
+              <line x1="280" y1="50" x2="320" y2="50" stroke="#fb7185" stroke-width="2"/>
+              <rect x="320" y="34" width="110" height="32" rx="8" fill="#1e293b" stroke="#fb7185"/><text x="375" y="54" text-anchor="middle" fill="#e2e8f0" font-size="11">Bruk</text>
+              <line x1="430" y1="50" x2="470" y2="50" stroke="#fb7185" stroke-width="2"/>
+              <rect x="470" y="34" width="130" height="32" rx="8" fill="#4c0519" stroke="#fb7185"/><text x="535" y="54" text-anchor="middle" fill="#fecdd3" font-size="11">Avfall / deponi</text>
+              <text x="20" y="96" fill="#34d399" font-size="12" font-weight="bold">Sirkulær økonomi (kretsløp):</text>
+              <rect x="20" y="106" width="125" height="36" rx="10" fill="#064e3b" stroke="#34d399"/><text x="82" y="128" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="bold">1. Design &amp; råvare</text>
+              <line x1="145" y1="124" x2="180" y2="124" stroke="#34d399" stroke-width="2" marker-end="url(#arrE)"/>
+              <rect x="185" y="106" width="125" height="36" rx="10" fill="#064e3b" stroke="#34d399"/><text x="247" y="128" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="bold">2. Bruk &amp; deling</text>
+              <line x1="310" y1="124" x2="345" y2="124" stroke="#34d399" stroke-width="2" marker-end="url(#arrE)"/>
+              <rect x="350" y="106" width="125" height="36" rx="10" fill="#064e3b" stroke="#34d399"/><text x="412" y="128" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="bold">3. Reparasjon</text>
+              <line x1="475" y1="124" x2="505" y2="124" stroke="#34d399" stroke-width="2" marker-end="url(#arrE)"/>
+              <rect x="510" y="106" width="110" height="36" rx="10" fill="#064e3b" stroke="#34d399"/><text x="565" y="128" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="bold">4. Gjenvinning</text>
+              <path d="M 565 142 C 565 162, 82 162, 82 144" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrE)">
+                <animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.4s" repeatCount="indefinite"/>
+              </path>
+            </svg>
+          </div>
+          <div class="elevated-surface border border-emerald-500/35 rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">📍 Lokalt eksempel · Fensfeltet i Nome og Herøya Industripark</p>
+            <p>I Telemark møtes både fornybare og ikke-fornybare ressurser: på <strong>Rjukan (Vemork)</strong> har bratte fossefall gitt ren vannkraft i over 100 år, mens <strong>Fensfeltet ved Ulefoss i Nome</strong> inneholder Europas største kjente forekomst av <strong>sjeldne jordarter</strong> – ikke-fornybare mineraler som trengs i elbilmotorer og vindturbiner. Nede på <strong>Herøya</strong> i Porsgrunn jobbes det samtidig med grønn industrisatsing og sirkulær gjenvinning.</p>
+          </div>
+        `,
+        caseHtml: `
+          <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Ressursforbannelsen vs. Oljefondet</p>
+            <p>Mange land med store olje- eller mineralinntekter rammes av korrupsjon og ensidig økonomi («ressursforbannelsen»). Norge har i stor grad unngått dette ved å samle oljeinntektene i <strong>Statens pensjonsfond utland (Oljefondet)</strong> slik at også framtidige generasjoner får nytte av en ikke-fornybar ressurs.</p>
+          </div>
+        `,
+        quiz: {
+          q: 'Hvorfor kalles fisk og skog «betinget fornybare ressurser», og hva skiller dem fra olje og mineraler?',
+          options: ['De fornyes bare hvis vi høster mindre enn naturen produserer; olje og mineraler tar millioner av år å danne', 'De kan aldri brukes opp uansett hvor mye vi fisker', 'Olje fornyes hvert år om våren', 'Fisk og skog er ikke naturressurser'],
+          correct: 0,
+          feedback: 'Riktig! Biologiske ressurser fornyes naturlig så lenge vi unngår overfiske og rovdrift, mens fossile ressurser og mineraler er ikke-fornybare.'
+        },
+        reflection: 'Er det riktig å åpne gruvedrift etter sjeldne jordarter på Fensfeltet i Nome når verden trenger mineraler til det grønne skiftet, selv om det gir lokale inngrep?',
+        goal: 'Kunne skille mellom fornybare og ikke-fornybare ressurser, forklare økosystemtjenester og sirkulærøkonomi, og gi lokale eksempler fra Telemark.'
+      },
+      {
+        id: 'n30', bookChapter: 6, chapter: 'ressurs-grunnlag', type: 'fordypning', icon: '⚡',
+        x: 310, y: 560, parents: ['n29'],
+        period: 'Energi & areal', part: '2. Vannkraft & energi',
+        title: '2. Energi, strøm og areal – fra vannkraft til vind',
+        subtitle: 'Hvorfor norsk vannkraft er regulerbar, og hvorfor vindkraft og solkraft skaper større arealkonflikter',
+        image: 'Images/telemark-gausta-sommer.jpg',
+        caption: 'Høyfjell og vassdrag i Telemark: nedbør og fallhøyde gir grunnlaget for regulerbar vannkraft, men også sårbar natur. · Kilde: Nils',
+        enkel: `
+          <p>Omtrent <strong>88 %</strong> av Norges strømproduksjon kommer fra vannkraft og rundt <strong>10 %</strong> fra vindkraft. Vannkraft lagres i fjellmagasiner og kan skrus av og på etter behov.</p>
+          <p>Når samfunnet skal elektrifiseres (elbiler, industri, datasentre), trengs mer kraft – men ny kraftutbygging krever mye areal og skaper ofte ${g('arealkonflikt', 'arealkonflikter')}.</p>
+        `,
+        full: `
+          <p><strong>Norges energimiks i særklasse:</strong> Mens mange land fortsatt bruker kull og gass til strøm, gir Norges bratte fjell og rike nedbør (kap. 3 og 4) oss nesten 100 % fornybar strømproduksjon. Rundt <strong>88 % kommer fra vannkraft</strong>, der vannet samles i magasiner i fjellet og sendes gjennom turbiner når vi trenger strøm som mest – på kalde vinterdager. Det gjør vannkraft til en <em>regulerbar</em> kraftkilde, i motsetning til vind- og solkraft som varierer med været.</p>
+          <p><strong>Mer strøm vs. naturinngrep:</strong> Skal Norge kutte utslipp i transport og industri, trenger vi mer strøm og bedre strømnett. Men ulike energikilder krever svært ulikt areal: å bygge ut mer vannkraft i vernede vassdrag møter sterk motstand av hensyn til elveøkosystemer og laks, mens <strong>vindkraft på land</strong> tar opp store fjell- og naturområder synlig for mange. <strong>Havvind</strong> unngår konflikter på land, men er foreløpig mye dyrere og kan komme i konflikt med fiskeri og sjøfugl.</p>
+          <div class="elevated-surface border border-emerald-500/35 rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">📍 Lokalt eksempel · Telemark-vassdraget og kraft til Herøya</p>
+            <p>Telemark er et av Norges viktigste vannkraftfylker: kraftverkene langs <strong>Måna (Rjukan/Vemork), Tokke og Skiensvassdraget</strong> produserer enorme mengder ren strøm. Denne billige vannkraften var grunnen til at Norsk Hydro bygde opp kunstgjødsel- og industrimiljøet på <strong>Rjukan, Notodden og Herøya</strong> for over hundre år siden – og i dag kjemper ny grønn industri i Grenland og datasentre om nettopp denne strømmen.</p>
+          </div>
+        `,
+        caseHtml: `
+          <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Tre måter å få mer energi på uten å bygge ned urørt natur</p>
+            <p>1. <strong>Energieffektivisering:</strong> Bruke mindre strøm gjennom varmepumper og bedre isolering.<br>2. <strong>Oppgradere gamle vannkraftverk:</strong> Nye turbiner gir mer strøm fra eksisterende magasiner.<br>3. <strong>Solceller på allerede bygde flater:</strong> Tak på fabrikker, skoler og kjøpesentre tar ikke ny natur.</p>
+          </div>
+        `,
+        quiz: {
+          q: 'Hva er den største fordelen med norsk vannkraft sammenlignet med vind- og solkraft?',
+          options: ['Vannkraft kan lagres i fjellmagasiner og reguleres raskt etter strømbehovet', 'Vannkraft virker bare når det blåser storm', 'Vannkraft slipper ut mye CO₂', 'Vannkraft krever ingen elver eller nedbør'],
+          correct: 0,
+          feedback: 'Riktig! Vannmagasiner fungerer som enorme batterier i fjellet som kan slippe på vann når strømbehovet topper seg.'
+        },
+        reflection: 'Bør Telemark og Norge skaffe mer strøm ved å bygge vindkraft i fjellet, satse på dyrere havvind, eller heller spare strøm og oppgradere gamle vannkraftverk?',
+        goal: 'Kunne forklare hvorfor norsk vannkraft er regulerbar, hvordan kraft henger sammen med industri i Telemark, og hvilke arealkonflikter ny energiutbygging skaper.'
+      },
+      {
+        id: 'n31', bookChapter: 6, chapter: 'areal-konflikt', type: 'hovedstamme', icon: '🌾',
+        x: 770, y: 560, parents: ['n29'],
+        period: 'Matjord & areal', part: '3. Jordvern & mat',
+        title: '3. Arealbruk, jordvern & matsikkerhet',
+        subtitle: 'Hvorfor bare 3 % av Norge kan dyrkes, og kampen mot nedbygging av sårbar matjord og myr',
+        image: '',
+        caption: '',
+        enkel: `
+          <p>Bare rundt <strong>3 % av Norges landareal er dyrket mark</strong>, og bare 1 % egner seg til matkorn. Norges ${g('selvforsyningsgrad', 'selvforsyningsgrad')} på mat ligger rundt 40–50 %.</p>
+          <p>Når byer, veier og kjøpesentre bygges på flat, fruktbar jord (ofte tidligere marin leire fra istiden), mister vi matjord for alltid. Derfor er ${g('jordvern', 'jordvern')} viktig.</p>
+        `,
+        full: `
+          <p><strong>Knapphet på matjord i Norge:</strong> Selv om Norge er et stort land i areal, består rundt <strong>44 % av fjell og vidde</strong> og <strong>37 % av skog</strong>. Bare omtrent <strong>3 % er dyrket mark</strong>, og mye av den beste matjorda ligger nettopp der folk også vil bo og bygge: på flate, næringsrike leirsletter (gammel havbunn fra slutten av istiden, kap. 3.4) rundt Oslofjorden, i Trøndelag, på Jæren og i Grenland/Midt-Telemark.</p>
+          <p><strong>${g('jordvern', 'Jordvern')} og ${g('selvforsyningsgrad', 'matsikkerhet')}:</strong> I dag produserer Norge omtrent <strong>40–50 %</strong> av matenergien vi spiser selv. I en verden med klimaendringer, krig og usikre forsyningslinjer blir det stadig viktigere å ikke asfaltere ned dyrkbar mark. Når myr eller skog bygges ned til hytter eller industri, mister vi dessuten viktige karbonlagre og naturmangfold – så <em>arealendringer</em> er i dag den største trusselen mot truede arter i Norge.</p>
+          <div class="elevated-surface border rounded-xl p-3.5 my-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">Animert oversikt · Fordeling av Norges landareal (bare 3 % matjord!)</p>
+            <svg viewBox="0 0 640 155" class="w-full h-auto rounded-lg bg-slate-950/90 border border-slate-700/40" role="img" aria-label="Fordeling av Norges landareal">
+              <text x="18" y="24" fill="#cbd5e1" font-size="11" font-weight="bold">Fjell &amp; vidde (44 %)</text>
+              <rect x="170" y="12" width="440" height="16" rx="4" fill="#1e293b"/>
+              <rect x="170" y="12" width="194" height="16" rx="4" fill="#64748b"><animate attributeName="width" from="0" to="194" dur="0.9s" fill="freeze"/></rect>
+              <text x="18" y="50" fill="#34d399" font-size="11" font-weight="bold">Skog (37 %)</text>
+              <rect x="170" y="38" width="440" height="16" rx="4" fill="#1e293b"/>
+              <rect x="170" y="38" width="163" height="16" rx="4" fill="#10b981"><animate attributeName="width" from="0" to="163" dur="0.9s" fill="freeze"/></rect>
+              <text x="18" y="76" fill="#38bdf8" font-size="11" font-weight="bold">Myr, vann &amp; bre (12 %)</text>
+              <rect x="170" y="64" width="440" height="16" rx="4" fill="#1e293b"/>
+              <rect x="170" y="64" width="53" height="16" rx="4" fill="#0ea5e9"><animate attributeName="width" from="0" to="53" dur="0.9s" fill="freeze"/></rect>
+              <text x="18" y="102" fill="#f59e0b" font-size="11" font-weight="bold">Dyrket mark / matjord (3 %)</text>
+              <rect x="170" y="90" width="440" height="16" rx="4" fill="#1e293b"/>
+              <rect x="170" y="90" width="14" height="16" rx="4" fill="#f59e0b"><animate attributeName="width" from="0" to="14" dur="0.9s" fill="freeze"/></rect>
+              <text x="192" y="102" fill="#fbbf24" font-size="10">← Svært knapp og uerstattelig ressurs!</text>
+              <text x="18" y="128" fill="#fb7185" font-size="11" font-weight="bold">Bebygd &amp; annet (4 %)</text>
+              <rect x="170" y="116" width="440" height="16" rx="4" fill="#1e293b"/>
+              <rect x="170" y="116" width="18" height="16" rx="4" fill="#f43f5e"><animate attributeName="width" from="0" to="18" dur="0.9s" fill="freeze"/></rect>
+            </svg>
+          </div>
+          <div class="elevated-surface border border-emerald-500/35 rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">📍 Lokalt eksempel · Gjerpensdalen i Skien og Midt-Telemark</p>
+            <p>Tar du turen nordover fra Skien sentrum ut i <strong>Gjerpensdalen</strong> eller videre til <strong>Sauherad og Bø</strong>, ser du noe av Telemarks beste matjord – avsatt som marin leire under havet etter istiden. Hver gang det planlegges ny firefelts vei, boligfelt eller næringspark i Grenland, oppstår det en klassisk konflikt mellom behovet for rask transport/vekst og <strong>jordvern</strong>.</p>
+          </div>
+        `,
+        caseHtml: `
+          <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Arealregnskap i kommunene</p>
+            <p>Flere norske kommuner innfører nå <strong>arealnøytralitet</strong>: hvis man må bygge ned et naturområde, må man restaurere et annet område (eller bygge i høyden i eksisterende bysentrum) i stedet for å ta ny matjord og myr.</p>
+          </div>
+        `,
+        quiz: {
+          q: 'Omtrent hvor stor andel av Norges totale landareal er dyrket mark (matjord)?',
+          options: ['Rundt 37 %', 'Rundt 25 %', 'Bare rundt 3 %', 'Over 50 %'],
+          correct: 2,
+          feedback: 'Riktig! Bare rundt 3 % av Norge er dyrket mark (og bare ca. 1 % egner seg til matkorn), så jordvern er avgjørende.'
+        },
+        reflection: 'Hvorfor bygges byer og veier så ofte akkurat på den beste matjorda – og hvordan kan Skien og Porsgrunn vokse uten å ta mer av matjorda i Gjerpensdalen?',
+        goal: 'Kunne gjøre rede for Norges arealfordeling, forklare hvorfor jordvern og selvforsyning er viktig, og bruke eksempler fra Telemark.'
+      },
+      {
+        id: 'n32', bookChapter: 6, chapter: 'areal-konflikt', type: 'motperspektiv', icon: '⚖️',
+        x: 540, y: 380, parents: ['n30', 'n31'],
+        period: 'Interesser & valg', part: '4. Interessekonflikter',
+        title: '4. Interessekonflikter i fjellet & lokalsamfunn',
+        subtitle: 'Når naturvern, hytteutbygging, villrein, industri og lokal økonomi kolliderer – med interaktiv simulator',
+        image: '',
+        caption: '',
+        enkel: `
+          <p>En ${g('arealkonflikt', 'arealkonflikt')} oppstår når ulike grupper vil bruke samme område til ulike ting – for eksempel hyttebygging, vei, industri eller naturvern.</p>
+          <p>I Telemark er striden om <strong>villreinen på Hardangervidda</strong> mot hytteutbygging i Rauland og Vinje et tydelig eksempel på at mange små inngrep til sammen («bit-for-bit»-nedbygging) truer naturen.</p>
+        `,
+        full: `
+          <p><strong>Aktører i en ${g('arealkonflikt', 'arealkonflikt')}:</strong> Bak nesten enhver utbygging står ulike interesser med gode argumenter hver for seg: (1) <em>Kommunen og næringslivet</em> ønsker arbeidsplasser, skatteinntekter og hyttegjester; (2) <em>Grunneiere</em> vil tjene på tomter eller kraft; (3) <em>Naturvernere og forskere</em> vil beskytte sårbare arter og sammenhengende villmark; og (4) <em>Friluftsliv, bønder eller reindrift</em> trenger urørte områder.</p>
+          <p><strong>«Bit-for-bit»-nedbygging:</strong> Én hytte eller én skogsbilvei virker uskyldig alene. Men summen av mange små inngrep deler opp leveområdene (<em>fragmentering</em>). På <strong>Hardangervidda</strong> – Nord-Europas største høyfjellsplatå – har villreinen blitt sky og mistet viktige vinterbeiter og trekk-korridorer på grunn av hyttefelt, turiststier, veier og kraftmagasiner rundt vidda, blant annet i <strong>Vinje og Rauland</strong> i Telemark.</p>
+          <div class="elevated-surface border border-emerald-500/35 rounded-xl p-4 space-y-2 text-sm mb-3">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">📍 Lokalt eksempel · Villrein i Rauland/Vinje &amp; arealkamp i Grenland</p>
+            <p>I <strong>Vinje og Tinn</strong> gir hytteturisme store inntekter til lokale håndverkere og butikker, men samtidig har villreinbestanden på Hardangervidda fått dårligere kår. Derfor stilles det nå strengere krav om å flytte stier, samle hytter i tette felt og verne trekk-korridorene. I <strong>Grenland</strong> ser vi tilsvarende avveininger når nye industriområder på Friervest eller ny E18 møter hensyn til skog, strandsone og naboer.</p>
+          </div>
+          <div class="my-3 rounded-2xl border border-emerald-500/35 bg-slate-950/80 overflow-hidden shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-500/20 bg-emerald-500/10">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Interaktiv animasjon · Areal- &amp; Ressurssimulator</p>
+                <p class="text-xs text-sec">Test hvordan hyttefelt, vindkraft, motorvei, gruve og olje påvirker natur, matjord og reindrift i sanntid</p>
+              </div>
+              <a href="arealsimulator.html" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/30 transition-colors">⚖️ Åpne full simulator ↗</a>
+            </div>
+            <div class="relative w-full h-64 sm:h-80">
+              <iframe src="arealsimulator.html?embed=1" title="Interaktiv areal- og ressurssimulator" class="w-full h-full border-0" loading="lazy"></iframe>
+            </div>
+          </div>
+        `,
+        caseHtml: `
+          <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-rose-400">Slik drøfter du en arealkonflikt til eksamen</p>
+            <p>1. <strong>Hva er konflikten?</strong> Hvilket område og hvilken ressurs gjelder det?<br>2. <strong>Hvem er aktørene?</strong> List opp minst tre parter og deres argumenter (økonomi, arbeidsplasser, klima, natur, urfolk).<br>3. <strong>Din vurdering:</strong> Finnes det kompromisser eller alternative plasseringer?</p>
+          </div>
+        `,
+        quiz: {
+          q: 'Hva menes med «bit-for-bit»-nedbygging av norsk natur?',
+          options: ['At mange små inngrep (en hytte her, en vei der) over tid fragmenterer og ødelegger sammenhengende leveområder', 'At man bygger bare ett stort kraftverk hvert hundre år', 'At naturen vokser tilbake dobbelt så fort etter hogst', 'At all bebyggelse skjer i skyskrapere i sentrum'],
+          correct: 0,
+          feedback: 'Riktig! Hvert enkelt tiltak virker lite, men samlet deler de opp leveområdene til arter som villrein.'
+        },
+        reflection: 'Sett deg inn i rollen som ordfører i Vinje kommune: Hvordan ville du veid arbeidsplasser fra hyttebygging opp mot vern av villreinen på Hardangervidda?',
+        goal: 'Kunne analysere og drøfte ulike interesser i en arealkonflikt, og forklare hvordan fragmentering påvirker villrein og naturmangfold.'
+      },
+      {
+        id: 'n33', bookChapter: 6, chapter: 'sapmi-nord', type: 'hovedstamme', icon: '🦌',
+        x: 310, y: 190, parents: ['n32'],
+        period: 'Sápmi & urfolk', part: '5. Sápmi & reindrift',
+        title: '5. Sápmi/Sábme/Sáepmie: reindrift & urfolksrettigheter',
+        subtitle: 'Fosen-saken, gruvedrift i Repparfjord, Alta-saken og hvorfor reindrift krever store, sammenhengende områder',
+        image: 'Images/reinsdyr-finnmark.jpg',
+        caption: 'Reinflokk på beite i Finnmark – reindriften er avhengig av store, uforstyrrede beite- og flyttekorridorer gjennom året. · Foto: Ximonic / Wikimedia Commons (CC BY-SA 3.0)',
+        enkel: `
+          <p>I ${g('sapmi', 'Sápmi/Sábme/Sáepmie')} kolliderer ofte tradisjonell samisk reindrift med vindkraft, gruvedrift, kraftlinjer og hyttefelt. Reindrift trenger ulike beiter til ulike årstider og trygge flytteveier mellom dem.</p>
+          <p>Som urfolk er samene beskyttet av Grunnloven § 108, ${g('ilo-169', 'ILO-konvensjon nr. 169')} og FNs konvensjon om sivile og politiske rettigheter (SP artikkel 27), som slo ut i <strong>Fosen-dommen</strong> i Høyesterett.</p>
+        `,
+        full: `
+          <p><strong>Reindriftens arealbehov:</strong> Samisk reindrift bygger på flytting mellom kysten om sommeren og innlandet/vidda om vinteren. Blir én viktig flyttekorridor eller ett vinterbeite blokkert av vindturbiner, veier eller gruver, kan hele driftsgrunnlaget for en siida (reindriftsgruppe) bli truet. Det holder altså ikke bare å måle hvor mange kvadratmeter selve turbinen står på – støyen og ferdselen skremmer reinen bort fra et mye større område.</p>
+          <p><strong>Kjente konflikter i ${g('sapmi', 'Sápmi')} og rettslig vern:</strong></p>
+          <p>• <strong>Alta-saken (1979–1981):</strong> Striden om utbyggingen av Alta-Kautokeinovassdraget ble et vendepunkt som førte til opprettelsen av <strong>Sametinget</strong> (1989) og sterkere vern av samisk kultur.<br>• <strong>Fosen-saken (2021):</strong> Høyesterett slo fast at konsesjonen til to store vindkraftverk på Fosen i Trøndelag krenket sørsamenes rett til kulturutøvelse etter FNs konvensjon (SP artikkel 27), fordi inngrepene ødela vinterbeitene.<br>• <strong>Gruvedrift i Repparfjord (Nussir):</strong> Konflikt mellom ønsket om kobber til det grønne skiftet og arbeidsplasser på den ene siden, og reindrift og sjødeponi i en nasjonal laksefjord på den andre.</p>
+          <p><strong>Det grønne skiftets dilemma:</strong> Vi trenger fornybar energi og metaller for å stanse klimaendringene (kap. 5), men når utbygging skjer på bekostning av urfolks rettigheter og natur i Sápmi, kalles det ofte «grønn kolonialisme» av kritikere. Både Grunnloven § 108 og ${g('ilo-169', 'ILO-konvensjon nr. 169')} gir samene rett til å bli konsultert før inngrep vedtas.</p>
+        `,
+        caseHtml: `
+          <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Hva sier ILO-konvensjon nr. 169 og SP art. 27?</p>
+            <p>Norge har anerkjent samene som urfolk. Det betyr at staten har plikt til å konsultere Sametinget og berørte reindriftsutøvere, og at inngrep ikke får bli så store at de fratar urfolk muligheten til å utøve sin kultur og tradisjonelle næring.</p>
+          </div>
+        `,
+        quiz: {
+          q: 'Hvorfor slo Høyesterett i 2021 fast at vindkraftutbyggingen på Fosen brøt med menneskerettighetene?',
+          options: ['Fordi vindturbinene ødela vinterbeitene og dermed truet sørsamenes rett til å utøve sin kultur (reindrift)', 'Fordi det aldri blåser på Fosen', 'Fordi vindkraft er ulovlig i hele Norge', 'Fordi ingen søkte om strømnett'],
+          correct: 0,
+          feedback: 'Riktig! Høyesterett vurderte at inngrepet truet reindriftens livsgrunnlag og dermed brøt med SP artikkel 27 om minoriteters og urfolks rett til kulturutøvelse.'
+        },
+        reflection: 'Hvordan kan Norge klare å kutte klimagassutslipp og skaffe nok fornybar energi uten å krenke urfolks rettigheter i Sápmi?',
+        goal: 'Kunne drøfte interessekonflikter i Sápmi (Fosen, Repparfjord, Alta) og forklare betydningen av ILO-169, Grunnloven § 108 og reindriftens arealbehov.'
+      },
+      {
+        id: 'n34', bookChapter: 6, chapter: 'sapmi-nord', type: 'fordypning', icon: '🧭',
+        x: 770, y: 190, parents: ['n32'],
+        period: 'Nordområdene & Svalbard', part: '6. Nordområdene',
+        title: '6. Nordområdene & Svalbard: ressurser & geopolitikk',
+        subtitle: 'Fiskeri, olje og gass i Barentshavet, iskantsonen, Svalbardtraktaten og stormaktsinteresser i Arktis',
+        image: 'Images/svalbard-longyearbyen.jpg',
+        caption: 'Longyearbyen på Svalbard – fra kullgruvesamfunn til senter for arktisk forskning, turisme og norsk suverenitet. · Foto: Marius Fiskum / Wikimedia Commons (CC BY 3.0)',
+        enkel: `
+          <p>${g('nordomradene', 'Nordområdene')} (Nord-Norge, Svalbard og Barentshavet) rommer Europas største fiskebestander (torsk, lodde, sild), olje og gass (Snøhvit, Goliat) og nye skipsruter når havisen smelter.</p>
+          <p>Her står kampen mellom bærekraftig forvaltning av den sårbare ${g('iskantsonen', 'iskantsonen')}, oljeutvinning, ${g('svalbardtraktaten', 'Svalbardtraktaten')} og økt stormaktsrivalisering.</p>
+        `,
+        full: `
+          <p><strong>Rike ressurser i ${g('nordomradene', 'nordområdene')}:</strong> Barentshavet er et av verdens mest produktive havområder fordi varmt atlanterhavsvann møter kaldt polarvann langs ${g('iskantsonen', 'iskantsonen')} (kap. 4 og 5). Den norsk-arktiske torsken og silda gir milliardinntekter til norsk fiskerinæring – en fornybar ressurs så lenge kvotene holdes bærekraftige i samarbeid med naboland. Samtidig finnes store olje- og gassfelt i nord (som gassfeltet <em>Snøhvit</em> utenfor Hammerfest og oljefeltet <em>Goliat</em>).</p>
+          <p><strong>Miljøkonflikt og ${g('svalbardtraktaten', 'Svalbardtraktaten')}:</strong> Miljøorganisasjoner og fiskere advarer mot å lete etter olje nær den sårbare iskantsonen, der et oljeutslipp vil brytes ned svært sakte i kulda. På <strong>Svalbard</strong> har Norge suverenitet gjennom ${g('svalbardtraktaten', 'Svalbardtraktaten')} (1920), som gir alle signaturland lik rett til forskning og næringsvirksomhet, men forbyr militær aktivitet. Longyearbyen har gått fra å leve av kullgruver til å satse på arktisk forskning, satellittstasjoner og turisme.</p>
+          <div class="elevated-surface border rounded-xl p-3.5 my-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-2">Animert kartskisse · Interesser i Barentshavet &amp; Arktis</p>
+            <svg viewBox="0 0 640 160" class="w-full h-auto rounded-lg bg-slate-950/90 border border-slate-700/40" role="img" aria-label="Skisse av ressurser og skipsrute i nordområdene">
+              <rect width="640" height="160" fill="#082f49"/>
+              <path d="M 0 135 Q 140 105 280 128 T 640 120 L 640 160 L 0 160 Z" fill="#1e293b"/>
+              <text x="85" y="148" fill="#cbd5e1" font-size="11" font-weight="bold">Finnmark / Nord-Norge</text>
+              <polygon points="180,22 250,18 265,52 205,60" fill="#e2e8f0"/>
+              <text x="220" y="42" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">Svalbard</text>
+              <path d="M 60 66 Q 240 50 430 68 T 620 55" fill="none" stroke="#bae6fd" stroke-width="3" stroke-dasharray="6 4"/>
+              <text x="355" y="54" fill="#bae6fd" font-size="10" font-weight="bold">Iskantsonen (sårbar sone)</text>
+              <circle cx="155" cy="95" r="7" fill="#34d399"/><text x="168" y="99" fill="#6ee7b7" font-size="10">🐟 Fiskeri (fornybar)</text>
+              <circle cx="335" cy="102" r="7" fill="#f59e0b"/><text x="348" y="106" fill="#fcd34d" font-size="10">🛢️ Olje &amp; gass (Snøhvit)</text>
+              <path d="M 40 82 Q 300 72 600 80" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6">
+                <animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.6s" repeatCount="indefinite"/>
+              </path>
+              <text x="455" y="92" fill="#7dd3fc" font-size="10">🚢 Nordøstpassasjen →</text>
+            </svg>
+          </div>
+          <p><strong>Geopolitikk i et varmere Arktis:</strong> Når havisen smelter (kap. 5.3), blir Nordøstpassasjen og nye ressurser lettere tilgjengelige. Det gjør nordområdene til et strategisk viktig område der Norge balanserer forholdet til NATO, Russland, USA og Kina (som kaller seg en «nær-arktisk stat»).</p>
+        `,
+        caseHtml: `
+          <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Hvorfor er iskantsonen så viktig?</p>
+            <p>Om våren slipper sollyset ned i det næringsrike smeltevannet langs iskanten. Det gir en eksplosjon av planteplankton, som igjen gir mat til dyreplankton, lodde, torsk, sel, hval og millioner av sjøfugl.</p>
+          </div>
+        `,
+        quiz: {
+          q: 'Hva sikrer Svalbardtraktaten fra 1920?',
+          options: ['At Norge har suverenitet over Svalbard, men alle traktatland har lik rett til næringsvirksomhet og forskning uten militærbaser', 'At bare Norge får forske på Svalbard', 'At Svalbard tilhører FN og ikke har noen lover', 'At all fisking rundt Svalbard er forbudt'],
+          correct: 0,
+          feedback: 'Riktig! Svalbardtraktaten gir Norge suverenitet, samtidig som den sikrer likebehandling for næring og forskning og forbyr militær bruk.'
+        },
+        reflection: 'Bør Norge tillate ny oljeleting langt nord i Barentshavet, eller bør fiskeri, miljøvern i iskantsonen og fornybar energi prioriteres?',
+        goal: 'Kunne forklare hvilke ressurser og interesser som møtes i nordområdene og på Svalbard, inkludert iskantsonen, Svalbardtraktaten og geopolitikk.'
+      },
+      {
+        id: 'n34b', bookChapter: 6, chapter: 'ressurs-oppgaver', type: 'fordypning', icon: '📝',
+        x: 540, y: 20, parents: ['n33', 'n34'],
+        period: 'Kapittel 6 · Oppsummering', part: '7. Oppgaver & ordliste',
+        title: '7. Oppgaver, drøftinger & fyldig ordliste – Ressurs- og arealbruk',
+        subtitle: 'Øv på å drøfte interessekonflikter fra Telemark, Sápmi og nordområdene med løsningsforslag og begrepsliste',
+        image: '',
+        caption: '',
+        enkel: `
+          <p>Her finner du 8 eksamensrelevante oppgaver med løsningsforslag samt en samlet ordliste for hele kapittel 6.</p>
+          <p>Bruk oppgavene til å øve på å <strong>drøfte</strong> ulike parter og interesser mot hverandre.</p>
+        `,
+        full: `
+          <div class="space-y-6">
+            <div>
+              <h3 class="font-serif text-xl font-bold mb-1">A. Spørsmål og drøftingsoppgaver til Kapittel 6</h3>
+              <p class="text-xs sm:text-sm text-sec mb-4">Prøv å formulere argumenter for flere sider først, og sjekk deretter løsningsforslaget.</p>
+              <div class="space-y-3 text-sm">
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">1. Hva er forskjellen på en fornybar og en ikke-fornybar ressurs? Gi to eksempler på hver fra Norge/Telemark.</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed"><strong>Fornybare ressurser</strong> fornyes i naturens kretsløp (f.eks. vannkraft ved Vemork/Rjukan og torsk i Barentshavet – forutsatt bærekraftig høsting). <strong>Ikke-fornybare ressurser</strong> finnes i begrenset mengde og tar millioner av år å danne (f.eks. olje/gass i Nordsjøen og sjeldne jordarter på Fensfeltet i Nome).</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">2. Forklar forskjellen på lineær økonomi og sirkulærøkonomi, og hvorfor sirkulærøkonomi er viktig for framtidens ressursbruk.</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed">Lineær økonomi følger «ta – lag – kast», noe som tømmer mineraler og skaper store avfallsmengder. <strong>Sirkulærøkonomi</strong> holder materialer i et kretsløp gjennom reparasjon, ombruk og gjenvinning, slik at vi sparer både energi, naturinngrep og ikke-fornybare metaller.</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">3. Hvorfor er vannkraft så verdifull for Norge sammenlignet med vindkraft, og hvilke ulemper har likevel ny kraftutbygging?</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed">Vannkraft (~88 % av norsk strøm) kan lagres i fjellmagasiner og reguleres raskt når behovet er størst, og krever lite areal per TWh. Utbygging i vernede vassdrag skader elveøkosystemer, mens vindkraft på land krever store, synlige naturområder og ofte skaper arealkonflikter.</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">4. Bare rundt 3 % av Norges areal er dyrket mark. Hvorfor er matjorda ekstra utsatt for nedbygging (f.eks. i Grenland/Gjerpensdalen)?</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed">Den beste matjorda ligger på flate, fruktbare leirsletter i lavlandet nær byer og fjorder – akkurat der folk vil bygge veier, boliger og næringsområder. Asfalteres matjorda, er den tapt for alltid, noe som svekker Norges <strong>selvforsyningsgrad</strong> (40–50 %).</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">5. Drøft konflikten mellom hytteutbygging i Rauland/Vinje og vern av villreinen på Hardangervidda.</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed"><strong>For utbygging:</strong> Hytter gir arbeidsplasser for lokale håndverkere, skatteinntekter og omsetning i butikker/skianlegg. <strong>Mot utbygging:</strong> «Bit-for-bit»-nedbygging fragmenterer villreinens leveområder og stenger viktige trekk-korridorer. <strong>Kompromiss:</strong> Fortette i eksisterende hytteområder, verne trekk-korridorer og flytte stier.</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">6. Hvorfor rammer vindkraft og gruvedrift i Sápmi reindriften så hardt, og hvilke lover beskytter samiske interesser?</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed">Reindrift krever store, sammenhengende sesongbeiter og frie flytteveier; støy og ferdsel fra turbiner/gruver gjør at reinen skyr hele området (som i Fosen-saken). Samene er beskyttet som urfolk gjennom <strong>Grunnloven § 108</strong>, <strong>ILO-konvensjon nr. 169</strong> og <strong>SP artikkel 27</strong>.</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">7. Hvorfor er Barentshavet og iskantsonen så viktige, og hvilke interesser møtes i nordområdene og på Svalbard?</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed">Langs <strong>iskantsonen</strong> gir vårsola rik planktonvekst som danner grunnlaget for store fiskebestander (torsk, lodde). Samtidig møtes interesser for olje/gass (Snøhvit), miljøvern, nye skipsruter (Nordøstpassasjen) og stormaktspolitikk. På Svalbard styrer <strong>Svalbardtraktaten (1920)</strong> norsk suverenitet og likebehandling uten militærbaser.</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">8. Drøft gruvedrift på Fensfeltet i Nome (Telemark) eller Repparfjord: bør vi åpne nye gruver for å skaffe mineraler til det grønne skiftet?</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed"><strong>Argumenter for:</strong> Europa trenger egne sjeldne jordarter og kobber til elbiler, vindturbiner og batterier for å kutte utslipp og bli mindre avhengig av Kina, og gruver gir arbeidsplasser. <strong>Argumenter mot:</strong> Gruver og deponier gir store naturinngrep, støy og risiko for forurensning/tap av reindrift eller fjordmiljø. Sirkulær gjenvinning må derfor alltid kombineres med strengt miljøkrav ved eventuell ny utvinning.</p>
+                  </details>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-serif text-xl font-bold mb-1">B. Fyldig ordliste – Kapittel 6: Ressurs- og arealbruk</h3>
+              <p class="text-xs sm:text-sm text-sec mb-4">Alle sentrale fagbegreper du bør mestre i kapittel 6:</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Arealkonflikt:</strong> Motsetning mellom ulike aktører som vil bruke samme land- eller sjøområde (f.eks. hytter vs. villrein, vei vs. matjord).</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Arealnøytralitet:</strong> Prinsipp om at kommuner unngår å bygge ned ny natur/matjord, eller restaurerer like mye natur som bygges ned.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">«Bit-for-bit»-nedbygging:</strong> Mange små, tilsynelatende uskyldige inngrep som samlet fragmenterer leveområdene til sårbare arter.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Fornybar ressurs:</strong> Ressurs som fornyes i kretsløp (vannkraft, vind, sol) eller biologisk vekst (skog, fisk hvis ikke overfisket).</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Fosen-saken:</strong> Høyesterettsdom (2021) som slo fast at vindkraftverk på Fosen krenket sørsamenes rett til reindrift etter SP art. 27.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Grunnloven § 108:</strong> Paragraf som pålegger staten å legge forholdene til rette for at den samiske folkegruppen kan sikre og utvikle sitt språk, sin kultur og sitt samfunnsliv.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Ikke-fornybar ressurs:</strong> Ressurs i begrenset mengde (olje, gass, kull, mineraler) som tar millioner av år å danne.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">ILO-konvensjon nr. 169:</strong> Internasjonal urfolkskonvensjon som sikrer samer rett til konsultasjon og vern av tradisjonell arealbruk.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Iskantsonen:</strong> Særdeles produktiv og sårbar overgangssone mellom åpent hav og drivis i Barentshavet.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Jordvern:</strong> Vern av Norges knappe dyrkede mark (~3 % av landarealet) mot nedbygging til asfalt, boliger og vei.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Naturressurser:</strong> Råvarer, energi og naturgrunnlag som mennesker utnytter fra naturen.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Nordområdene:</strong> Nord-Norge, Svalbard og Barentshavet – viktig for fiskeri, energi, skipsfart og geopolitikk.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Regulerbar kraft:</strong> Strømproduksjon (som norsk vannkraft med magasiner) som kan skrus opp og ned etter forbruket.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Ressursforbannelsen:</strong> Fenomen der land rike på olje/mineraler får korrupsjon og svak økonomi; motvirket i Norge via Oljefondet.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Sápmi / Sábme / Sáepmie:</strong> Det tradisjonelle samiske bosettingsområdet i Norge, Sverige, Finland og på Kolahalvøya.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Selvforsyningsgrad:</strong> Hvor stor andel av matenergien landet produserer selv (ca. 40–50 % i Norge).</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Sirkulærøkonomi:</strong> Økonomi basert på reparasjon, ombruk og gjenvinning slik at råvarer forblir i kretsløpet.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Sjeldne jordarter:</strong> Kritiske mineraler (bl.a. i Fensfeltet i Nome) som brukes i elbilmotorer, vindturbiner og elektronikk.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Svalbardtraktaten (1920):</strong> Sikrer norsk suverenitet over Svalbard, lik nærings-/forskningsrett for signaturland og forbud mot militærbaser.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Økosystemtjenester:</strong> Gratis tjenester fra naturen som rent vann, pollinering, karbonlagring og flomdemping.</div>
+              </div>
+            </div>
+          </div>
+        `,
+        caseHtml: `
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Tips til muntlig og skriftlig prøve i Kapittel 6</p>
+            <p>Vis alltid at du ser <strong>flere sider</strong> av en sak: bruk ord som <em>«på den ene siden… på den andre siden…»</em>, og trekk inn konkrete steder (f.eks. <strong>Gjerpensdalen, Fensfeltet, Rjukan, Hardangervidda, Fosen, Barentshavet</strong>) og lover/avtaler (<strong>ILO 169, Grunnloven § 108, Svalbardtraktaten</strong>).</p>
+          </div>
+        `,
+        quiz: {
+          q: 'Hvilken kombinasjon av lover/avtaler er særlig viktig å kjenne til i arealkonflikter i Sápmi?',
+          options: ['Svalbardtraktaten og havretten', 'Grunnloven § 108, ILO-konvensjon nr. 169 og SP artikkel 27', 'Parisavtalen alene', 'Bare kommunens reguleringsplan for asfalt'],
+          correct: 1,
+          feedback: 'Riktig! Grunnloven § 108, ILO-konvensjon nr. 169 og SP artikkel 27 verner samisk kultur og tradisjonell næring som reindrift.'
+        },
+        reflection: 'Hvilken ressurs- eller arealkonflikt i Telemark eller Norge synes du det er vanskeligst å finne en god løsning på – og hvorfor?',
+        goal: 'Kunne drøfte ressurs- og arealkonflikter i Norge, Sápmi og nordområdene ved å bruke fagbegreper, konkrete eksempler og rettslige rammer.'
       }
     ];
     // 3. State
@@ -2331,7 +2754,9 @@
             ? '3. Ytre krefter ↗'
             : activeBookChapter === 4
               ? '4. Vær og klima ↗'
-              : '5. Klimaendringer ↗';
+              : activeBookChapter === 5
+                ? '5. Klimaendringer ↗'
+                : '6. Ressurs- og arealbruk ↗';
       }
       const headerTitle = document.getElementById('header-chap-title');
       if (headerTitle) {
@@ -2341,7 +2766,9 @@
             ? 'Kapittel 3 · Ytre krefter og landformene i Norge'
             : activeBookChapter === 4
               ? 'Kapittel 4 · Vær og klima'
-              : 'Kapittel 5 · Klimaendringer';
+              : activeBookChapter === 5
+                ? 'Kapittel 5 · Klimaendringer'
+                : 'Kapittel 6 · Ressurs- og arealbruk';
       }
     }
 
@@ -2759,13 +3186,18 @@
       { id: 'klima-oppvarming', bookChapter: 5, title: '5.1 Global oppvarming & årsaker', dot: 'bg-amber-400', nodeIds: ['n22', 'n23'] },
       { id: 'klima-utslipp', bookChapter: 5, title: '5.2 Karbonkretsløp & utslipp', dot: 'bg-rose-400', nodeIds: ['n24'] },
       { id: 'klima-konsekvenser', bookChapter: 5, title: '5.3 Konsekvenser for natur & folk', dot: 'bg-sky-400', nodeIds: ['n25', 'n26'] },
-      { id: 'klima-losninger', bookChapter: 5, title: '5.4 Tilpasning, Paris, oppgaver & ordliste', dot: 'bg-emerald-400', nodeIds: ['n27', 'n28', 'n28b'] }
+      { id: 'klima-losninger', bookChapter: 5, title: '5.4 Tilpasning, Paris, oppgaver & ordliste', dot: 'bg-emerald-400', nodeIds: ['n27', 'n28', 'n28b'] },
+      { id: 'ressurs-grunnlag', bookChapter: 6, title: '6.1 Naturressurser & energi', dot: 'bg-emerald-400', nodeIds: ['n29', 'n30'] },
+      { id: 'areal-konflikt', bookChapter: 6, title: '6.2 Matjord & interessekonflikter', dot: 'bg-amber-400', nodeIds: ['n31', 'n32'] },
+      { id: 'sapmi-nord', bookChapter: 6, title: '6.3 Sápmi & nordområdene', dot: 'bg-sky-400', nodeIds: ['n33', 'n34'] },
+      { id: 'ressurs-oppgaver', bookChapter: 6, title: '6.4 Oppgaver & ordliste', dot: 'bg-violet-400', nodeIds: ['n34b'] }
     ];
     const BOOK_CHAPTER_TITLES = {
       0: 'Kapittel 0 · Innledning og læreplan',
       3: 'Kapittel 3 · Ytre krefter',
       4: 'Kapittel 4 · Vær og klima',
-      5: 'Kapittel 5 · Klimaendringer'
+      5: 'Kapittel 5 · Klimaendringer',
+      6: 'Kapittel 6 · Ressurs- og arealbruk'
     };
     const expandedGroups = new Set(CHAPTER_GROUPS.map(g => g.id));
     let leftViewMode = 'sidebar'; // 'sidebar' | 'tree'

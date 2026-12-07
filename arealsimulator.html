@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="nb" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Areal- &amp; Ressurssimulator – Kapittel 6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #0b1120; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
+    .card { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.18); }
+    .tab-btn.active { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.55); color: #34d399; }
+    input[type="range"] { accent-color: #10b981; }
+    body.embed-mode header, body.embed-mode .embed-hide { display: none !important; }
+    body.embed-mode main { padding: 0.5rem !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="kunnskapstre.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors">← Tilbake til boka</a>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">⚖️ Areal- &amp; Ressurssimulator <span class="text-xs font-normal text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">Kapittel 6</span></h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Utforsk vannkraft i Telemark, arealkonflikter i Sápmi/Hardangervidda og Norges matjord</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="setTab('conflict')" id="tab-conflict" class="tab-btn active px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold transition-colors">⚖️ Arealkonflikt-kart</button>
+        <button onclick="setTab('energy')" id="tab-energy" class="tab-btn px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold transition-colors">⚡ Vannkraft &amp; energi</button>
+        <button onclick="setTab('land')" id="tab-land" class="tab-btn px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold transition-colors">🌾 Areal &amp; sirkulærøkonomi</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 space-y-4">
+    <!-- TAB 1: AREAL & INTERESSEKONFLIKT -->
+    <section id="panel-conflict" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 card rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wider">Animert tverrsnitt: Fjell, matjord &amp; fjord</h2>
+          <span class="text-[11px] text-slate-400">Slå på tiltak til høyre for å se virkningen</span>
+        </div>
+        <canvas id="conflictCanvas" width="760" height="390" class="w-full h-auto rounded-xl border border-slate-800 bg-slate-950"></canvas>
+        <div id="conflictSummary" class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <strong class="text-emerald-400">Urørt balanse:</strong> Villrein og tamrein trekker fritt over vidda, matjorda (3 % av Norge) gir korn og grønnsaker, og fiskebestander gyter trygt langs kysten. Prøv å aktivere ulike utbygginger!
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-4 space-y-4">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">Velg areal- og ressursinngrep</h3>
+          <div class="space-y-2 text-xs sm:text-sm">
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 cursor-pointer">
+              <input type="checkbox" id="chk-cabins" class="mt-1 rounded" onchange="updateConflict()" />
+              <span><strong class="text-white block">Hyttefelt på vidda</strong><span class="text-xs text-slate-400">F.eks. Rauland / Hardangervidda – fragmenterer villreinens leveområde.</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 cursor-pointer">
+              <input type="checkbox" id="chk-wind" class="mt-1 rounded" onchange="updateConflict()" />
+              <span><strong class="text-white block">Vindkraft i reinbeite</strong><span class="text-xs text-slate-400">F.eks. Fosen / Sápmi – mer fornybar strøm, men konflikt med ILO 169 og reindrift.</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 cursor-pointer">
+              <input type="checkbox" id="chk-road" class="mt-1 rounded" onchange="updateConflict()" />
+              <span><strong class="text-white block">Motorvei &amp; næringspark på matjord</strong><span class="text-xs text-slate-400">F.eks. Grenland/Gjerpen – asfalterer sårbar matjord for alltid.</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 cursor-pointer">
+              <input type="checkbox" id="chk-mine" class="mt-1 rounded" onchange="updateConflict()" />
+              <span><strong class="text-white block">Mineralgruve (sjeldne jordarter)</strong><span class="text-xs text-slate-400">F.eks. Fensfeltet i Nome eller Repparfjord – viktige metaller til grønt skifte, men naturinngrep.</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 cursor-pointer">
+              <input type="checkbox" id="chk-oil" class="mt-1 rounded" onchange="updateConflict()" />
+              <span><strong class="text-white block">Oljeplattform nær iskantsonen</strong><span class="text-xs text-slate-400">Nordområdene / Barentshavet – store inntekter vs. sårbar arktisk natur og klima.</span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Interessebarometer</h3>
+          <div class="space-y-2 text-xs">
+            <div><div class="flex justify-between mb-1"><span>🦌 Natur &amp; villrein/reindrift</span><span id="val-nature">100 %</span></div><div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="bar-nature" class="h-full bg-emerald-400 transition-all duration-300" style="width:100%"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>🌾 Jordvern &amp; matsikkerhet</span><span id="val-food">100 %</span></div><div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="bar-food" class="h-full bg-amber-400 transition-all duration-300" style="width:100%"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>⚡ Energi &amp; råvarer</span><span id="val-energy">30 %</span></div><div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="bar-energy" class="h-full bg-sky-400 transition-all duration-300" style="width:30%"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>🌍 Klima &amp; utslippskutt</span><span id="val-climate">85 %</span></div><div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="bar-climate" class="h-full bg-violet-400 transition-all duration-300" style="width:85%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VANNKRAFT & ENERGI -->
+    <section id="panel-energy" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 card rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-sky-400 uppercase tracking-wider">Animert kraftproduksjon: Vannkraft (Vemork) vs. Vind &amp; Sol</h2>
+          <span class="text-xs text-slate-400">Sanntidssimulering</span>
+        </div>
+        <canvas id="energyCanvas" width="760" height="380" class="w-full h-auto rounded-xl border border-slate-800 bg-slate-950"></canvas>
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5"><div class="text-slate-400">Effekt</div><div id="out-mw" class="text-base font-bold text-emerald-400">180 MW</div></div>
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5"><div class="text-slate-400">Årsproduksjon</div><div id="out-gwh" class="text-base font-bold text-sky-400">790 GWh</div></div>
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5"><div class="text-slate-400">Arealbruk / TWh</div><div id="out-area" class="text-base font-bold text-amber-400">Lav (magasin)</div></div>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-4 space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Styr kraftverket</h3>
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between mb-1"><span>💧 Vannføring i rørgata</span><span id="lbl-flow" class="font-bold text-sky-400">45 m³/s</span></div>
+            <input type="range" id="rng-flow" min="5" max="90" value="45" class="w-full" oninput="updateEnergy()" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>⛰️ Fallhøyde (f.eks. Rjukan/Vemork)</span><span id="lbl-head" class="font-bold text-sky-400">300 m</span></div>
+            <input type="range" id="rng-head" min="50" max="600" step="10" value="300" class="w-full" oninput="updateEnergy()" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>🌬️ Vindstyrke (vindturbiner)</span><span id="lbl-wind" class="font-bold text-emerald-400">8 m/s</span></div>
+            <input type="range" id="rng-wind" min="0" max="20" value="8" class="w-full" oninput="updateEnergy()" />
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+          <p><strong class="text-white">Visste du?</strong> Vannkraft utgjør rundt <strong>88 %</strong> av norsk strømproduksjon og gir regulerbar energi – vi kan spare vannet i fjellmagasiner til kalde vinterdager.</p>
+          <p>Vindkraft krever mye større landareal per TWh enn vannkraft, noe som ofte skaper arealkonflikter i fjellet og i Sápmi.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AREALBRUK & SIRKULÆRØKONOMI -->
+    <section id="panel-land" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="card rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-amber-400 uppercase tracking-wider">Fordeling av Norges landareal (100 %)</h2>
+        <canvas id="landCanvas" width="520" height="320" class="w-full h-auto rounded-xl border border-slate-800 bg-slate-950"></canvas>
+        <p class="text-xs text-slate-300 leading-relaxed">Bare rundt <strong class="text-amber-400">3 % av Norges areal er dyrket mark</strong> (matjord), og bare ca. 1 % egner seg til matkorn. Derfor er <strong>jordvern</strong> helt avgjørende når byer, veier (som ny E18) og kjøpesentre vokser i Grenland og rundt Oslofjorden.</p>
+      </div>
+      <div class="card rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wider">Animert ressurskretsløp: Lineær vs. Sirkulær økonomi</h2>
+        <canvas id="circCanvas" width="520" height="320" class="w-full h-auto rounded-xl border border-slate-800 bg-slate-950"></canvas>
+        <p class="text-xs text-slate-300 leading-relaxed">I en <strong class="text-rose-400">lineær økonomi</strong> (ta – lag – kast) tømmes ikke-fornybare ressurser og avfallet vokser. I en <strong class="text-emerald-400">sirkulær økonomi</strong> designes produkter for reparasjon, ombruk og gjenvinning slik at råvarer holder seg i kretsløpet.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') {
+      document.body.classList.add('embed-mode');
+    }
+
+    let currentTab = 'conflict';
+    function setTab(t) {
+      currentTab = t;
+      ['conflict', 'energy', 'land'].forEach(id => {
+        document.getElementById('panel-' + id).classList.toggle('hidden', id !== t);
+        document.getElementById('tab-' + id).classList.toggle('active', id === t);
+      });
+    }
+
+    // --- TAB 1: CONFLICT ANIMATION ---
+    const cCanvas = document.getElementById('conflictCanvas');
+    const cCtx = cCanvas.getContext('2d');
+    const state = { cabins: false, wind: false, road: false, mine: false, oil: false };
+    let tick = 0;
+
+    function updateConflict() {
+      state.cabins = document.getElementById('chk-cabins').checked;
+      state.wind = document.getElementById('chk-wind').checked;
+      state.road = document.getElementById('chk-road').checked;
+      state.mine = document.getElementById('chk-mine').checked;
+      state.oil = document.getElementById('chk-oil').checked;
+
+      let nature = 100, food = 100, energy = 30, climate = 85;
+      const msgs = [];
+      if (state.cabins) { nature -= 25; msgs.push('Hyttefelt deler opp villreinens trekk-korridorer på vidda.'); }
+      if (state.wind) { nature -= 25; energy += 25; climate += 8; msgs.push('Vindturbiner gir fornybar strøm, men forstyrrer reinbeite og bryter lett med urfolksrettigheter.'); }
+      if (state.road) { food -= 55; nature -= 10; climate -= 10; msgs.push('Motorvei/kjøpesenter på dyrket mark ødelegger uerstattelig matjord.'); }
+      if (state.mine) { nature -= 20; energy += 20; msgs.push('Gruvedrift gir kritiske mineraler til batterier/vindmøller, men gir naturinngrep og avgangsproblem.'); }
+      if (state.oil) { nature -= 15; energy += 25; climate -= 35; msgs.push('Oljeutvinning i nord gir store inntekter, men øker globale utslipp og risiko nær iskantsonen.'); }
+
+      nature = Math.max(5, Math.min(100, nature));
+      food = Math.max(5, Math.min(100, food));
+      energy = Math.max(5, Math.min(100, energy));
+      climate = Math.max(5, Math.min(100, climate));
+
+      document.getElementById('val-nature').textContent = nature + ' %';
+      document.getElementById('bar-nature').style.width = nature + '%';
+      document.getElementById('val-food').textContent = food + ' %';
+      document.getElementById('bar-food').style.width = food + '%';
+      document.getElementById('val-energy').textContent = energy + ' %';
+      document.getElementById('bar-energy').style.width = energy + '%';
+      document.getElementById('val-climate').textContent = climate + ' %';
+      document.getElementById('bar-climate').style.width = climate + '%';
+
+      document.getElementById('conflictSummary').innerHTML = msgs.length
+        ? '<strong class="text-amber-400">Aktive interessekonflikter:</strong> ' + msgs.join(' ')
+        : '<strong class="text-emerald-400">Urørt balanse:</strong> Villrein og tamrein trekker fritt over vidda, matjorda (3 % av Norge) gir korn og grønnsaker, og fiskebestander gyter trygt langs kysten.';
+    }
+
+    function drawConflict() {
+      const w = cCanvas.width, h = cCanvas.height;
+      cCtx.clearRect(0, 0, w, h);
+
+      // Sky gradient
+      const sky = cCtx.createLinearGradient(0, 0, 0, 230);
+      sky.addColorStop(0, '#0f172a');
+      sky.addColorStop(1, '#1e293b');
+      cCtx.fillStyle = sky;
+      cCtx.fillRect(0, 0, w, h);
+
+      // Plateau / mountain (left 0..330)
+      cCtx.fillStyle = '#334155';
+      cCtx.beginPath();
+      cCtx.moveTo(0, 140); cCtx.lineTo(130, 95); cCtx.lineTo(290, 130); cCtx.lineTo(380, 235);
+      cCtx.lineTo(0, 235); cCtx.closePath(); cCtx.fill();
+
+      // Snow caps
+      cCtx.fillStyle = '#cbd5e1';
+      cCtx.beginPath();
+      cCtx.moveTo(95, 107); cCtx.lineTo(130, 95); cCtx.lineTo(170, 105); cCtx.lineTo(145, 118); cCtx.lineTo(118, 112);
+      cCtx.closePath(); cCtx.fill();
+
+      // Farmland (middle 340..540)
+      cCtx.fillStyle = state.road ? '#475569' : '#15803d';
+      cCtx.beginPath();
+      cCtx.moveTo(310, 235); cCtx.lineTo(540, 255); cCtx.lineTo(540, h); cCtx.lineTo(0, h); cCtx.lineTo(0, 235);
+      cCtx.closePath(); cCtx.fill();
+
+      if (!state.road) {
+        // Golden wheat rows
+        cCtx.strokeStyle = '#eab308';
+        cCtx.lineWidth = 2;
+        for (let x = 355; x < 525; x += 18) {
+          cCtx.beginPath(); cCtx.moveTo(x, 250); cCtx.lineTo(x + 6, 238); cCtx.stroke();
+        }
+      } else {
+        // Highway & mall box
+        cCtx.fillStyle = '#1e293b';
+        cCtx.fillRect(345, 244, 185, 16);
+        cCtx.strokeStyle = '#facc15'; cCtx.setLineDash([8, 8]);
+        cCtx.beginPath(); cCtx.moveTo(350, 252); cCtx.lineTo(525, 252); cCtx.stroke();
+        cCtx.setLineDash([]);
+        // Moving cars
+        const carX = 355 + ((tick * 1.8) % 160);
+        cCtx.fillStyle = '#ef4444'; cCtx.fillRect(carX, 246, 14, 6);
+        cCtx.fillStyle = '#38bdf8'; cCtx.fillRect(520 - ((tick * 1.4) % 160), 253, 14, 6);
+      }
+
+      // Fjord / Arctic Sea (right 530..760)
+      const sea = cCtx.createLinearGradient(530, 250, 530, h);
+      sea.addColorStop(0, '#0284c7');
+      sea.addColorStop(1, '#0c4a6e');
+      cCtx.fillStyle = sea;
+      cCtx.beginPath();
+      cCtx.moveTo(535, 255); cCtx.lineTo(w, 255); cCtx.lineTo(w, h); cCtx.lineTo(520, h); cCtx.closePath(); cCtx.fill();
+
+      // Animated waves
+      cCtx.strokeStyle = 'rgba(186,230,253,0.35)'; cCtx.lineWidth = 1.5;
+      for (let i = 0; i < 4; i++) {
+        const wy = 265 + i * 24;
+        const ox = Math.sin(tick * 0.04 + i) * 8;
+        cCtx.beginPath(); cCtx.moveTo(555 + ox, wy); cCtx.lineTo(735 + ox, wy); cCtx.stroke();
+      }
+
+      // Animated reindeer on plateau
+      const herdBlocked = state.cabins || state.wind;
+      for (let i = 0; i < 4; i++) {
+        const rx = herdBlocked ? (55 + i * 22 + Math.sin(tick * 0.05 + i) * 4) : (40 + ((tick * 0.5 + i * 55) % 210));
+        const ry = 122 + (rx < 130 ? (130 - rx) * 0.15 : (rx - 130) * 0.12);
+        cCtx.fillStyle = '#d6d3d1';
+        cCtx.fillRect(rx, ry, 10, 6);
+        cCtx.fillRect(rx + 8, ry - 4, 4, 5);
+        cCtx.strokeStyle = '#a8a29e'; cCtx.lineWidth = 1;
+        cCtx.beginPath(); cCtx.moveTo(rx + 10, ry - 4); cCtx.lineTo(rx + 12, ry - 8); cCtx.stroke();
+      }
+
+      // Cabins
+      if (state.cabins) {
+        [155, 195, 235].forEach((cx, idx) => {
+          const cy = 118 + idx * 7;
+          cCtx.fillStyle = '#b45309'; cCtx.fillRect(cx, cy, 18, 12);
+          cCtx.fillStyle = '#78350f';
+          cCtx.beginPath(); cCtx.moveTo(cx - 2, cy); cCtx.lineTo(cx + 9, cy - 8); cCtx.lineTo(cx + 20, cy); cCtx.closePath(); cCtx.fill();
+        });
+      }
+
+      // Wind turbines
+      if (state.wind) {
+        [75, 130, 270].forEach(tx => {
+          const ty = tx < 130 ? 115 : 132;
+          cCtx.strokeStyle = '#e2e8f0'; cCtx.lineWidth = 2.5;
+          cCtx.beginPath(); cCtx.moveTo(tx, ty); cCtx.lineTo(tx, ty - 42); cCtx.stroke();
+          for (let b = 0; b < 3; b++) {
+            const ang = tick * 0.06 + (b * Math.PI * 2) / 3;
+            cCtx.beginPath();
+            cCtx.moveTo(tx, ty - 42);
+            cCtx.lineTo(tx + Math.cos(ang) * 20, ty - 42 + Math.sin(ang) * 20);
+            cCtx.stroke();
+          }
+        });
+      }
+
+      // Mine
+      if (state.mine) {
+        cCtx.fillStyle = '#78716c';
+        cCtx.beginPath(); cCtx.moveTo(275, 195); cCtx.lineTo(335, 195); cCtx.lineTo(318, 225); cCtx.lineTo(292, 225); cCtx.closePath(); cCtx.fill();
+        cCtx.fillStyle = '#f59e0b';
+        cCtx.fillRect(298, 206, 12, 8);
+      }
+
+      // Oil rig in Arctic sea
+      if (state.oil) {
+        cCtx.fillStyle = '#94a3b8';
+        cCtx.fillRect(645, 220, 44, 18);
+        cCtx.fillRect(652, 238, 6, 22);
+        cCtx.fillRect(676, 238, 6, 22);
+        cCtx.fillStyle = '#f97316';
+        cCtx.beginPath(); cCtx.moveTo(662, 220); cCtx.lineTo(667, 192); cCtx.lineTo(672, 220); cCtx.closePath(); cCtx.fill();
+        // Flame
+        cCtx.fillStyle = tick % 20 < 10 ? '#facc15' : '#fb923c';
+        cCtx.beginPath(); cCtx.arc(667, 188, 4, 0, Math.PI * 2); cCtx.fill();
+      } else {
+        // Fishing boat
+        const bx = 610 + Math.sin(tick * 0.02) * 35;
+        cCtx.fillStyle = '#34d399';
+        cCtx.beginPath(); cCtx.moveTo(bx, 248); cCtx.lineTo(bx + 32, 248); cCtx.lineTo(bx + 26, 256); cCtx.lineTo(bx + 6, 256); cCtx.closePath(); cCtx.fill();
+        cCtx.fillStyle = '#f8fafc'; cCtx.fillRect(bx + 8, 239, 10, 9);
+      }
+
+      // Labels
+      cCtx.fillStyle = 'rgba(15,23,42,0.75)';
+      cCtx.fillRect(10, 10, 195, 24); cCtx.fillRect(340, 10, 165, 24); cCtx.fillRect(560, 10, 190, 24);
+      cCtx.fillStyle = '#e2e8f0'; cCtx.font = 'bold 11px system-ui';
+      cCtx.fillText('1. Fjell & Sápmi (reinbeite)', 18, 26);
+      cCtx.fillText('2. Matjord (bare 3 %)', 348, 26);
+      cCtx.fillText('3. Fjord & Nordområdene', 568, 26);
+    }
+
+    // --- TAB 2: ENERGY ANIMATION ---
+    const eCanvas = document.getElementById('energyCanvas');
+    const eCtx = eCanvas.getContext('2d');
+    function updateEnergy() {
+      const flow = +document.getElementById('rng-flow').value;
+      const head = +document.getElementById('rng-head').value;
+      const wind = +document.getElementById('rng-wind').value;
+      document.getElementById('lbl-flow').textContent = flow + ' m³/s';
+      document.getElementById('lbl-head').textContent = head + ' m';
+      document.getElementById('lbl-wind').textContent = wind + ' m/s';
+
+      const hydroMW = Math.round(flow * head * 9.81 * 0.88 / 1000);
+      const windMW = Math.round(Math.pow(Math.min(wind, 15), 2.2) * 0.45);
+      const totalMW = hydroMW + windMW;
+      const gwh = Math.round(totalMW * 4.4);
+      document.getElementById('out-mw').textContent = totalMW + ' MW';
+      document.getElementById('out-gwh').textContent = gwh + ' GWh';
+      document.getElementById('out-area').textContent = wind > 10 ? 'Høy (vindkraft)' : 'Lav (vannmagasin)';
+    }
+
+    function drawEnergy() {
+      const w = eCanvas.width, h = eCanvas.height;
+      eCtx.clearRect(0, 0, w, h);
+      const flow = +document.getElementById('rng-flow').value;
+      const wind = +document.getElementById('rng-wind').value;
+
+      // Background mountain & reservoir
+      eCtx.fillStyle = '#0f172a'; eCtx.fillRect(0, 0, w, h);
+      eCtx.fillStyle = '#1e293b';
+      eCtx.beginPath(); eCtx.moveTo(0, 80); eCtx.lineTo(220, 80); eCtx.lineTo(420, 310); eCtx.lineTo(760, 310); eCtx.lineTo(760, h); eCtx.lineTo(0, h); eCtx.closePath(); eCtx.fill();
+
+      // Reservoir water
+      eCtx.fillStyle = '#0284c7';
+      eCtx.fillRect(15, 92, 165, 58);
+      eCtx.fillStyle = '#94a3b8'; eCtx.fillRect(175, 84, 18, 75);
+
+      // Penstock pipe
+      eCtx.strokeStyle = '#64748b'; eCtx.lineWidth = 14;
+      eCtx.beginPath(); eCtx.moveTo(190, 125); eCtx.lineTo(395, 295); eCtx.stroke();
+
+      // Flowing water particles
+      const speed = 0.015 + flow * 0.0007;
+      eCtx.fillStyle = '#38bdf8';
+      for (let i = 0; i < 8; i++) {
+        const t = ((tick * speed + i / 8) % 1);
+        const px = 190 + t * 205;
+        const py = 125 + t * 170;
+        eCtx.beginPath(); eCtx.arc(px, py, 4, 0, Math.PI * 2); eCtx.fill();
+      }
+
+      // Powerhouse & spinning turbine
+      eCtx.fillStyle = '#334155'; eCtx.fillRect(380, 270, 75, 55);
+      eCtx.strokeStyle = '#34d399'; eCtx.lineWidth = 3;
+      const cx = 418, cy = 298;
+      for (let b = 0; b < 6; b++) {
+        const a = tick * (0.04 + flow * 0.002) + (b * Math.PI) / 3;
+        eCtx.beginPath(); eCtx.moveTo(cx, cy); eCtx.lineTo(cx + Math.cos(a) * 16, cy + Math.sin(a) * 16); eCtx.stroke();
+      }
+
+      // Transmission line & glowing pulse to town/Herøya
+      eCtx.strokeStyle = '#eab308'; eCtx.lineWidth = 2;
+      eCtx.beginPath(); eCtx.moveTo(455, 280); eCtx.lineTo(660, 280); eCtx.stroke();
+      const pulseX = 455 + ((tick * 3) % 205);
+      eCtx.fillStyle = '#facc15'; eCtx.beginPath(); eCtx.arc(pulseX, 280, 4, 0, Math.PI * 2); eCtx.fill();
+
+      // Factory / town silhouette
+      eCtx.fillStyle = '#475569'; eCtx.fillRect(660, 260, 70, 50);
+      eCtx.fillStyle = flow > 20 ? '#fde047' : '#334155';
+      for (let wx = 670; wx < 720; wx += 16) eCtx.fillRect(wx, 272, 8, 8);
+
+      // Wind turbine on ridge
+      const wx = 555, wy = 225;
+      eCtx.strokeStyle = '#cbd5e1'; eCtx.lineWidth = 3;
+      eCtx.beginPath(); eCtx.moveTo(wx, 310); eCtx.lineTo(wx, wy); eCtx.stroke();
+      for (let b = 0; b < 3; b++) {
+        const a = tick * (0.015 + wind * 0.008) + (b * Math.PI * 2) / 3;
+        eCtx.beginPath(); eCtx.moveTo(wx, wy); eCtx.lineTo(wx + Math.cos(a) * 38, wy + Math.sin(a) * 38); eCtx.stroke();
+      }
+
+      eCtx.fillStyle = '#e2e8f0'; eCtx.font = 'bold 12px system-ui';
+      eCtx.fillText('Fjellmagasin', 45, 84);
+      eCtx.fillText('Turbin (Vemork)', 375, 345);
+      eCtx.fillText('Vindkraft', 530, 330);
+      eCtx.fillText('Industri & hjem', 655, 252);
+    }
+
+    // --- TAB 3: LAND USE & CIRCULAR ECONOMY ---
+    const lCanvas = document.getElementById('landCanvas');
+    const lCtx = lCanvas.getContext('2d');
+    const circCanvas = document.getElementById('circCanvas');
+    const circCtx = circCanvas.getContext('2d');
+
+    function drawLandAndCirc() {
+      // Land pie chart
+      lCtx.clearRect(0, 0, lCanvas.width, lCanvas.height);
+      const slices = [
+        { label: 'Fjell & vidde (44 %)', pct: 0.44, color: '#64748b' },
+        { label: 'Skog (37 %)', pct: 0.37, color: '#10b981' },
+        { label: 'Myr & våtmark (6 %)', pct: 0.06, color: '#0d9488' },
+        { label: 'Vann & bre (6 %)', pct: 0.06, color: '#38bdf8' },
+        { label: 'Dyrket mark / matjord (3 %)', pct: 0.03, color: '#f59e0b' },
+        { label: 'Bebygd & annet (4 %)', pct: 0.04, color: '#f43f5e' }
+      ];
+      let start = -Math.PI / 2;
+      const cx = 155, cy = 160, r = 112;
+      slices.forEach(s => {
+        const end = start + s.pct * Math.PI * 2;
+        lCtx.fillStyle = s.color;
+        lCtx.beginPath(); lCtx.moveTo(cx, cy); lCtx.arc(cx, cy, r, start, end); lCtx.closePath(); lCtx.fill();
+        start = end;
+      });
+      lCtx.fillStyle = '#0b1120'; lCtx.beginPath(); lCtx.arc(cx, cy, 48, 0, Math.PI * 2); lCtx.fill();
+      lCtx.fillStyle = '#f8fafc'; lCtx.font = 'bold 12px system-ui'; lCtx.textAlign = 'center';
+      lCtx.fillText('Norge', cx, cy + 4);
+      lCtx.textAlign = 'left';
+
+      slices.forEach((s, i) => {
+        const ly = 58 + i * 38;
+        lCtx.fillStyle = s.color; lCtx.fillRect(295, ly, 14, 14);
+        lCtx.fillStyle = '#e2e8f0'; lCtx.font = '12px system-ui';
+        lCtx.fillText(s.label, 316, ly + 11);
+      });
+
+      // Circular economy animation
+      circCtx.clearRect(0, 0, circCanvas.width, circCanvas.height);
+      const ccx = 260, ccy = 165, cr = 95;
+      circCtx.strokeStyle = 'rgba(16,185,129,0.35)'; circCtx.lineWidth = 14;
+      circCtx.beginPath(); circCtx.arc(ccx, ccy, cr, 0, Math.PI * 2); circCtx.stroke();
+
+      // Animated dot moving around circular loop
+      const ang = tick * 0.03;
+      const dx = ccx + Math.cos(ang) * cr, dy = ccy + Math.sin(ang) * cr;
+      circCtx.fillStyle = '#34d399'; circCtx.beginPath(); circCtx.arc(dx, dy, 9, 0, Math.PI * 2); circCtx.fill();
+
+      const steps = [
+        { a: -Math.PI / 2, txt: '1. Råvarer & design' },
+        { a: 0, txt: '2. Produksjon' },
+        { a: Math.PI / 2, txt: '3. Bruk & reparasjon' },
+        { a: Math.PI, txt: '4. Gjenvinning' }
+      ];
+      steps.forEach(st => {
+        const sx = ccx + Math.cos(st.a) * cr, sy = ccy + Math.sin(st.a) * cr;
+        circCtx.fillStyle = '#0f172a'; circCtx.strokeStyle = '#10b981'; circCtx.lineWidth = 2;
+        circCtx.beginPath(); circCtx.arc(sx, sy, 10, 0, Math.PI * 2); circCtx.fill(); circCtx.stroke();
+        circCtx.fillStyle = '#f8fafc'; circCtx.font = 'bold 12px system-ui'; circCtx.textAlign = 'center';
+        const tx = ccx + Math.cos(st.a) * (cr + 34), ty = ccy + Math.sin(st.a) * (cr + 26) + 4;
+        circCtx.fillText(st.txt, tx, ty);
+      });
+      circCtx.fillStyle = '#34d399'; circCtx.font = 'bold 13px system-ui'; circCtx.textAlign = 'center';
+      circCtx.fillText('Sirkulær økonomi', ccx, ccy + 4);
+      circCtx.textAlign = 'left';
+    }
+
+    function loop() {
+      tick++;
+      if (currentTab === 'conflict') drawConflict();
+      else if (currentTab === 'energy') drawEnergy();
+      else drawLandAndCirc();
+      requestAnimationFrame(loop);
+    }
+
+    updateConflict();
+    updateEnergy();
+    loop();
+  </script>
+</body>
+</html>
