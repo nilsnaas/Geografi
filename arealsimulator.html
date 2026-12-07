@@ -96,7 +96,7 @@
         <div class="grid grid-cols-3 gap-2 text-center text-xs">
           <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5"><div class="text-slate-400">Effekt</div><div id="out-mw" class="text-base font-bold text-emerald-400">180 MW</div></div>
           <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5"><div class="text-slate-400">Årsproduksjon</div><div id="out-gwh" class="text-base font-bold text-sky-400">790 GWh</div></div>
-          <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5"><div class="text-slate-400">Arealbruk / TWh</div><div id="out-area" class="text-base font-bold text-amber-400">Lav (magasin)</div></div>
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5"><div class="text-slate-400">Direkte areal (Norge)</div><div id="out-area" class="text-sm sm:text-base font-bold text-amber-400">~1 233 km² (magasin)</div></div>
         </div>
       </div>
 
@@ -117,8 +117,8 @@
           </div>
         </div>
         <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 text-xs text-slate-300 space-y-1.5 leading-relaxed">
-          <p><strong class="text-white">Visste du?</strong> Vannkraft utgjør rundt <strong>88 %</strong> av norsk strømproduksjon og gir regulerbar energi – vi kan spare vannet i fjellmagasiner til kalde vinterdager.</p>
-          <p>Vindkraft krever mye større landareal per TWh enn vannkraft, noe som ofte skaper arealkonflikter langs kysten og i Sápmi. Telemark har i dag ikke vindkraftverk på land – her er det vannkraften som dominerer.</p>
+          <p><strong class="text-white">Visste du?</strong> Vannkraft utgjør rundt <strong>88 %</strong> av norsk strømproduksjon og er regulerbar, men magasinene legger beslag på mye <strong>direkte fysisk areal</strong> (ca. <strong>1 233 km²</strong> neddemt land i Norge).</p>
+          <p>Vindkraft på land har langt mindre direkte fysisk areal (ca. <strong>20–27 km²</strong> til veier, plasser og fundamenter), men påvirker et stort område visuelt og med støy – og Telemark har i dag ikke vindkraftverk på land.</p>
         </div>
       </div>
     </section>
@@ -637,7 +637,7 @@
       const gwh = Math.round(totalMW * 4.4);
       document.getElementById('out-mw').textContent = totalMW + ' MW';
       document.getElementById('out-gwh').textContent = gwh + ' GWh';
-      document.getElementById('out-area').textContent = wind > 10 ? 'Høy (vindkraft)' : 'Lav (vannmagasin)';
+      document.getElementById('out-area').textContent = wind > 10 ? '20–27 km² (vind) / 1 233 km² (vann)' : '~1 233 km² (neddemt land)';
     }
 
     function drawEnergy() {
@@ -848,8 +848,8 @@
       eCtx.fillText('Solkraft & industri', 636, 224);
 
       eCtx.fillStyle = '#475569'; eCtx.font = '10px system-ui';
-      eCtx.fillText('Regulerbar (88 %)', 376, 244);
-      eCtx.fillText('Ikke i Telemark · stort areal', 514, 218);
+      eCtx.fillText('Regulerbar · 1 233 km² neddemt', 360, 244);
+      eCtx.fillText('20–27 km² direkte · stor synlighet', 506, 218);
       eCtx.fillText('På eksisterende tak', 636, 236);
     }
 
