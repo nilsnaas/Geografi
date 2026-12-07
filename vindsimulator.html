@@ -74,10 +74,11 @@
           <span id="zoom-readout" class="text-[11px] font-mono text-sec px-1.5">1.0×</span>
           <button id="btn-zoom-out" type="button" title="Zoom ut" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-bold hover:border-emerald-500/50">−</button>
           <button id="btn-zoom-in" type="button" title="Zoom inn" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-bold hover:border-emerald-500/50">+</button>
-          <button id="btn-spin" type="button" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-medium hover:border-emerald-500/50">⏸ Rotasjon</button>
-          <label class="elevated-surface border px-2 py-1 rounded-lg flex items-center gap-1.5 text-[11px] text-sec" title="Juster rotasjonshastighet">
+          <button id="btn-spin" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-500 transition-colors">🔄 Rotasjon: PÅ</button>
+          <label class="elevated-surface border px-2 py-1 rounded-lg flex items-center gap-1.5 text-[11px] text-sec" title="Juster farten på rotasjon, vind, skyer, jetstrøm og celler">
             <span>Fart:</span>
-            <input id="spin-speed" type="range" min="0.1" max="2.5" step="0.1" value="0.6" class="w-14 accent-emerald-500 cursor-pointer" />
+            <input id="spin-speed" type="range" min="0" max="2.5" step="0.1" value="0.6" class="w-16 accent-emerald-500 cursor-pointer" />
+            <span id="speed-readout" class="font-mono text-[10px] w-7">0.6×</span>
           </label>
           <button id="btn-fullscreen" type="button" title="Fullskjerm" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-medium hover:border-emerald-500/50">⛶ Fullskjerm</button>
         </div>
@@ -1371,17 +1372,20 @@
         }
       });
 
-      // Animated Wind Ribbons on 3D Globe (slower, thicker, much easier to follow)
+      // Animated Wind Ribbons on 3D Globe (scaled by state.spinSpeed)
+      const spd = state.spinSpeed;
       windParticles.forEach(wp => {
         const latDeg = wp.lat * 180 / Math.PI;
         const vel = getWindVelocity(latDeg, state.coriolisOn, state.seasonOffset);
 
-        wp.lon += vel.dLon * 0.0042;
-        wp.lat += vel.dLat * 0.0033;
-        wp.life += 0.006;
+        if (spd > 0) {
+          wp.lon += vel.dLon * 0.0042 * spd;
+          wp.lat += vel.dLat * 0.0033 * spd;
+          wp.life += 0.006 * spd;
 
-        wp.trail.push({ lon: wp.lon, lat: wp.lat });
-        if (wp.trail.length > 14) wp.trail.shift();
+          wp.trail.push({ lon: wp.lon, lat: wp.lat });
+          if (wp.trail.length > 14) wp.trail.shift();
+        }
 
         if (wp.life > 1 || Math.abs(wp.lat) > 1.48) {
           wp.lon = (Math.random() * 360 - 180) * Math.PI / 180;
@@ -1445,7 +1449,7 @@
         clouds.forEach(cl => {
           const baseLat = (cl.latBase === 0 ? itczShift : cl.latBase) + cl.latOffset;
           const vel = getWindVelocity(baseLat, state.coriolisOn, state.seasonOffset);
-          cl.lon += vel.dLon * 0.0020;
+          cl.lon += vel.dLon * 0.0020 * spd;
 
           const p = project(cl.lon, baseLat * Math.PI / 180, cx, cy, R * 1.022);
           if (p.visible && p.z > 0.12) {
@@ -1472,7 +1476,7 @@
         });
 
         rainDrops.forEach(rd => {
-          rd.phase = (rd.phase + 0.020) % 1;
+          rd.phase = (rd.phase + 0.020 * spd) % 1;
           const latDeg = (rd.latBase === 0 ? itczShift : rd.latBase) + rd.latJitter;
           const p = project(rd.lon, latDeg * Math.PI / 180, cx, cy, R * (1.03 - rd.phase * 0.03));
           if (p.visible && p.z > 0.2) {
@@ -1489,10 +1493,12 @@
       // Jet streams (~10 km altitude Rossby waves around 55° N/S)
       if (state.jetOn) {
         jetParticles.forEach(jp => {
-          jp.lon += 0.011; // fast high-altitude eastward flow
-          const waveLatDeg = jp.hemi * (56 + 6.5 * Math.sin(jp.lon * 4 + state.t * 0.4));
-          jp.trail.push({ lon: jp.lon, lat: waveLatDeg * Math.PI / 180 });
-          if (jp.trail.length > 16) jp.trail.shift();
+          if (spd > 0) {
+            jp.lon += 0.011 * spd; // fast high-altitude eastward flow
+            const waveLatDeg = jp.hemi * (56 + 6.5 * Math.sin(jp.lon * 4 + state.t * 0.4));
+            jp.trail.push({ lon: jp.lon, lat: waveLatDeg * Math.PI / 180 });
+            if (jp.trail.length > 16) jp.trail.shift();
+          }
 
           const visPts = jp.trail.map(pt => project(pt.lon, pt.lat, cx, cy, R * 1.045)).filter(p => p.visible);
           if (visPts.length < 3) return;
@@ -1524,25 +1530,27 @@
       }
 
       // Active Coriolis Experiment Parcels
+      const pSpd = Math.max(0.2, spd);
       state.parcels.forEach((pc, idx) => {
-        pc.age++;
-        // Straight path (no Coriolis)
-        pc.straightLat += pc.vLat;
-        pc.trailStraight.push({ lon: pc.straightLon, lat: pc.straightLat });
+        if (spd > 0) {
+          pc.age += pSpd;
+          // Straight path (no Coriolis)
+          pc.straightLat += pc.vLat * pSpd;
+          pc.trailStraight.push({ lon: pc.straightLon, lat: pc.straightLat });
 
-        // Real path (with Coriolis deflection if enabled)
-        const hemiSign = pc.lat >= 0 ? 1 : -1;
-        if (state.coriolisOn) {
-          // Coriolis acceleration perpendicular to velocity: right in N, left in S
-          const f = 0.032 * hemiSign * (0.35 + Math.abs(Math.sin(pc.lat)));
-          const newVLat = pc.vLat - pc.vLon * f;
-          const newVLon = pc.vLon + pc.vLat * f;
-          pc.vLat = newVLat;
-          pc.vLon = newVLon;
+          // Real path (with Coriolis deflection if enabled)
+          const hemiSign = pc.lat >= 0 ? 1 : -1;
+          if (state.coriolisOn) {
+            const f = 0.032 * hemiSign * (0.35 + Math.abs(Math.sin(pc.lat))) * pSpd;
+            const newVLat = pc.vLat - pc.vLon * f;
+            const newVLon = pc.vLon + pc.vLat * f;
+            pc.vLat = newVLat;
+            pc.vLon = newVLon;
+          }
+          pc.lat += pc.vLat * pSpd;
+          pc.lon += pc.vLon * pSpd;
+          pc.trailReal.push({ lon: pc.lon, lat: pc.lat });
         }
-        pc.lat += pc.vLat;
-        pc.lon += pc.vLon;
-        pc.trailReal.push({ lon: pc.lon, lat: pc.lat });
 
         // Draw straight dashed reference path
         ctx.strokeStyle = 'rgba(226, 232, 240, 0.7)';
@@ -1599,7 +1607,7 @@
         drawOuterCirculationCells(cx, cy, R);
       }
 
-      state.t += 0.02;
+      state.t += 0.02 * state.spinSpeed;
       drawProfile();
       requestAnimationFrame(drawGlobe);
     }
@@ -1939,12 +1947,17 @@
     const btnSpin = document.getElementById('btn-spin');
     btnSpin.addEventListener('click', () => {
       state.autoSpin = !state.autoSpin;
-      btnSpin.textContent = state.autoSpin ? '⏸ Rotasjon' : '▶ Rotasjon';
+      btnSpin.textContent = state.autoSpin ? '🔄 Rotasjon: PÅ' : '⏸ Rotasjon: AV';
+      btnSpin.className = state.autoSpin
+        ? 'px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-500 transition-colors'
+        : 'elevated-surface border px-2.5 py-1.5 rounded-lg text-sec font-semibold hover:border-emerald-500/50 transition-colors';
     });
 
     const spinSlider = document.getElementById('spin-speed');
+    const speedReadout = document.getElementById('speed-readout');
     spinSlider?.addEventListener('input', () => {
       state.spinSpeed = Number(spinSlider.value);
+      if (speedReadout) speedReadout.textContent = `${state.spinSpeed.toFixed(1)}×`;
     });
 
     const btnFs = document.getElementById('btn-fullscreen');
