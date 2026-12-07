@@ -126,6 +126,29 @@
           <button id="btn-fs-exit" type="button" class="hidden px-2 py-0.5 rounded-md bg-rose-600/90 hover:bg-rose-500 text-white font-semibold transition-colors">✕ Avslutt</button>
         </div>
 
+        <!-- Fullscreen Floating Layers Panel (minimizable, shown only in fullscreen) -->
+        <div id="fs-layers-panel" class="hidden absolute bottom-3 right-3 bg-slate-950/88 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 max-w-[260px] z-20">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-bold text-[10px] uppercase tracking-wider text-slate-400">Lag &amp; styring</span>
+            <button id="btn-toggle-fs-layers" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition-colors">− Minimer</button>
+          </div>
+          <div id="fs-layers-body" class="mt-2 space-y-1.5">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-layer="cells" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">🔄 Celler: AV</button>
+              <button type="button" data-layer="coriolis" class="fs-layer-btn px-2 py-1 rounded-lg border border-emerald-500/50 bg-emerald-600/80 text-white text-left font-medium">🌀 Coriolis: PÅ</button>
+              <button type="button" data-layer="precip" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">☁️ Skyer: AV</button>
+              <button type="button" data-layer="jet" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">✈️ Jet: AV</button>
+              <button type="button" data-layer="zones" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">🗺️ Soner: AV</button>
+              <button type="button" data-layer="pressure" class="fs-layer-btn px-2 py-1 rounded-lg border border-blue-500/50 bg-blue-600/80 text-white text-left font-medium">🔵 H/L: PÅ</button>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1 border-t border-slate-700/60">
+              <button id="fs-zoom-out" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">−</button>
+              <button id="fs-zoom-in" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">+</button>
+              <button id="fs-spin-btn" type="button" class="flex-1 px-2 py-1 rounded-lg bg-emerald-600/85 text-white font-semibold">🔄 Rotasjon: PÅ</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Statistics Popup Modal (inside #globe-stage so it also works in fullscreen!) -->
         <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
           <div class="panel-surface border rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
@@ -174,7 +197,7 @@
             <p class="font-bold">🔄 Sirkulasjonsceller</p>
             <p class="text-[11px] text-sec">Hadley, Ferrel &amp; Polar</p>
           </div>
-          <button id="toggle-cells" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold shrink-0 transition-colors">PÅ</button>
+          <button id="toggle-cells" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors">AV</button>
         </div>
 
         <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -190,7 +213,7 @@
             <p class="font-bold">☁️ Skyer &amp; nedbør</p>
             <p class="text-[11px] text-sec">Vis skybelter og regn</p>
           </div>
-          <button id="toggle-precip" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold shrink-0 transition-colors">PÅ</button>
+          <button id="toggle-precip" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors">AV</button>
         </div>
 
         <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -466,9 +489,9 @@
       autoSpin: true,
       spinSpeed: 0.6,
       coriolisOn: true,
-      precipOn: true,
+      precipOn: false,
       jetOn: false,
-      cellsOn: true,
+      cellsOn: false,
       pressureOn: true,
       zonesOn: false,
       clickMode: 'popup', // 'popup' | 'coriolis'
@@ -2099,6 +2122,7 @@
 
     const btnFs = document.getElementById('btn-fullscreen');
     const btnFsExit = document.getElementById('btn-fs-exit');
+    const fsLayersPanel = document.getElementById('fs-layers-panel');
     const globeStage = document.getElementById('globe-stage');
     btnFs?.addEventListener('click', () => {
       if (!document.fullscreenElement) {
@@ -2114,9 +2138,63 @@
       const isFs = !!document.fullscreenElement;
       if (btnFs) btnFs.textContent = isFs ? '✕ Avslutt fullskjerm' : '⛶ Fullskjerm';
       btnFsExit?.classList.toggle('hidden', !isFs);
+      fsLayersPanel?.classList.toggle('hidden', !isFs);
+      if (isFs) syncFullscreenLayerUI();
       canvas.className = isFs
         ? 'w-full h-full object-contain block cursor-grab active:cursor-grabbing'
         : 'w-full block cursor-grab active:cursor-grabbing';
+    });
+
+    // Minimize / Expand Fullscreen Layers Panel + Sync Fullscreen Buttons
+    const btnToggleFsLayers = document.getElementById('btn-toggle-fs-layers');
+    const fsLayersBody = document.getElementById('fs-layers-body');
+    let fsLayersMin = false;
+    btnToggleFsLayers?.addEventListener('click', () => {
+      fsLayersMin = !fsLayersMin;
+      fsLayersBody?.classList.toggle('hidden', fsLayersMin);
+      btnToggleFsLayers.textContent = fsLayersMin ? '+ Vis' : '− Minimer';
+    });
+
+    function syncFullscreenLayerUI() {
+      const map = {
+        cells: [state.cellsOn, '🔄 Celler', 'bg-indigo-600/85 border-indigo-400/60'],
+        coriolis: [state.coriolisOn, '🌀 Coriolis', 'bg-emerald-600/85 border-emerald-400/60'],
+        precip: [state.precipOn, '☁️ Skyer', 'bg-sky-600/85 border-sky-400/60'],
+        jet: [state.jetOn, '✈️ Jet', 'bg-fuchsia-600/85 border-fuchsia-400/60'],
+        zones: [state.zonesOn, '🗺️ Soner', 'bg-amber-600/85 border-amber-400/60'],
+        pressure: [state.pressureOn, '🔵 H/L', 'bg-blue-600/85 border-blue-400/60']
+      };
+      document.querySelectorAll('.fs-layer-btn').forEach(b => {
+        const [on, label, activeCls] = map[b.dataset.layer];
+        b.textContent = `${label}: ${on ? 'PÅ' : 'AV'}`;
+        b.className = `fs-layer-btn px-2 py-1 rounded-lg border text-left font-medium transition-colors ${on ? activeCls + ' text-white' : 'border-slate-700 bg-slate-800/80 text-slate-300'}`;
+      });
+      const fsSpin = document.getElementById('fs-spin-btn');
+      if (fsSpin) {
+        fsSpin.textContent = state.autoSpin ? '🔄 Rotasjon: PÅ' : '⏸ Rotasjon: AV';
+        fsSpin.className = `flex-1 px-2 py-1 rounded-lg font-semibold ${state.autoSpin ? 'bg-emerald-600/85 text-white' : 'bg-slate-800 text-slate-300 border border-slate-700'}`;
+      }
+    }
+
+    document.querySelectorAll('.fs-layer-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const idMap = {
+          cells: 'toggle-cells',
+          coriolis: 'toggle-coriolis',
+          precip: 'toggle-precip',
+          jet: 'toggle-jet',
+          zones: 'toggle-zones',
+          pressure: 'toggle-pressure'
+        };
+        document.getElementById(idMap[b.dataset.layer])?.click();
+        syncFullscreenLayerUI();
+      });
+    });
+    document.getElementById('fs-zoom-in')?.addEventListener('click', () => document.getElementById('btn-zoom-in')?.click());
+    document.getElementById('fs-zoom-out')?.addEventListener('click', () => document.getElementById('btn-zoom-out')?.click());
+    document.getElementById('fs-spin-btn')?.addEventListener('click', () => {
+      document.getElementById('btn-spin')?.click();
+      syncFullscreenLayerUI();
     });
 
     const btnCells = document.getElementById('toggle-cells');
@@ -2244,9 +2322,11 @@
     // Initialize default zone text + start render loop
     document.querySelector('.zone-btn[data-zone="all"]').click();
     if (isEmbedMode) {
+      state.cellsOn = true;
       state.rotLat = 16 * Math.PI / 180;
       state.targetLat = null;
     }
+    syncFullscreenLayerUI();
     drawGlobe();
   </script>
 </body>
