@@ -97,12 +97,14 @@
             <span class="text-amber-300">⛰️ Høydekurver (Langfjella)</span>
             <span class="text-cyan-300 font-semibold">┈ 💧 Vannskillet (vest ↔ øst)</span>
           </div>
-          <div id="zone-legend" class="hidden pt-1 border-t border-slate-700/60 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px]">
-            <span class="text-emerald-300">■ A Tropisk</span>
-            <span class="text-amber-300">■ B Tørt</span>
-            <span class="text-lime-300">■ C Varmtemp.</span>
-            <span class="text-teal-300">■ D Kaldtemp.</span>
-            <span class="text-sky-200">■ E Polart</span>
+          <div id="zone-legend" class="hidden pt-1.5 border-t border-slate-700/60 space-y-1 text-[10px]">
+            <p class="font-bold text-slate-200">Klimasoner (på land):</p>
+            <div class="flex flex-wrap gap-x-2.5 gap-y-0.5">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#36647d] inline-block"></span> Polar og subpolar</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#6cc49e] inline-block"></span> Temperert</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#eab364] inline-block"></span> Subtropisk</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#c04438] inline-block"></span> Tropisk</span>
+            </div>
           </div>
         </div>
 
@@ -149,7 +151,7 @@
         <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
           <div>
             <p class="font-bold">🗺️ Klimasoner</p>
-            <p class="text-[11px] text-sec">Vis Köppens belter (A–E)</p>
+            <p class="text-[11px] text-sec">Tropisk, subtropisk, temperert, polar</p>
           </div>
           <button id="toggle-zones" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors">AV</button>
         </div>
@@ -204,6 +206,44 @@
         </div>
         <p id="live-note" class="text-xs text-sec leading-relaxed">Beveg musepekeren over eller klikk på et område på jordkloden for å se sanntidsdata for nedbør og vind der.</p>
         <button id="btn-open-popup" type="button" class="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors">📊 Åpne popup med klimagraf &amp; vindstatistikk</button>
+      </div>
+
+      <!-- Climate Zones Explanation Card (shown when Klimasoner is ON) -->
+      <div id="climate-zones-card" class="hidden panel-surface border border-amber-500/35 rounded-2xl p-5 space-y-3 shadow-lg">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-lg font-bold">🗺️ De fire klimasonene</h3>
+          <span class="text-[11px] text-sec">Fra ekvator til polene</span>
+        </div>
+        <div class="space-y-2 text-xs leading-relaxed">
+          <div class="elevated-surface border rounded-xl p-2.5 flex items-start gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-[#c04438] shrink-0 mt-1"></span>
+            <div>
+              <p class="font-bold text-rose-300">Tropisk sone</p>
+              <p class="text-sec">Varmt hele året (alle måneder over 18 °C). Mye regn ved ekvator (regnskog som Amazonas og Kongo) og regn-/tørketid på savannene.</p>
+            </div>
+          </div>
+          <div class="elevated-surface border rounded-xl p-2.5 flex items-start gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-[#eab364] shrink-0 mt-1"></span>
+            <div>
+              <p class="font-bold text-amber-300">Subtropisk sone</p>
+              <p class="text-sec">Varme, tørre somre og milde vintre. Her ligger verdens største ørkener (Sahara, Arabia, Australia) under det subtropiske høytrykket, samt middelhavsklima.</p>
+            </div>
+          </div>
+          <div class="elevated-surface border rounded-xl p-2.5 flex items-start gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-[#6cc49e] shrink-0 mt-1"></span>
+            <div>
+              <p class="font-bold text-emerald-300">Temperert sone</p>
+              <p class="text-sec">Tydelige årstider med skiftende vær og lavtrykk langs polarfronten. Strekker seg langt nord langs norskekysten takket være Den nordatlantiske strømmen.</p>
+            </div>
+          </div>
+          <div class="elevated-surface border rounded-xl p-2.5 flex items-start gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-[#36647d] shrink-0 mt-1"></span>
+            <div>
+              <p class="font-bold text-sky-300">Polar og subpolar sone</p>
+              <p class="text-sec">Lange, kalde vintre og kjølige somre (polart klima har varmeste måned under 10 °C). Omfatter Arktis, Grønland, Sibir, høyfjellet og Antarktis.</p>
+            </div>
+          </div>
+        </div>
       </div>
       <!-- Active Latitude Info Card -->
       <div class="panel-surface border rounded-2xl p-5 space-y-3 shadow-lg">
@@ -992,56 +1032,100 @@
         ctx.setLineDash([]);
       });
 
-      // Köppen Climate Zones overlay (when toggled ON)
+      // Continents & Countries (either dynamic atlas palette OR the 4 FHI climate zones on land)
       if (state.zonesOn) {
-        const kZones = [
-          { a: -18, b: 18, col: 'rgba(16, 185, 129, 0.28)' },   // A Tropisk
-          { a: 18, b: 33, col: 'rgba(245, 158, 11, 0.28)' },    // B Tørt N
-          { a: -33, b: -18, col: 'rgba(245, 158, 11, 0.28)' },  // B Tørt S
-          { a: 33, b: 50, col: 'rgba(132, 204, 22, 0.24)' },    // C Varmtemperert N
-          { a: -50, b: -33, col: 'rgba(132, 204, 22, 0.24)' },  // C Varmtemperert S
-          { a: 50, b: 66, col: 'rgba(20, 184, 166, 0.24)' },    // D Kaldtemperert N
-          { a: -66, b: -50, col: 'rgba(20, 184, 166, 0.24)' },  // D Kaldtemperert S
-          { a: 66, b: 90, col: 'rgba(186, 230, 253, 0.28)' },   // E Polart N
-          { a: -90, b: -66, col: 'rgba(186, 230, 253, 0.28)' }  // E Polart S
+        // Clip to all visible landmasses, then paint the 4 wavy climate zones
+        ctx.save();
+        ctx.beginPath();
+        COUNTRY_SHAPES.forEach(([, poly]) => {
+          const pts = poly.map(([lon, lat]) => project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R));
+          if (!pts.some(p => p.visible)) return;
+          pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+        });
+        ctx.clip();
+
+        // Realistic wavy climate zone boundaries (Gulf Stream bends temperate northward in Europe/Norway)
+        const getZoneBound = (lonDeg, baseLat) => {
+          if (baseLat === 56) {
+            // Polar/subpolar vs Temperate boundary
+            const gulf = 10 * Math.exp(-Math.pow((lonDeg - 8) / 22, 2));
+            const siberiaDip = -9 * Math.exp(-Math.pow((lonDeg - 105) / 40, 2));
+            const canadaDip = -7 * Math.exp(-Math.pow((lonDeg + 85) / 30, 2));
+            return baseLat + gulf + siberiaDip + canadaDip;
+          }
+          if (baseLat === 38) {
+            // Temperate vs Subtropical boundary
+            const euroLift = 4 * Math.exp(-Math.pow((lonDeg - 12) / 28, 2));
+            return baseLat + euroLift;
+          }
+          if (baseLat === 19) {
+            // Subtropical vs Tropical boundary
+            const asiaLift = 5 * Math.exp(-Math.pow((lonDeg - 95) / 30, 2));
+            return baseLat + asiaLift;
+          }
+          return baseLat;
+        };
+
+        const fhiBands = [
+          { latA: (l) => -90, latB: (l) => -54, col: '#36647d' },                         // Polar S
+          { latA: (l) => -54, latB: (l) => -38, col: '#6cc49e' },                         // Temperert S
+          { latA: (l) => -38, latB: (l) => -19, col: '#eab364' },                         // Subtropisk S
+          { latA: (l) => -19, latB: (l) => getZoneBound(l, 19), col: '#c04438' },         // Tropisk
+          { latA: (l) => getZoneBound(l, 19), latB: (l) => getZoneBound(l, 38), col: '#eab364' }, // Subtropisk N
+          { latA: (l) => getZoneBound(l, 38), latB: (l) => getZoneBound(l, 56), col: '#6cc49e' }, // Temperert N
+          { latA: (l) => getZoneBound(l, 56), latB: (l) => 90, col: '#36647d' }           // Polar/subpolar N
         ];
-        kZones.forEach(kz => {
-          ctx.fillStyle = kz.col;
+
+        fhiBands.forEach(fb => {
+          ctx.fillStyle = fb.col;
           ctx.beginPath();
           let started = false;
           for (let lon = -180; lon <= 180; lon += 6) {
-            const p = project(lon * Math.PI / 180, kz.b * Math.PI / 180, cx, cy, R);
+            const p = project(lon * Math.PI / 180, fb.latB(lon) * Math.PI / 180, cx, cy, R);
             if (p.visible) {
               if (!started) { ctx.moveTo(p.x, p.y); started = true; }
               else ctx.lineTo(p.x, p.y);
             }
           }
           for (let lon = 180; lon >= -180; lon -= 6) {
-            const p = project(lon * Math.PI / 180, kz.a * Math.PI / 180, cx, cy, R);
+            const p = project(lon * Math.PI / 180, fb.latA(lon) * Math.PI / 180, cx, cy, R);
             if (p.visible) ctx.lineTo(p.x, p.y);
           }
           ctx.closePath();
           ctx.fill();
         });
-      }
+        ctx.restore();
 
-      // Continents & Countries (Natural Earth 1:50m with dynamic per-country colors)
-      COUNTRY_SHAPES.forEach(([colorIdx, poly]) => {
-        const pts = poly.map(([lon, lat]) => project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R));
-        if (!pts.some(p => p.visible)) return;
-
-        ctx.fillStyle = COUNTRY_PALETTE[colorIdx % COUNTRY_PALETTE.length];
-        ctx.strokeStyle = 'rgba(167, 243, 208, 0.42)';
-        ctx.lineWidth = 0.85;
-        ctx.beginPath();
-        pts.forEach((p, idx) => {
-          if (idx === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
+        // Crisp coastline outline over zone colors
+        COUNTRY_SHAPES.forEach(([, poly]) => {
+          const pts = poly.map(([lon, lat]) => project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R));
+          if (!pts.some(p => p.visible)) return;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+          ctx.stroke();
         });
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      });
+      } else {
+        COUNTRY_SHAPES.forEach(([colorIdx, poly]) => {
+          const pts = poly.map(([lon, lat]) => project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R));
+          if (!pts.some(p => p.visible)) return;
+
+          ctx.fillStyle = COUNTRY_PALETTE[colorIdx % COUNTRY_PALETTE.length];
+          ctx.strokeStyle = 'rgba(167, 243, 208, 0.42)';
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          pts.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
 
       // Interior Country Borders (become crisp & clear as user zooms in)
       if (state.zoom >= 1.1 && BORDERS.length) {
@@ -1952,6 +2036,7 @@
         ? 'px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold shrink-0 transition-colors'
         : 'px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors';
       document.getElementById('zone-legend').classList.toggle('hidden', !state.zonesOn);
+      document.getElementById('climate-zones-card')?.classList.toggle('hidden', !state.zonesOn);
     });
 
     const btnPressure = document.getElementById('toggle-pressure');
