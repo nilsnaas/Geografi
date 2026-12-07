@@ -646,83 +646,211 @@
       const flow = +document.getElementById('rng-flow').value;
       const wind = +document.getElementById('rng-wind').value;
 
-      // Warm paper & soft watercolor sky
-      eCtx.fillStyle = '#f7f4ec'; eCtx.fillRect(0, 0, w, h);
-      eCtx.strokeStyle = 'rgba(100, 116, 139, 0.25)'; eCtx.lineWidth = 1; eCtx.strokeRect(10, 10, w - 20, h - 20);
-      const sky = eCtx.createLinearGradient(0, 30, 0, 250);
-      sky.addColorStop(0, 'rgba(186, 220, 240, 0.5)');
-      sky.addColorStop(1, 'rgba(247, 244, 236, 0.05)');
-      eCtx.fillStyle = sky; eCtx.fillRect(22, 30, w - 44, 240);
+      // Warm off-white architectural paper
+      eCtx.fillStyle = '#f6f3ea'; eCtx.fillRect(0, 0, w, h);
+      eCtx.strokeStyle = 'rgba(100, 116, 139, 0.28)'; eCtx.lineWidth = 1; eCtx.strokeRect(10, 10, w - 20, h - 20);
 
-      // 3D geological cut-away slab
-      eCtx.fillStyle = '#c5baaa';
+      // Soft watercolor sky + warm sun glow for solar panels
+      const sky = eCtx.createLinearGradient(0, 36, 0, 250);
+      sky.addColorStop(0, 'rgba(176, 214, 235, 0.55)');
+      sky.addColorStop(1, 'rgba(246, 243, 234, 0.0)');
+      eCtx.fillStyle = sky; eCtx.fillRect(38, 42, w - 58, 220);
+
+      // Sun & subtle sunbeams (for Solkraft)
+      eCtx.fillStyle = '#fde047';
+      eCtx.beginPath(); eCtx.arc(685, 74, 18, 0, Math.PI * 2); eCtx.fill();
+      eCtx.strokeStyle = 'rgba(250, 204, 21, 0.45)'; eCtx.lineWidth = 1.5;
+      for (let r = 0; r < 8; r++) {
+        const a = tick * 0.008 + (r * Math.PI) / 4;
+        eCtx.beginPath();
+        eCtx.moveTo(685 + Math.cos(a) * 22, 74 + Math.sin(a) * 22);
+        eCtx.lineTo(685 + Math.cos(a) * 29, 74 + Math.sin(a) * 29);
+        eCtx.stroke();
+      }
+
+      // Distant soft mountain ridge for depth
+      eCtx.fillStyle = 'rgba(148, 163, 184, 0.26)';
       eCtx.beginPath();
-      eCtx.moveTo(22, 85); eCtx.lineTo(220, 85); eCtx.lineTo(420, 295); eCtx.lineTo(738, 295);
-      eCtx.lineTo(738, 355); eCtx.lineTo(22, 355); eCtx.closePath(); eCtx.fill();
-      eCtx.fillStyle = '#9db97a';
-      eCtx.beginPath(); eCtx.moveTo(220, 85); eCtx.lineTo(420, 295); eCtx.lineTo(738, 295); eCtx.lineTo(738, 312); eCtx.lineTo(415, 312); eCtx.lineTo(210, 105); eCtx.closePath(); eCtx.fill();
+      eCtx.moveTo(38, 130);
+      eCtx.quadraticCurveTo(130, 72, 220, 96);
+      eCtx.quadraticCurveTo(320, 135, 420, 220);
+      eCtx.lineTo(420, 280); eCtx.lineTo(38, 280); eCtx.closePath(); eCtx.fill();
 
-      // Reservoir water & dam
-      eCtx.fillStyle = '#5897b8'; eCtx.fillRect(28, 92, 155, 58);
-      eCtx.strokeStyle = '#1e293b'; eCtx.lineWidth = 1.5; eCtx.strokeRect(28, 92, 155, 58);
-      eCtx.fillStyle = '#94a3b8'; eCtx.fillRect(178, 84, 18, 72); eCtx.strokeRect(178, 84, 18, 72);
+      // Left elevation axis
+      eCtx.strokeStyle = '#64748b'; eCtx.lineWidth = 1;
+      eCtx.beginPath(); eCtx.moveTo(38, 55); eCtx.lineTo(38, 332); eCtx.stroke();
+      [75, 135, 195, 255, 298].forEach((ty, idx) => {
+        eCtx.beginPath(); eCtx.moveTo(33, ty); eCtx.lineTo(43, ty); eCtx.stroke();
+        if (idx === 4) {
+          eCtx.fillStyle = '#334155'; eCtx.font = 'bold 10px system-ui';
+          eCtx.fillText('0 m', 13, ty + 3);
+        }
+      });
 
-      // Ink contour
-      eCtx.strokeStyle = '#1e293b'; eCtx.lineWidth = 1.8;
-      eCtx.beginPath(); eCtx.moveTo(22, 85); eCtx.lineTo(220, 85); eCtx.lineTo(420, 295); eCtx.lineTo(738, 295); eCtx.stroke();
+      // 3D Bedrock cut-away slab
+      const rockGrad = eCtx.createLinearGradient(38, 120, 38, 356);
+      rockGrad.addColorStop(0, '#cfc5b6');
+      rockGrad.addColorStop(1, '#988c7b');
+      eCtx.fillStyle = rockGrad;
+      eCtx.beginPath();
+      eCtx.moveTo(38, 118);
+      eCtx.lineTo(195, 118);
+      eCtx.quadraticCurveTo(285, 145, 360, 238);
+      eCtx.quadraticCurveTo(415, 294, 485, 298);
+      eCtx.lineTo(740, 298);
+      eCtx.lineTo(740, 355);
+      eCtx.lineTo(38, 334);
+      eCtx.closePath(); eCtx.fill();
 
-      // Penstock pipe
-      eCtx.strokeStyle = '#475569'; eCtx.lineWidth = 13;
-      eCtx.beginPath(); eCtx.moveTo(194, 125); eCtx.lineTo(395, 285); eCtx.stroke();
+      // Strata lines
+      eCtx.strokeStyle = 'rgba(71, 85, 105, 0.2)'; eCtx.lineWidth = 1;
+      eCtx.beginPath();
+      eCtx.moveTo(38, 240); eCtx.bezierCurveTo(200, 260, 450, 310, 740, 322);
+      eCtx.moveTo(38, 290); eCtx.bezierCurveTo(230, 306, 480, 332, 740, 340);
+      eCtx.stroke();
 
-      // Flowing water particles
-      const speed = 0.015 + flow * 0.0007;
+      // Green mountain slope & valley surface
+      const grassGrad = eCtx.createLinearGradient(195, 118, 740, 298);
+      grassGrad.addColorStop(0, '#b5c7a1');
+      grassGrad.addColorStop(0.45, '#8bb364');
+      grassGrad.addColorStop(1, '#76a14f');
+      eCtx.fillStyle = grassGrad;
+      eCtx.beginPath();
+      eCtx.moveTo(195, 118);
+      eCtx.quadraticCurveTo(285, 145, 360, 238);
+      eCtx.quadraticCurveTo(415, 294, 485, 298);
+      eCtx.lineTo(740, 298);
+      eCtx.lineTo(740, 314);
+      eCtx.lineTo(480, 314);
+      eCtx.quadraticCurveTo(385, 302, 195, 145);
+      eCtx.closePath(); eCtx.fill();
+
+      // Spruce forest on slope
+      [[242, 170, 0.9], [256, 178, 1.0], [270, 190, 0.85], [320, 232, 0.95], [336, 246, 0.85]].forEach(([tx, ty, ts]) => {
+        drawSpruce(eCtx, tx, ty, ts);
+      });
+
+      // Reservoir water & concrete dam
+      eCtx.fillStyle = '#5897b8';
+      eCtx.fillRect(38, 104, 152, 46);
+      eCtx.strokeStyle = 'rgba(248,250,252,0.5)'; eCtx.lineWidth = 1.1;
+      for (let i = 0; i < 2; i++) {
+        const ox = Math.sin(tick * 0.03 + i) * 6;
+        eCtx.beginPath(); eCtx.moveTo(52 + ox, 112 + i * 8); eCtx.lineTo(170 + ox, 112 + i * 8); eCtx.stroke();
+      }
+      // Dam wall
+      eCtx.fillStyle = '#cbd5e1'; eCtx.strokeStyle = '#1e293b'; eCtx.lineWidth = 1.3;
+      eCtx.beginPath();
+      eCtx.moveTo(186, 98); eCtx.lineTo(202, 98); eCtx.lineTo(208, 154); eCtx.lineTo(186, 154);
+      eCtx.closePath(); eCtx.fill(); eCtx.stroke();
+
+      // Terrain ink outline
+      eCtx.strokeStyle = '#1e293b'; eCtx.lineWidth = 1.6;
+      eCtx.beginPath();
+      eCtx.moveTo(38, 104); eCtx.lineTo(186, 104);
+      eCtx.moveTo(202, 120); eCtx.quadraticCurveTo(285, 145, 360, 238);
+      eCtx.quadraticCurveTo(415, 294, 485, 298); eCtx.lineTo(740, 298);
+      eCtx.lineTo(740, 355); eCtx.lineTo(38, 334); eCtx.closePath();
+      eCtx.stroke();
+
+      // Parallel Vemork penstock pipes down the steep mountainside
+      [-4, 5].forEach(off => {
+        eCtx.strokeStyle = '#475569'; eCtx.lineWidth = 7;
+        eCtx.beginPath(); eCtx.moveTo(204, 134 + off); eCtx.lineTo(384, 286 + off); eCtx.stroke();
+        eCtx.strokeStyle = '#94a3b8'; eCtx.lineWidth = 2;
+        eCtx.beginPath(); eCtx.moveTo(204, 133 + off); eCtx.lineTo(384, 285 + off); eCtx.stroke();
+      });
+
+      // Flowing water particles inside penstock
+      const speed = 0.012 + flow * 0.0006;
       eCtx.fillStyle = '#bae6fd';
       for (let i = 0; i < 8; i++) {
         const t = ((tick * speed + i / 8) % 1);
-        const px = 194 + t * 201;
-        const py = 125 + t * 160;
-        eCtx.beginPath(); eCtx.arc(px, py, 3.8, 0, Math.PI * 2); eCtx.fill();
+        const px = 204 + t * 180;
+        const py = 134 + t * 152;
+        eCtx.beginPath(); eCtx.arc(px, py, 3, 0, Math.PI * 2); eCtx.fill();
       }
 
-      // Powerhouse (Vemork-style stone/brick building) & turbine
-      eCtx.fillStyle = '#d6d3d1'; eCtx.strokeStyle = '#1e293b'; eCtx.lineWidth = 1.5;
-      eCtx.fillRect(380, 255, 76, 52); eCtx.strokeRect(380, 255, 76, 52);
-      eCtx.strokeStyle = '#059669'; eCtx.lineWidth = 3;
-      const cx = 418, cy = 282;
+      // Vemork-style stone powerhouse with arched windows & spinning turbine cutaway
+      eCtx.fillStyle = '#d6d3d1'; eCtx.strokeStyle = '#1e293b'; eCtx.lineWidth = 1.4;
+      eCtx.fillRect(376, 258, 92, 42); eCtx.strokeRect(376, 258, 92, 42);
+      // Pitched slate roof
+      eCtx.fillStyle = '#475569';
+      eCtx.beginPath(); eCtx.moveTo(372, 258); eCtx.lineTo(422, 242); eCtx.lineTo(472, 258); eCtx.closePath(); eCtx.fill(); eCtx.stroke();
+      // Arched windows
+      eCtx.fillStyle = '#475569';
+      [386, 400, 444, 456].forEach(wx => {
+        eCtx.fillRect(wx, 267, 7, 13);
+      });
+      // Spinning turbine cutaway circle
+      eCtx.fillStyle = '#0f172a';
+      eCtx.beginPath(); eCtx.arc(424, 280, 14, 0, Math.PI * 2); eCtx.fill(); eCtx.stroke();
+      eCtx.strokeStyle = '#34d399'; eCtx.lineWidth = 2.4;
       for (let b = 0; b < 6; b++) {
-        const a = tick * (0.04 + flow * 0.002) + (b * Math.PI) / 3;
-        eCtx.beginPath(); eCtx.moveTo(cx, cy); eCtx.lineTo(cx + Math.cos(a) * 15, cy + Math.sin(a) * 15); eCtx.stroke();
+        const a = tick * (0.04 + flow * 0.0022) + (b * Math.PI) / 3;
+        eCtx.beginPath(); eCtx.moveTo(424, 280); eCtx.lineTo(424 + Math.cos(a) * 11, 280 + Math.sin(a) * 11); eCtx.stroke();
       }
 
-      // Transmission line & pulse
-      eCtx.strokeStyle = '#b45309'; eCtx.lineWidth = 2;
-      eCtx.beginPath(); eCtx.moveTo(456, 265); eCtx.lineTo(655, 265); eCtx.stroke();
-      const pulseX = 456 + ((tick * 3) % 199);
-      eCtx.fillStyle = '#eab308'; eCtx.beginPath(); eCtx.arc(pulseX, 265, 4.5, 0, Math.PI * 2); eCtx.fill();
+      // Tailrace river flowing out right of powerhouse
+      eCtx.fillStyle = '#5897b8';
+      eCtx.fillRect(468, 294, 95, 6);
 
-      // Factory / town silhouette
+      // Wind turbines on valley ridge (using realistic drawTurbine)
+      const windSpeed = 0.01 + wind * 0.006;
+      const savedTick = tick;
+      drawTurbine(eCtx, 535, 298, 56, 22, savedTick * (windSpeed - 0.045));
+      drawTurbine(eCtx, 582, 298, 48, 19, savedTick * (windSpeed - 0.045) + 1.2);
+
+      // Transmission pylon & sagged power line with animated pulse
+      eCtx.strokeStyle = '#334155'; eCtx.lineWidth = 1.4;
+      eCtx.beginPath();
+      eCtx.moveTo(496, 298); eCtx.lineTo(502, 254); eCtx.lineTo(508, 298);
+      eCtx.moveTo(494, 265); eCtx.lineTo(510, 265);
+      eCtx.stroke();
+      eCtx.strokeStyle = '#b45309'; eCtx.lineWidth = 1.6;
+      eCtx.beginPath();
+      eCtx.moveTo(458, 248); eCtx.quadraticCurveTo(480, 260, 502, 254);
+      eCtx.quadraticCurveTo(575, 268, 646, 255);
+      eCtx.stroke();
+      // Glowing energy pulse along line
+      const pt = (tick * 0.012) % 1;
+      const px = 458 + pt * 188;
+      const py = 252 + Math.sin(pt * Math.PI) * 9;
+      eCtx.fillStyle = '#facc15'; eCtx.beginPath(); eCtx.arc(px, py, 4, 0, Math.PI * 2); eCtx.fill();
+
+      // Factory / School building with Solar Panels on roof (Solkraft!)
       eCtx.fillStyle = '#b91c1c'; eCtx.strokeStyle = '#1e293b'; eCtx.lineWidth = 1.3;
-      eCtx.fillRect(655, 245, 68, 50); eCtx.strokeRect(655, 245, 68, 50);
-      eCtx.fillStyle = flow > 20 ? '#fde047' : '#475569';
-      for (let wx = 665; wx < 712; wx += 16) eCtx.fillRect(wx, 257, 8, 8);
-
-      // Wind turbine on ridge
-      const wx = 555, wy = 212;
-      eCtx.strokeStyle = '#1e293b'; eCtx.lineWidth = 2.6;
-      eCtx.beginPath(); eCtx.moveTo(wx, 295); eCtx.lineTo(wx, wy); eCtx.stroke();
-      for (let b = 0; b < 3; b++) {
-        const a = tick * (0.015 + wind * 0.008) + (b * Math.PI * 2) / 3;
-        eCtx.beginPath(); eCtx.moveTo(wx, wy); eCtx.lineTo(wx + Math.cos(a) * 36, wy + Math.sin(a) * 36); eCtx.stroke();
+      eCtx.fillRect(634, 255, 84, 43); eCtx.strokeRect(634, 255, 84, 43);
+      // Solar panels on slanted roof
+      eCtx.fillStyle = '#1d4ed8';
+      eCtx.beginPath(); eCtx.moveTo(630, 255); eCtx.lineTo(676, 241); eCtx.lineTo(722, 255); eCtx.closePath(); eCtx.fill(); eCtx.stroke();
+      eCtx.strokeStyle = '#93c5fd'; eCtx.lineWidth = 0.8;
+      for (let sx = 648; sx <= 704; sx += 14) {
+        eCtx.beginPath(); eCtx.moveTo(sx, 255); eCtx.lineTo(sx + 6, 246); eCtx.stroke();
+      }
+      // Lit windows
+      eCtx.fillStyle = flow > 15 ? '#fde047' : '#475569';
+      for (let wx = 644; wx < 708; wx += 18) {
+        eCtx.fillRect(wx, 267, 9, 10);
+        eCtx.fillRect(wx, 282, 9, 10);
       }
 
-      eCtx.fillStyle = '#0f172a'; eCtx.font = 'bold 13px system-ui';
-      eCtx.fillText('Vannkraft & energiprofil (Telemark)', 32, 34);
+      // Clean non-overlapping labels
+      eCtx.fillStyle = '#0f172a';
+      eCtx.font = 'bold 14px system-ui';
+      eCtx.fillText('Vannkraft (Vemork) vs. Vind & Sol i Telemark', 48, 34);
+
       eCtx.font = 'bold 11px system-ui';
-      eCtx.fillText('Fjellmagasin', 42, 76);
-      eCtx.fillText('Vemork-turbin', 380, 326);
-      eCtx.fillText('Vindkraft', 530, 315);
-      eCtx.fillText('Industri & hjem', 650, 236);
+      eCtx.fillText('Fjellmagasin', 56, 86);
+      eCtx.fillText('Rørgate', 280, 165);
+      eCtx.fillText('Vemork-kraftverk', 376, 232);
+      eCtx.fillText('Vindkraft', 536, 206);
+      eCtx.fillText('Solkraft & industri', 626, 224);
+
+      eCtx.fillStyle = '#475569'; eCtx.font = '10px system-ui';
+      eCtx.fillText('Regulerbar (88 %)', 376, 244);
+      eCtx.fillText('Stort arealbehov', 536, 218);
+      eCtx.fillText('På eksisterende tak', 626, 236);
     }
 
     // --- TAB 3: LAND USE & CIRCULAR ECONOMY ---
