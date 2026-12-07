@@ -476,6 +476,7 @@
       activeZone: 'all',
       dragging: false,
       dragMoved: false,
+      userDragged: false,
       lastX: 0,
       lastY: 0,
       t: 0,
@@ -1897,7 +1898,10 @@
       }
       const dx = e.clientX - state.lastX;
       const dy = e.clientY - state.lastY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) state.dragMoved = true;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+        state.dragMoved = true;
+        state.userDragged = true;
+      }
       state.rotLon -= dx * 0.006 / state.zoom;
       state.rotLat = Math.max(-1.4, Math.min(1.4, state.rotLat + dy * 0.006 / state.zoom));
       state.lastX = e.clientX;
@@ -1923,7 +1927,12 @@
     });
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.15 : 0.87;
+      const zoomingIn = e.deltaY < 0;
+      const factor = zoomingIn ? 1.15 : 0.87;
+      if (zoomingIn && state.zoom < 1.45 && state.activeZone === 'all' && !state.userDragged) {
+        state.targetLon = 7 * Math.PI / 180;
+        state.targetLat = 60 * Math.PI / 180;
+      }
       state.targetZoom = Math.max(0.85, Math.min(16.0, state.targetZoom * factor));
     }, { passive: false });
 
@@ -1932,6 +1941,7 @@
       btn.addEventListener('click', () => {
         const z = btn.dataset.zone;
         state.activeZone = z;
+        state.userDragged = false;
         document.querySelectorAll('.zone-btn').forEach(b => {
           b.className = b === btn
             ? 'zone-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold transition-colors'
@@ -1977,6 +1987,10 @@
 
     // Zoom & spin buttons
     document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      if (state.zoom < 1.45 && state.activeZone === 'all' && !state.userDragged) {
+        state.targetLon = 7 * Math.PI / 180;
+        state.targetLat = 60 * Math.PI / 180;
+      }
       state.targetZoom = Math.min(16.0, state.targetZoom * 1.45);
     });
     document.getElementById('btn-zoom-out').addEventListener('click', () => {
