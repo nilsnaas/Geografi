@@ -70,16 +70,21 @@
           <button type="button" data-zone="60" class="zone-btn px-3 py-1.5 rounded-xl elevated-surface border text-sec hover:text-current font-medium transition-colors">🌧️ 60° N Polarfront (Norge)</button>
           <button type="button" data-zone="90" class="zone-btn px-3 py-1.5 rounded-xl elevated-surface border text-sec hover:text-current font-medium transition-colors">❄️ 90° Polene (Høytrykk)</button>
         </div>
-        <div class="flex items-center gap-1.5 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
           <span id="zoom-readout" class="text-[11px] font-mono text-sec px-1.5">1.0×</span>
           <button id="btn-zoom-out" type="button" title="Zoom ut" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-bold hover:border-emerald-500/50">−</button>
           <button id="btn-zoom-in" type="button" title="Zoom inn" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-bold hover:border-emerald-500/50">+</button>
           <button id="btn-spin" type="button" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-medium hover:border-emerald-500/50">⏸ Rotasjon</button>
+          <label class="elevated-surface border px-2 py-1 rounded-lg flex items-center gap-1.5 text-[11px] text-sec" title="Juster rotasjonshastighet">
+            <span>Fart:</span>
+            <input id="spin-speed" type="range" min="0.1" max="2.5" step="0.1" value="0.6" class="w-14 accent-emerald-500 cursor-pointer" />
+          </label>
+          <button id="btn-fullscreen" type="button" title="Fullskjerm" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-medium hover:border-emerald-500/50">⛶ Fullskjerm</button>
         </div>
       </div>
 
       <!-- 3D Globe Canvas -->
-      <div class="relative overflow-hidden rounded-2xl border border-slate-500/20 bg-[#050a14]">
+      <div id="globe-stage" class="relative overflow-hidden rounded-2xl border border-slate-500/20 bg-[#050a14]">
         <canvas id="globe-canvas" class="w-full block cursor-grab active:cursor-grabbing" width="880" height="580"></canvas>
 
         <!-- Floating Legend Overlay (collapsible/minimizable) -->
@@ -456,6 +461,7 @@
       zoom: 1.0,
       targetZoom: 1.0,
       autoSpin: true,
+      spinSpeed: 0.6,
       coriolisOn: true,
       precipOn: true,
       jetOn: true,
@@ -935,7 +941,7 @@
       const zr = document.getElementById('zoom-readout');
       if (zr) zr.textContent = `${state.zoom.toFixed(1)}×`;
       if (state.autoSpin && !state.dragging && state.targetLat === null) {
-        state.rotLon += 0.0008;
+        state.rotLon += 0.0008 * state.spinSpeed;
       }
 
       const cx = W * 0.5;
@@ -1934,6 +1940,28 @@
     btnSpin.addEventListener('click', () => {
       state.autoSpin = !state.autoSpin;
       btnSpin.textContent = state.autoSpin ? '⏸ Rotasjon' : '▶ Rotasjon';
+    });
+
+    const spinSlider = document.getElementById('spin-speed');
+    spinSlider?.addEventListener('input', () => {
+      state.spinSpeed = Number(spinSlider.value);
+    });
+
+    const btnFs = document.getElementById('btn-fullscreen');
+    const globeStage = document.getElementById('globe-stage');
+    btnFs?.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        globeStage?.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = !!document.fullscreenElement;
+      if (btnFs) btnFs.textContent = isFs ? '✕ Avslutt fullskjerm' : '⛶ Fullskjerm';
+      canvas.className = isFs
+        ? 'w-full h-full object-contain block cursor-grab active:cursor-grabbing'
+        : 'w-full block cursor-grab active:cursor-grabbing';
     });
 
     const btnCells = document.getElementById('toggle-cells');
