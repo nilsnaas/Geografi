@@ -969,35 +969,8 @@
       ctx.fillStyle = oceanGrad;
       ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
-      // Precipitation & desert latitude bands (skip in ocean when Klimasoner is ON so ocean stays clean blue)
+      // Keep ocean clean deep blue (no colored latitude bands in the ocean; clouds & rain show precipitation)
       const itczShift = state.seasonOffset * 10;
-      if (state.precipOn && !state.zonesOn) {
-        const bands = [
-          { lat: itczShift, half: 10, color: 'rgba(56, 189, 248, 0.22)' },       // ITCZ rain
-          { lat: 28 + itczShift * 0.4, half: 9, color: 'rgba(245, 158, 11, 0.18)' }, // N desert
-          { lat: -28 + itczShift * 0.4, half: 9, color: 'rgba(245, 158, 11, 0.18)' },// S desert
-          { lat: 60, half: 9, color: 'rgba(52, 211, 153, 0.20)' },                // Polar front N
-          { lat: -60, half: 9, color: 'rgba(52, 211, 153, 0.20)' }                // Polar front S
-        ];
-        bands.forEach(b => {
-          ctx.fillStyle = b.color;
-          ctx.beginPath();
-          let started = false;
-          for (let lon = -180; lon <= 180; lon += 6) {
-            const p = project(lon * Math.PI / 180, (b.lat + b.half) * Math.PI / 180, cx, cy, R);
-            if (p.visible) {
-              if (!started) { ctx.moveTo(p.x, p.y); started = true; }
-              else ctx.lineTo(p.x, p.y);
-            }
-          }
-          for (let lon = 180; lon >= -180; lon -= 6) {
-            const p = project(lon * Math.PI / 180, (b.lat - b.half) * Math.PI / 180, cx, cy, R);
-            if (p.visible) ctx.lineTo(p.x, p.y);
-          }
-          ctx.closePath();
-          ctx.fill();
-        });
-      }
 
       // Latitude & Longitude grid lines
       ctx.lineWidth = 1;
