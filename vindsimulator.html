@@ -123,6 +123,7 @@
         <div id="sim-hint-bar" class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-1.5 text-[11px] text-slate-300 flex items-center gap-2">
           <span>Dra: roter · Scroll: zoom</span>
           <button id="btn-click-mode" type="button" class="px-2 py-0.5 rounded-md bg-sky-600/90 hover:bg-sky-500 text-white font-semibold transition-colors">Klikk: 📊 Statistikk-popup</button>
+          <button id="btn-fs-exit" type="button" class="hidden px-2 py-0.5 rounded-md bg-rose-600/90 hover:bg-rose-500 text-white font-semibold transition-colors">✕ Avslutt</button>
         </div>
       </div>
 
@@ -948,13 +949,17 @@
         if (Math.abs(state.targetLat - state.rotLat) < 0.004) state.targetLat = null;
       }
       if (state.targetLon !== null) {
-        state.rotLon += (state.targetLon - state.rotLon) * 0.08;
-        if (Math.abs(state.targetLon - state.rotLon) < 0.004) state.targetLon = null;
+        const diff = Math.atan2(Math.sin(state.targetLon - state.rotLon), Math.cos(state.targetLon - state.rotLon));
+        state.rotLon += diff * 0.08;
+        if (Math.abs(diff) < 0.004) {
+          state.rotLon = state.targetLon;
+          state.targetLon = null;
+        }
       }
       state.zoom += (state.targetZoom - state.zoom) * 0.12;
       const zr = document.getElementById('zoom-readout');
       if (zr) zr.textContent = `${state.zoom.toFixed(1)}×`;
-      if (state.autoSpin && !state.dragging && state.targetLat === null) {
+      if (state.autoSpin && !state.dragging && state.targetLat === null && state.zoom <= 1.8) {
         state.rotLon += 0.0008 * state.spinSpeed;
       }
 
@@ -1030,8 +1035,8 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Draw latitude label (0°, 30° N/S, 60° N/S) clearly on the front of the globe
-        const lp = project(state.rotLon - 0.45, sl.deg * Math.PI / 180, cx, cy, R * 1.005);
+        // Draw latitude label (0°, 30° N/S, 60° N/S) clearly on the front of the globe, staying in view on zoom
+        const lp = project(state.rotLon - 0.45 / Math.max(1, state.zoom), sl.deg * Math.PI / 180, cx, cy, R * 1.005);
         if (lp.visible && lp.z > 0.25) {
           ctx.save();
           ctx.font = 'bold 10px Inter, sans-serif';
@@ -2013,6 +2018,7 @@
     });
 
     const btnFs = document.getElementById('btn-fullscreen');
+    const btnFsExit = document.getElementById('btn-fs-exit');
     const globeStage = document.getElementById('globe-stage');
     btnFs?.addEventListener('click', () => {
       if (!document.fullscreenElement) {
@@ -2021,9 +2027,13 @@
         document.exitFullscreen?.();
       }
     });
+    btnFsExit?.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen?.();
+    });
     document.addEventListener('fullscreenchange', () => {
       const isFs = !!document.fullscreenElement;
       if (btnFs) btnFs.textContent = isFs ? '✕ Avslutt fullskjerm' : '⛶ Fullskjerm';
+      btnFsExit?.classList.toggle('hidden', !isFs);
       canvas.className = isFs
         ? 'w-full h-full object-contain block cursor-grab active:cursor-grabbing'
         : 'w-full block cursor-grab active:cursor-grabbing';
