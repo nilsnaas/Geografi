@@ -391,6 +391,7 @@
     const COUNTRY_SHAPES = (typeof COUNTRY_POLYS !== 'undefined') ? COUNTRY_POLYS : [];
     const BORDERS = (typeof COUNTRY_BORDERS !== 'undefined') ? COUNTRY_BORDERS : [];
     const COUNTRIES = (typeof COUNTRY_LABELS !== 'undefined') ? COUNTRY_LABELS : [];
+    const WORLD_CAPITALS = (typeof CAPITALS !== 'undefined') ? CAPITALS : [];
 
     // 10-color harmonious atlas palette for dynamic land coloring
     const COUNTRY_PALETTE = [
@@ -519,6 +520,24 @@
       });
     }
 
+    function findNearestCapital(lonDeg, latDeg) {
+      if (!WORLD_CAPITALS.length) return null;
+      const maxDistDeg = Math.max(1.2, 4.2 / Math.max(1, state.zoom * 0.55));
+      let best = null;
+      let bestD2 = maxDistDeg * maxDistDeg;
+      for (let i = 0; i < WORLD_CAPITALS.length; i++) {
+        const c = WORLD_CAPITALS[i];
+        const dx = (lonDeg - c[2]) * Math.cos(latDeg * Math.PI / 180);
+        const dy = latDeg - c[3];
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          best = c;
+        }
+      }
+      return best;
+    }
+
     // Real-time area climate & wind statistics estimator
     function computeAreaStats(lonDeg, latDeg) {
       const itcz = state.seasonOffset * 10;
@@ -533,6 +552,23 @@
       let pressure = '';
       let cloudStr = '';
       let note = '';
+      let capHit = null;
+
+      // Check if user clicked/hovered near a world capital
+      capHit = findNearestCapital(lonDeg, latDeg);
+      if (capHit && !(lonDeg > 4 && lonDeg < 13 && latDeg > 58 && latDeg < 71 && capHit[0] !== 'Oslo')) {
+        const [capName, countryName, cLon, cLat, cRain, tJan, tJul] = capHit;
+        const vel = getWindVelocity(cLat, state.coriolisOn, state.seasonOffset, cLon);
+        const wDir = Math.abs(cLat) < 30 ? (cLat >= 0 ? 'Nordøstpassat' : 'Sørøstpassat') : Math.abs(cLat) < 60 ? 'Vestavind' : 'Østlig polarvind';
+        const wSpd = vel.strength === 3 ? '9–15 m/s' : vel.strength === 2 ? '5–10 m/s' : '3–6 m/s';
+        region = `${capName}, ${countryName} (hovedstad)`;
+        rain = `${cRain} mm/år`;
+        wind = `${wSpd} (${wDir})`;
+        pressure = (Math.abs(cLat) < 14 || (Math.abs(cLat) > 48 && Math.abs(cLat) < 66)) ? 'Lavtrykkspreg (~1002 hPa)' : 'Høytrykk / skiftende (~1016 hPa)';
+        cloudStr = cRain > 1200 ? '70–80 % · Skyrik / regnfull' : cRain < 350 ? '20–35 % · Solrikt / tørt' : '50–65 % · Skiftende skydekke';
+        note = `Hovedstadsklima for ${capName} (${countryName}): snittemperatur ca. ${tJan} °C i januar og ${tJul} °C i juli, med rundt ${cRain} mm årsnedbør.`;
+        return { region, rain, wind, pressure, cloudStr, note, capHit };
+      }
 
       if (lonDeg > 4 && lonDeg < 7.2 && latDeg > 58.6 && latDeg < 62.2) {
         region = latDeg > 60.8 ? 'Brekke / Ytre Sogn (Vestlandet)' : latDeg < 59.5 ? 'Stavanger & Jæren (Rogaland)' : 'Bergen & Vestlandet';
@@ -711,20 +747,27 @@
       document.getElementById('modal-zone').textContent = zoneName;
       document.getElementById('modal-note').textContent = st.note;
 
-      // Build representative 12-month climate diagram data based on latitude & region
-      const rainBase = absLat < 12 ? 220 : absLat < 35 ? 18 : absLat < 64 ? (lonDeg > 3 && lonDeg < 8 ? 190 : 85) : 22;
-      const tempMean = absLat < 15 ? 27 : absLat < 35 ? 23 : absLat < 64 ? 7 : -9;
-      const tempAmp = absLat < 15 ? 2 : absLat < 35 ? 9 : (lonDeg > 3 && lonDeg < 8 ? 7 : 12);
-      const hemiSign = latDeg >= 0 ? 1 : -1;
+      // Build representative 12-month climate diagram data (uses capital's observed Jan/Jul/rain if hit!)
+      let rainBase, tempMean, tempAmp;
+      if (st.capHit) {
+        const [, , , , cRain, tJan, tJul] = st.capHit;
+        rainBase = Math.max(4, cRain / 12);
+        tempMean = (tJan + tJul) / 2;
+        tempAmp = (tJul - tJan) / 2;
+      } else {
+        rainBase = absLat < 12 ? 220 : absLat < 35 ? 18 : absLat < 64 ? (lonDeg > 3 && lonDeg < 8 ? 190 : 85) : 22;
+        tempMean = absLat < 15 ? 27 : absLat < 35 ? 23 : absLat < 64 ? 7 : -9;
+        tempAmp = (absLat < 15 ? 2 : absLat < 35 ? 9 : (lonDeg > 3 && lonDeg < 8 ? 7 : 12)) * (latDeg >= 0 ? 1 : -1);
+      }
 
       const temps = [];
       const rains = [];
       for (let m = 0; m < 12; m++) {
         const phase = ((m - 6) / 12) * Math.PI * 2;
-        const t = tempMean + hemiSign * tempAmp * Math.cos(phase);
-        const rFactor = absLat < 12 ? (1 + 0.3 * Math.sin(phase)) : absLat < 64 ? (1 - 0.25 * Math.cos(phase) * hemiSign) : 1;
+        const t = tempMean + tempAmp * Math.cos(phase);
+        const rFactor = absLat < 12 ? (1 + 0.3 * Math.sin(phase)) : absLat < 64 ? (1 - 0.25 * Math.cos(phase) * (latDeg >= 0 ? 1 : -1)) : 1;
         temps.push(Math.round(t * 10) / 10);
-        rains.push(Math.max(4, Math.round(rainBase * rFactor)));
+        rains.push(Math.max(2, Math.round(rainBase * rFactor)));
       }
 
       const mc = document.getElementById('modal-chart');
@@ -1404,6 +1447,43 @@
           ctx.fillText(lm.text, p.x, p.y);
         }
       });
+
+      // World Capitals (shown on zoom >= 1.55 with collision avoidance; click for local weather popup)
+      if (state.zoom >= 1.55 && WORLD_CAPITALS.length) {
+        ctx.save();
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < WORLD_CAPITALS.length; i++) {
+          const [capName, , lon, lat, , , , pop] = WORLD_CAPITALS[i];
+          if (capName === 'Oslo') continue; // already in Norwegian landmarks
+          const minZ = pop > 4000000 ? 1.55 : pop > 1200000 ? 2.1 : pop > 400000 ? 2.8 : 3.6;
+          if (state.zoom < minZ) continue;
+          const p = project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R * 1.003);
+          if (!p.visible || p.z < 0.25) continue;
+
+          const tw = ctx.measureText(capName).width + 14;
+          const x1 = p.x - 4, y1 = p.y - 8, x2 = p.x + tw, y2 = p.y + 8;
+          let clash = false;
+          for (let j = 0; j < lmBoxes.length; j++) {
+            const b = lmBoxes[j];
+            if (x1 < b[2] + 3 && x2 > b[0] - 3 && y1 < b[3] + 3 && y2 > b[1] - 3) { clash = true; break; }
+          }
+          if (clash) continue;
+          lmBoxes.push([x1, y1, x2, y2]);
+
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+          ctx.fillText(capName, p.x + 6, p.y + 1);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillText(capName, p.x + 5, p.y);
+        }
+        ctx.restore();
+      }
 
       // Animated Silky Wind Streamlines (Ventusky / Earth Nullschool style, scaled by state.spinSpeed)
       const spd = state.spinSpeed;
