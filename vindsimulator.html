@@ -782,12 +782,20 @@
       document.getElementById('stats-modal').classList.remove('hidden');
     }
 
-    // Generate 850 silky Earth-Nullschool / Ventusky-style wind streamlines
+    // Generate 900 silky Earth-Nullschool / Ventusky-style wind streamlines (with extra density in westerlies)
     const windParticles = [];
-    for (let i = 0; i < 850; i++) {
+    for (let i = 0; i < 900; i++) {
+      // Concentrate 20% extra particles in the mid-latitude westerlies (32°-60° N/S)
+      let latDeg;
+      if (i < 180) {
+        const hemi = i % 2 === 0 ? 1 : -1;
+        latDeg = hemi * (33 + Math.random() * 26);
+      } else {
+        latDeg = Math.random() * 164 - 82;
+      }
       windParticles.push({
         lon: (Math.random() * 360 - 180) * Math.PI / 180,
-        lat: (Math.random() * 164 - 82) * Math.PI / 180,
+        lat: latDeg * Math.PI / 180,
         trail: [],
         life: Math.random(),
         maxLife: 0.75 + Math.random() * 0.55
@@ -1327,7 +1335,9 @@
 
       // Highlight key geographic, Norwegian cities & climate landmarks (spread by zoom + collision avoidance)
       const landmarks = [
-        { lon: 5.3, lat: 60.4, text: '🌧️ Bergen (~2250 mm)', minZoom: 1.6 },
+        { lon: -24, lat: 49, text: '💨 Vestavindsbeltet', minZoom: 0.85 },
+        { lon: 5.3, lat: 60.2, text: '🌧️ Bergen (~2250 mm)', minZoom: 1.6 },
+        { lon: 5.45, lat: 61.15, text: '🌧️ Brekke (~3500 mm)', minZoom: 2.3 },
         { lon: 7.7, lat: 61.2, text: '⛰️ Langfjella · 💧 Vannskillet', minZoom: 2.0 },
         { lon: 18.95, lat: 69.65, text: 'Tromsø', minZoom: 2.2 },
         { lon: 10.75, lat: 59.91, text: 'Oslo', minZoom: 3.0 },
@@ -1342,7 +1352,6 @@
         { lon: 30.05, lat: 69.72, text: 'Kirkenes', minZoom: 6.0 },
         { lon: 8.25, lat: 61.88, text: '☀️ Skjåk (~300 mm)', minZoom: 7.0 },
         { lon: 12.1, lat: 67.52, text: '🌊 Røst (0°C jan)', minZoom: 7.0 },
-        { lon: 5.45, lat: 61.0, text: '🌧️ Brekke (~3500 mm)', minZoom: 8.0 },
         { lon: 8.65, lat: 59.85, text: '🏔️ Gaustatoppen', minZoom: 9.0 },
         { lon: 14, lat: 23, text: '🏜️ Sahara (23° N)', minZoom: 0.8 },
         { lon: -60, lat: -3, text: '🌴 Amazonas (0°)', minZoom: 0.8 },
@@ -1931,10 +1940,10 @@
           state.targetZoom = 1.45;
           updateLiveStats(14 * Math.PI / 180, 24 * Math.PI / 180);
         } else if (z === '60') {
-          state.targetLat = 61 * Math.PI / 180;
-          state.targetLon = 9 * Math.PI / 180;
-          state.targetZoom = 2.8;
-          updateLiveStats(8 * Math.PI / 180, 60 * Math.PI / 180);
+          state.targetLat = 56 * Math.PI / 180;
+          state.targetLon = -6 * Math.PI / 180;
+          state.targetZoom = 1.65;
+          updateLiveStats(5.45 * Math.PI / 180, 61.0 * Math.PI / 180);
         } else if (z === '90') {
           state.targetLat = 78 * Math.PI / 180;
           state.targetLon = 16 * Math.PI / 180;
