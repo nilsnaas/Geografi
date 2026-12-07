@@ -82,28 +82,34 @@
       <div class="relative overflow-hidden rounded-2xl border border-slate-500/20 bg-[#050a14]">
         <canvas id="globe-canvas" class="w-full block cursor-grab active:cursor-grabbing" width="880" height="580"></canvas>
 
-        <!-- Floating Legend Overlay -->
-        <div id="sim-legend" class="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 space-y-1 pointer-events-none">
-          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Hadleycellen &amp; passatvind (0°–30°)</div>
-          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Ferrelcellen &amp; vestavind (30°–60°)</div>
-          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Polarcellen &amp; polarvind (60°–90°)</div>
-          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400 inline-block"></span> Jetstrømmen (~10 km høyde) · Flere piler = sterkere vind</div>
-          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span> Avbøyd luftpakke (Coriolis)</div>
-          <div class="flex items-center gap-3 text-[10px] pt-0.5">
-            <span class="text-blue-300 font-bold">L = Lavtrykk (stigende luft, nedbør)</span>
-            <span class="text-orange-300 font-bold">H = Høytrykk (synkende, tørr luft)</span>
+        <!-- Floating Legend Overlay (collapsible/minimizable) -->
+        <div id="sim-legend" class="absolute bottom-3 left-3 bg-slate-950/85 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 max-w-[330px]">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-bold text-[10px] uppercase tracking-wider text-slate-400">Tegnforklaring</span>
+            <button id="btn-toggle-legend" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition-colors">− Minimer</button>
           </div>
-          <div id="norge-legend" class="hidden pt-1 border-t border-slate-700/60 flex items-center gap-3 text-[10px]">
-            <span class="text-amber-300">⛰️ Høydekurver (Langfjella)</span>
-            <span class="text-cyan-300 font-semibold">┈ 💧 Vannskillet (vest ↔ øst)</span>
-          </div>
-          <div id="zone-legend" class="hidden pt-1.5 border-t border-slate-700/60 space-y-1 text-[10px]">
-            <p class="font-bold text-slate-200">Klimasoner (på land):</p>
-            <div class="flex flex-wrap gap-x-2.5 gap-y-0.5">
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#36647d] inline-block"></span> Polar og subpolar</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#6cc49e] inline-block"></span> Temperert</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#eab364] inline-block"></span> Subtropisk</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#c04438] inline-block"></span> Tropisk</span>
+          <div id="sim-legend-body" class="space-y-1 mt-1.5">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Hadleycellen &amp; passatvind (0°–30°)</div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Ferrelcellen &amp; vestavind (30°–60°)</div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Polarcellen &amp; polarvind (60°–90°)</div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400 inline-block"></span> Jetstrømmen (~10 km) · Flere piler = sterkere vind</div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span> Avbøyd luftpakke (Coriolis)</div>
+            <div class="flex items-center gap-3 text-[10px] pt-0.5">
+              <span class="text-rose-400 font-bold">L = Lavtrykk (stigende luft, nedbør)</span>
+              <span class="text-blue-400 font-bold">H = Høytrykk (synkende, tørr luft)</span>
+            </div>
+            <div id="norge-legend" class="hidden pt-1 border-t border-slate-700/60 flex items-center gap-3 text-[10px]">
+              <span class="text-amber-300">⛰️ Høydekurver (Langfjella)</span>
+              <span class="text-cyan-300 font-semibold">┈ 💧 Vannskillet (vest ↔ øst)</span>
+            </div>
+            <div id="zone-legend" class="hidden pt-1.5 border-t border-slate-700/60 space-y-1 text-[10px]">
+              <p class="font-bold text-slate-200">Klimasoner (kun på land):</p>
+              <div class="flex flex-wrap gap-x-2.5 gap-y-0.5">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#36647d] inline-block"></span> Polar og subpolar</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#6cc49e] inline-block"></span> Temperert</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#eab364] inline-block"></span> Subtropisk</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#c04438] inline-block"></span> Tropisk</span>
+              </div>
             </div>
           </div>
         </div>
@@ -963,9 +969,9 @@
       ctx.fillStyle = oceanGrad;
       ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
-      // Precipitation & desert latitude bands (if enabled)
+      // Precipitation & desert latitude bands (skip in ocean when Klimasoner is ON so ocean stays clean blue)
       const itczShift = state.seasonOffset * 10;
-      if (state.precipOn) {
+      if (state.precipOn && !state.zonesOn) {
         const bands = [
           { lat: itczShift, half: 10, color: 'rgba(56, 189, 248, 0.22)' },       // ITCZ rain
           { lat: 28 + itczShift * 0.4, half: 9, color: 'rgba(245, 158, 11, 0.18)' }, // N desert
@@ -1319,8 +1325,9 @@
 
             const isH = pb.type === 'H';
             const rad = 10.5;
-            ctx.fillStyle = isH ? 'rgba(234, 88, 12, 0.90)' : 'rgba(37, 99, 235, 0.90)';
-            ctx.strokeStyle = isH ? '#fed7aa' : '#bfdbfe';
+            // H = blue, L = red
+            ctx.fillStyle = isH ? 'rgba(37, 99, 235, 0.92)' : 'rgba(220, 38, 38, 0.92)';
+            ctx.strokeStyle = isH ? '#bfdbfe' : '#fecaca';
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
@@ -1755,10 +1762,10 @@
           }
           drawArrowHead(bx, by, bang, bCol, 7.0);
 
-          // Labels on right side (at midpoint of cell, shifted outward past H/L badges)
+          // Labels on right side (at midpoint of cell)
           if (side === 1) {
             const midLat = d.hemi * (d.lat1 + d.lat2) * 0.5;
-            const lp = projRim(side, midLat, rOut + 18);
+            const lp = projRim(side, midLat, rOut + 14);
             ctx.fillStyle = d.lat1 === 2 ? '#fbbf24' : d.lat1 === 32 ? '#34d399' : '#7dd3fc';
             ctx.font = 'bold 11px Inter, sans-serif';
             ctx.textAlign = d.lat1 === 62 ? 'center' : 'left';
@@ -1766,41 +1773,6 @@
             ctx.fillText(d.name, lp.x, lp.y);
           }
         });
-
-        // Outer H / L pressure badges right outside the circulation cells (following rotation & zoom)
-        if (state.pressureOn) {
-          const outerPressurePts = [
-            { lat: 0,   type: 'L' },
-            { lat: 30,  type: 'H' },
-            { lat: -30, type: 'H' },
-            { lat: 60,  type: 'L' },
-            { lat: -60, type: 'L' }
-          ];
-          // Add poles once (on side === 1)
-          if (side === 1) {
-            outerPressurePts.push({ lat: 90, type: 'H' }, { lat: -90, type: 'H' });
-          }
-
-          ctx.font = 'bold 11px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          outerPressurePts.forEach(op => {
-            const pos = (Math.abs(op.lat) === 90)
-              ? projRim(0, op.lat, rOut + 12)
-              : projRim(side, op.lat, rOut + 11);
-            const isH = op.type === 'H';
-            ctx.fillStyle = isH ? 'rgba(234, 88, 12, 0.94)' : 'rgba(37, 99, 235, 0.94)';
-            ctx.strokeStyle = isH ? '#fed7aa' : '#bfdbfe';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(pos.x, pos.y, 9.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(op.type, pos.x, pos.y + 0.5);
-          });
-        }
       });
 
       ctx.restore();
@@ -2102,6 +2074,16 @@
       const legEl = document.getElementById('sim-legend');
       if (legEl) legEl.classList.add('hidden');
     }
+
+    // Minimize / Expand floating legend box
+    const btnToggleLeg = document.getElementById('btn-toggle-legend');
+    const legBody = document.getElementById('sim-legend-body');
+    let legMin = false;
+    btnToggleLeg?.addEventListener('click', () => {
+      legMin = !legMin;
+      legBody.classList.toggle('hidden', legMin);
+      btnToggleLeg.textContent = legMin ? '+ Vis' : '− Minimer';
+    });
 
     // Initialize default zone text + start render loop
     document.querySelector('.zone-btn[data-zone="all"]').click();
