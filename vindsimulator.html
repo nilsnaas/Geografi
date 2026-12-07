@@ -800,7 +800,7 @@
       mctx.fillStyle = '#080f1d';
       mctx.fillRect(0, 0, W, H);
 
-      const padL = 36, padR = 36, padT = 18, padB = 26;
+      const padL = 50, padR = 44, padT = 18, padB = 26;
       const cw = W - padL - padR, ch = H - padT - padB;
       const maxR = Math.max(260, ...rains);
       const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
@@ -812,6 +812,30 @@
         const y = padT + (ch * i) / 4;
         mctx.beginPath(); mctx.moveTo(padL, y); mctx.lineTo(W - padR, y); mctx.stroke();
       }
+
+      // Temperature reference lines at +10°C, 0°C and -10°C
+      [
+        { temp: 10,  label: '+10°C', col: 'rgba(251, 191, 36, 0.45)',  textCol: '#fbbf24', dash: [4, 4], lw: 1.2 },
+        { temp: 0,   label: '0°C',   col: 'rgba(226, 232, 240, 0.65)', textCol: '#f1f5f9', dash: [5, 3], lw: 1.5 },
+        { temp: -10, label: '-10°C', col: 'rgba(56, 189, 248, 0.45)',  textCol: '#7dd3fc', dash: [4, 4], lw: 1.2 }
+      ].forEach(ref => {
+        const ry = padT + ch - ((ref.temp + 25) / 60) * ch;
+        mctx.save();
+        mctx.strokeStyle = ref.col;
+        mctx.lineWidth = ref.lw;
+        mctx.setLineDash(ref.dash);
+        mctx.beginPath();
+        mctx.moveTo(padL, ry);
+        mctx.lineTo(W - padR, ry);
+        mctx.stroke();
+        mctx.setLineDash([]);
+        mctx.fillStyle = ref.textCol;
+        mctx.font = 'bold 10px Inter, sans-serif';
+        mctx.textAlign = 'left';
+        mctx.textBaseline = 'middle';
+        mctx.fillText(ref.label, W - padR + 4, ry);
+        mctx.restore();
+      });
 
       // Rain bars
       const bw = cw / 12;
@@ -838,13 +862,15 @@
       mctx.stroke();
 
       // Axis labels
+      mctx.font = '10px Inter, sans-serif';
       mctx.fillStyle = '#38bdf8';
       mctx.textAlign = 'right';
-      mctx.fillText(`${maxR} mm`, padL - 4, padT + 6);
-      mctx.fillText('0 mm', padL - 4, padT + ch);
+      mctx.textBaseline = 'middle';
+      mctx.fillText(`${maxR} mm`, padL - 5, padT + 4);
+      mctx.fillText('0 mm', padL - 5, padT + ch);
       mctx.fillStyle = '#fb7185';
       mctx.textAlign = 'left';
-      mctx.fillText('35°C', W - padR + 4, padT + 6);
+      mctx.fillText('35°C', W - padR + 4, padT + 4);
       mctx.fillText('-25°C', W - padR + 4, padT + ch);
 
       document.getElementById('stats-modal').classList.remove('hidden');
