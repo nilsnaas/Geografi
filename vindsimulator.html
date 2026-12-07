@@ -89,6 +89,10 @@
           <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Polarcellen &amp; polarvind (60°–90°)</div>
           <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400 inline-block"></span> Jetstrømmen (~10 km høyde) · Flere piler = sterkere vind</div>
           <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span> Avbøyd luftpakke (Coriolis)</div>
+          <div class="flex items-center gap-3 text-[10px] pt-0.5">
+            <span class="text-blue-300 font-bold">L = Lavtrykk (stigende luft, nedbør)</span>
+            <span class="text-orange-300 font-bold">H = Høytrykk (synkende, tørr luft)</span>
+          </div>
           <div id="norge-legend" class="hidden pt-1 border-t border-slate-700/60 flex items-center gap-3 text-[10px]">
             <span class="text-amber-300">⛰️ Høydekurver (Langfjella)</span>
             <span class="text-cyan-300 font-semibold">┈ 💧 Vannskillet (vest ↔ øst)</span>
@@ -148,6 +152,14 @@
             <p class="text-[11px] text-sec">Vis Köppens belter (A–E)</p>
           </div>
           <button id="toggle-zones" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors">AV</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">🔵 Trykkbelter (H / L)</p>
+            <p class="text-[11px] text-sec">Globale høy- og lavtrykk</p>
+          </div>
+          <button id="toggle-pressure" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold shrink-0 transition-colors">PÅ</button>
         </div>
 
         <div class="elevated-surface border rounded-xl p-2.5 space-y-1">
@@ -402,6 +414,7 @@
       precipOn: true,
       jetOn: true,
       cellsOn: true,
+      pressureOn: true,
       zonesOn: false,
       clickMode: 'popup', // 'popup' | 'coriolis'
       lastSampleLon: 8 * Math.PI / 180,
@@ -1190,6 +1203,47 @@
         ctx.restore();
       }
 
+      // Global High (H) and Low (L) Pressure Belts on the 3D Globe
+      if (state.pressureOn && state.zoom < 2.6) {
+        const pAlpha = state.zoom > 1.8 ? Math.max(0, 1 - (state.zoom - 1.8) / 0.8) : 1;
+        const pressureBelts = [
+          { lat: itczShift, type: 'L', lons: [-150, -90, -30, 30, 90, 150] },
+          { lat: 30 + itczShift * 0.4, type: 'H', lons: [-120, -60, 0, 60, 120, 180] },
+          { lat: -30 + itczShift * 0.4, type: 'H', lons: [-120, -60, 0, 60, 120, 180] },
+          { lat: 60, type: 'L', lons: [-140, -70, 0, 70, 140] },
+          { lat: -60, type: 'L', lons: [-140, -70, 0, 70, 140] },
+          { lat: 86, type: 'H', lons: [0] },
+          { lat: -86, type: 'H', lons: [0] }
+        ];
+
+        ctx.save();
+        ctx.globalAlpha = pAlpha;
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        pressureBelts.forEach(pb => {
+          pb.lons.forEach(lonDeg => {
+            const p = project(lonDeg * Math.PI / 180, pb.lat * Math.PI / 180, cx, cy, R * 1.028);
+            if (!p.visible || p.z < 0.22) return;
+
+            const isH = pb.type === 'H';
+            const rad = 10.5;
+            ctx.fillStyle = isH ? 'rgba(234, 88, 12, 0.90)' : 'rgba(37, 99, 235, 0.90)';
+            ctx.strokeStyle = isH ? '#fed7aa' : '#bfdbfe';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(pb.type, p.x, p.y + 0.5);
+          });
+        });
+        ctx.restore();
+      }
+
       // Highlight key geographic, Norwegian cities & climate landmarks (spread by zoom + collision avoidance)
       const landmarks = [
         { lon: 5.3, lat: 60.4, text: '🌧️ Bergen (~2250 mm)', minZoom: 1.6 },
@@ -1857,6 +1911,15 @@
         ? 'px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold shrink-0 transition-colors'
         : 'px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors';
       document.getElementById('zone-legend').classList.toggle('hidden', !state.zonesOn);
+    });
+
+    const btnPressure = document.getElementById('toggle-pressure');
+    btnPressure.addEventListener('click', () => {
+      state.pressureOn = !state.pressureOn;
+      btnPressure.textContent = state.pressureOn ? 'PÅ' : 'AV';
+      btnPressure.className = state.pressureOn
+        ? 'px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold shrink-0 transition-colors'
+        : 'px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors';
     });
 
     const btnClickMode = document.getElementById('btn-click-mode');
