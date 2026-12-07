@@ -782,14 +782,15 @@
       document.getElementById('stats-modal').classList.remove('hidden');
     }
 
-    // Generate ambient wind particles (calm, long ribbons)
+    // Generate 380 silky Earth-Nullschool / Ventusky-style wind streamlines
     const windParticles = [];
-    for (let i = 0; i < 130; i++) {
+    for (let i = 0; i < 380; i++) {
       windParticles.push({
         lon: (Math.random() * 360 - 180) * Math.PI / 180,
         lat: (Math.random() * 164 - 82) * Math.PI / 180,
         trail: [],
-        life: Math.random()
+        life: Math.random(),
+        maxLife: 0.7 + Math.random() * 0.5
       });
     }
 
@@ -861,7 +862,7 @@
       return { lon, lat };
     }
 
-    function getWindVelocity(latDeg, coriolisOn, seasonOffset) {
+    function getWindVelocity(latDeg, coriolisOn, seasonOffset, lonDeg = 0) {
       const itczLat = seasonOffset * 10; // ITCZ shifts ±10° with season
       const rel = latDeg - itczLat;
       const absRel = Math.abs(rel);
@@ -871,24 +872,27 @@
       let color = '#fbbf24';
       let strength = 2; // 1 = svak, 2 = moderat/frisk, 3 = sterk vind
 
+      // Gentle Rossby wave undulation along mid-latitude / polar front for realistic Ventusky-style flow
+      const wave = Math.sin((lonDeg * Math.PI / 180) * 3 + state.t * 0.15) * 0.18;
+
       if (absRel < 30) {
         // Hadley cell: air moves toward ITCZ along surface
-        dLat = rel > 0 ? -0.42 : 0.42;
-        if (coriolisOn) dLon = -0.72;
-        color = '#fbbf24';
+        dLat = (rel > 0 ? -0.42 : 0.42) + wave * 0.25;
+        if (coriolisOn) dLon = -0.74;
+        color = '#fcd34d';
         strength = absRel < 8 ? 1 : 2;
       } else if (absRel < 60) {
         // Ferrel cell: strong westerlies between 42° and 60°
-        dLat = rel > 0 ? 0.40 : -0.40;
+        dLat = (rel > 0 ? 0.36 : -0.36) + wave * (rel > 0 ? 1 : -1);
         const isStrong = absRel > 40 && absRel < 58;
-        if (coriolisOn) dLon = isStrong ? 1.05 : 0.78;
-        color = '#34d399';
+        if (coriolisOn) dLon = isStrong ? 1.10 : 0.80;
+        color = '#6ee7b7';
         strength = isStrong ? 3 : 2;
       } else {
         // Polar cell: air moves equatorward from poles
-        dLat = rel > 0 ? -0.38 : 0.38;
-        if (coriolisOn) dLon = -0.65;
-        color = '#38bdf8';
+        dLat = (rel > 0 ? -0.38 : 0.38) + wave * 0.35;
+        if (coriolisOn) dLon = -0.68;
+        color = '#7dd3fc';
         strength = 2;
       }
       return { dLat, dLon, color, strength };
@@ -1372,22 +1376,24 @@
         }
       });
 
-      // Animated Wind Ribbons on 3D Globe (scaled by state.spinSpeed)
+      // Animated Silky Wind Streamlines (Ventusky / Earth Nullschool style, scaled by state.spinSpeed)
       const spd = state.spinSpeed;
-      windParticles.forEach(wp => {
+      windParticles.forEach((wp, idx) => {
         const latDeg = wp.lat * 180 / Math.PI;
-        const vel = getWindVelocity(latDeg, state.coriolisOn, state.seasonOffset);
+        const lonDeg = wp.lon * 180 / Math.PI;
+        const vel = getWindVelocity(latDeg, state.coriolisOn, state.seasonOffset, lonDeg);
 
         if (spd > 0) {
-          wp.lon += vel.dLon * 0.0042 * spd;
-          wp.lat += vel.dLat * 0.0033 * spd;
-          wp.life += 0.006 * spd;
+          wp.lon += vel.dLon * 0.0044 * spd;
+          wp.lat += vel.dLat * 0.0034 * spd;
+          wp.life += 0.0055 * spd;
 
           wp.trail.push({ lon: wp.lon, lat: wp.lat });
-          if (wp.trail.length > 14) wp.trail.shift();
+          const maxTrail = vel.strength === 3 ? 22 : vel.strength === 2 ? 16 : 11;
+          if (wp.trail.length > maxTrail) wp.trail.shift();
         }
 
-        if (wp.life > 1 || Math.abs(wp.lat) > 1.48) {
+        if (wp.life > (wp.maxLife || 1) || Math.abs(wp.lat) > 1.48) {
           wp.lon = (Math.random() * 360 - 180) * Math.PI / 180;
           wp.lat = (Math.random() * 164 - 82) * Math.PI / 180;
           wp.trail = [];
@@ -1396,51 +1402,48 @@
         }
 
         if (wp.trail.length < 3) return;
-        const projected = wp.trail.map(pt => project(pt.lon, pt.lat, cx, cy, R * 1.016));
+        const projected = wp.trail.map(pt => project(pt.lon, pt.lat, cx, cy, R * 1.014));
         const visPts = projected.filter(p => p.visible);
         if (visPts.length < 3) return;
 
-        const alpha = Math.sin(wp.life * Math.PI) * 0.95;
+        const lifeRatio = wp.life / (wp.maxLife || 1);
+        const fade = Math.sin(lifeRatio * Math.PI);
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
-        // Dark halo for high contrast against land and ocean
-        ctx.globalAlpha = alpha * 0.55;
-        ctx.strokeStyle = '#020617';
-        ctx.lineWidth = 4.6;
-        ctx.beginPath();
-        visPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-        ctx.stroke();
-
-        // Bright wind ribbon
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = vel.color;
-        ctx.lineWidth = vel.strength === 3 ? 3.0 : 2.3;
-        ctx.beginPath();
-        visPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-        ctx.stroke();
-
-        // Draw 1, 2, or 3 small arrowheads along the ribbon to indicate wind strength
-        const tipIndices = vel.strength === 3
-          ? [visPts.length - 1, Math.max(2, Math.floor(visPts.length * 0.65)), Math.max(1, Math.floor(visPts.length * 0.32))]
-          : vel.strength === 2
-            ? [visPts.length - 1, Math.max(1, Math.floor(visPts.length * 0.5))]
-            : [visPts.length - 1];
-
-        ctx.fillStyle = vel.color;
-        tipIndices.forEach((ti, rank) => {
-          const head = visPts[ti];
-          const prev = visPts[Math.max(0, ti - 1)];
-          const ang = Math.atan2(head.y - prev.y, head.x - prev.x);
-          const sz = rank === 0 ? 7.5 : 5.8;
+        // Draw segmented tapered streamline (faint at tail, glowing bright at head)
+        const nPts = visPts.length;
+        for (let s = 1; s < nPts; s++) {
+          const frac = s / (nPts - 1);
+          ctx.globalAlpha = fade * (0.12 + 0.78 * frac * frac);
+          ctx.strokeStyle = vel.color;
+          ctx.lineWidth = (vel.strength === 3 ? 2.1 : 1.5) * (0.45 + 0.65 * frac);
           ctx.beginPath();
-          ctx.moveTo(head.x + Math.cos(ang) * 2.5, head.y + Math.sin(ang) * 2.5);
-          ctx.lineTo(head.x - Math.cos(ang - 0.55) * sz, head.y - Math.sin(ang - 0.55) * sz);
-          ctx.lineTo(head.x - Math.cos(ang + 0.55) * sz, head.y - Math.sin(ang + 0.55) * sz);
-          ctx.closePath();
-          ctx.fill();
-        });
+          ctx.moveTo(visPts[s - 1].x, visPts[s - 1].y);
+          ctx.lineTo(visPts[s].x, visPts[s].y);
+          ctx.stroke();
+        }
+
+        // Subtle crisp arrowheads on every 3rd streamline (more arrows on stronger winds)
+        if (idx % 3 === 0) {
+          const tipIndices = vel.strength === 3
+            ? [nPts - 1, Math.max(2, Math.floor(nPts * 0.55))]
+            : [nPts - 1];
+          ctx.fillStyle = vel.color;
+          ctx.globalAlpha = fade * 0.9;
+          tipIndices.forEach(ti => {
+            const head = visPts[ti];
+            const prev = visPts[Math.max(0, ti - 1)];
+            const ang = Math.atan2(head.y - prev.y, head.x - prev.x);
+            ctx.beginPath();
+            ctx.moveTo(head.x + Math.cos(ang) * 2, head.y + Math.sin(ang) * 2);
+            ctx.lineTo(head.x - Math.cos(ang - 0.52) * 5.5, head.y - Math.sin(ang - 0.52) * 5.5);
+            ctx.lineTo(head.x - Math.cos(ang + 0.52) * 5.5, head.y - Math.sin(ang + 0.52) * 5.5);
+            ctx.closePath();
+            ctx.fill();
+          });
+        }
         ctx.restore();
       });
 
