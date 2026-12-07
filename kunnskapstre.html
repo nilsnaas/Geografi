@@ -390,6 +390,17 @@
       'klimasone': { title: 'Klimasone', definition: 'Et belte på jorda med omtrent samme temperatur- og nedbørsmønster, for eksempel tropisk, tørt, temperert eller polart klima.' },
       'kystklima': { title: 'Kystklima', definition: 'Klima preget av nærheten til havet, med milde vintre, relativt kjølige somre, liten temperaturforskjell gjennom året og ofte mye nedbør.' },
       'innlandsklima': { title: 'Innlandsklima', definition: 'Klima langt fra havet der landjorda raskt varmes opp og kjøles ned, noe som gir kalde vintre, varme somre og mindre nedbør.' },
+      'albedo': { title: 'Albedo', definition: 'Mål på hvor stor andel av sollyset en overflate reflekterer. Nysnø har høy albedo (80–90 %), mens mørkt hav og asfalt har lav albedo (5–15 %) og absorberer mye varme.' },
+      'isobar': { title: 'Isobar', definition: 'Linje på et værkart som forbinder steder med samme lufttrykk (målt i hektopascal, hPa). Tette isobarer betyr store trykkforskjeller og kraftig vind.' },
+      'duggpunkt': { title: 'Duggpunkt', definition: 'Temperaturen lufta må kjøles ned til for å bli 100 % mettet med vanndamp (relativ luftfuktighet = 100 %), slik at kondensasjon og skydannelse starter.' },
+      'varmfront': { title: 'Varmfront', definition: 'Grensen der varm, fuktig luft glir sakte opp over tyngre kaldluft. Gir gradvis lavere skydekke og jevnt, langvarig regn eller snø.' },
+      'kaldfront': { title: 'Kaldfront', definition: 'Grensen der kald, tung luft trenger seg inn under varmluft og presser den bratt til værs. Gir høye bygeskyer, kraftige regnbyger og ofte brått temperaturfall.' },
+      'hadleycellen': { title: 'Hadleycellen', definition: 'Den tropiske sirkulasjonscellen mellom ekvator (0°) og ca. 30° nord/sør: varm luft stiger ved ekvator, synker ved 30° og blåser tilbake som passatvind.' },
+      'ferrelcellen': { title: 'Ferrelcellen', definition: 'Sirkulasjonscellen på midlere breddegrader (ca. 30°–60°), som driver vestavindsbeltet inn mot Norge og Europa.' },
+      'polarcellen': { title: 'Polarcellen', definition: 'Sirkulasjonscellen mellom ca. 60° og polene: kald luft synker ved polene og strømmer mot polarfronten som østlig polarvind.' },
+      'itcz': { title: 'ITCZ (Den intertropiske konvergenssonen)', definition: 'Lavtrykksbeltet rundt ekvator der passatvindene fra nord og sør møtes og fuktig luft stiger til værs. Beltet flytter seg nord- og sørover med årstidene og skaper regntid og tørketid.' },
+      'amoc': { title: 'AMOC (Atlantisk meridional sirkulasjon)', definition: 'Det store havstrømsystemet i Atlanterhavet der varmt overflatevann strømmer nordover (Den nordatlantiske strømmen), kjøles ned, synker og strømmer sørover som kald dyphavsstrøm.' },
+      'klimadiagram': { title: 'Klimadiagram', definition: 'En grafisk figur som viser et steds klima gjennom året: månedlig gjennomsnittstemperatur som kurve og månedlig nedbør som søyler.' },
       'global-oppvarming': { title: 'Global oppvarming', definition: 'Den langsiktige økningen i jordas gjennomsnittstemperatur sammenlignet med førindustriell tid (1850–1930), drevet hovedsakelig av menneskeskapte klimagassutslipp.' },
       'ekstremvaer': { title: 'Ekstremvær', definition: 'Værhendelser som sjelden oppstår og som kan medføre fare for liv og store materielle skader, som styrtregn, flom, hetebølger, tørke og storm.' },
       'milankovic-sykluser': { title: 'Milanković-sykluser', definition: 'Regelmessige astronomiske endringer i jordas bane rundt sola, jordaksens helning og aksens vingling, som styrer istider og mellomistider over tusener av år.' },
@@ -542,67 +553,76 @@
       {
         id: 'n0_3', bookChapter: 0, chapter: 'laereplan-mal', type: 'hovedstamme', icon: '🎯',
         x: 770, y: 500, parents: ['n0_1'],
-        period: 'Kapittel 0 · Del 0.3',
+        period: 'Del 3 · Veikartet gjennom boka',
         part: 'Innledning og læreplan',
-        title: '0.3 De 8 kompetansemålene i geografi',
-        subtitle: 'Alt du skal kunne ved avslutningen av opplæringen – og hvor du finner det i boka',
+        title: 'Kompetansemålene: Dette skal du lære',
+        subtitle: 'Alle de 8 kompetansemålene i GEO01-02 samlet i fire oversiktlige grupper med lenker inn i boka',
         image: '',
         caption: '',
         enkel: `
-          <p>Læreplanen har åtte ${g('kompetansemal', 'kompetansemål')} som beskriver hva du skal kunne når du er ferdig med geografi:</p>
+          <p>Læreplanen har <strong>8 ${g('kompetansemal', 'kompetansemål')}</strong>. Under ser du alle målene samlet i fire oversiktlige grupper:</p>
           <ul class="list-disc pl-5 space-y-1.5 text-sm">
-            <li>Utforske og presentere geografiske forhold ved å bruke ulike kilder, inkludert kart</li>
-            <li>Gjøre rede for indre og ytre krefter, landskap og ressursutnyttelse</li>
-            <li>Drøfte interesser knyttet til ressurs- og arealbruk i Norge, ${g('sapmi', 'Sápmi/Sábme/Sáepmie')} og nordområdene</li>
-            <li>Reflektere over egen ressursbruk og Norges ressursbruk i et globalt, bærekraftig perspektiv</li>
-            <li>Utforske hva klimaendringer betyr for natur og samfunn lokalt, regionalt og globalt</li>
-            <li>Gjøre rede for årsaker til og konsekvenser av en aktuell natur- eller miljøkatastrofe</li>
-            <li>Gjøre rede for demografiske endringer og drøfte ulike levekår i verden</li>
-            <li>Gjennomføre et feltarbeid for å undersøke og presentere geografiske forhold</li>
+            <li><strong>A. Landskap &amp; naturkatastrofer:</strong> Indre/ytre krefter, ressursutnyttelse og årsaker til natur- og miljøkatastrofer (<a href="#n1" class="text-emerald-400 hover:underline">Kap. 3.1–3.5</a>).</li>
+            <li><strong>B. Klima &amp; bærekraft:</strong> Klimaendringer lokalt/globalt og egen og Norges ressursbruk (<a href="#n15" class="text-emerald-400 hover:underline">Kap. 4</a> &amp; <a href="#n22" class="text-emerald-400 hover:underline">Kap. 5</a>).</li>
+            <li><strong>C. Ressurser, Sápmi &amp; demografi:</strong> Ressurs- og arealbruk i Norge, ${g('sapmi', 'Sápmi/Sábme/Sáepmie')} og nordområdene, samt demografiske endringer og levekår.</li>
+            <li><strong>D. Metode, kart &amp; feltarbeid:</strong> Utforske geografiske forhold med kilder og kart, og gjennomføre et feltarbeid.</li>
           </ul>
         `,
         full: `
-          <p class="text-sm text-sec mb-3">Mål for opplæringen i <strong>GEO01-02</strong> er at eleven skal kunne:</p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
-              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">Mål 1 · Kilder &amp; kart</span>
-              <p class="font-medium leading-snug">Utforske og presentere geografiske forhold og prosesser ved å bruke ulike kilder, inkludert kart.</p>
-              <p class="text-xs text-sec">Brukes gjennomgående i hele boka (Kap. 3–5 og feltarbeid).</p>
+          <p class="text-sm sm:text-base text-sec mb-5">Læreplanen har <strong>8 ${g('kompetansemal', 'kompetansemål')}</strong>. Under ser du alle målene samlet i fire oversiktlige grupper, med lenker til hvor i boka du jobber med dem:</p>
+          <div class="space-y-4">
+            <div class="elevated-surface border rounded-2xl p-5 space-y-3">
+              <h4 class="font-serif text-lg sm:text-xl font-bold text-emerald-400">A. Landskap, ytre krefter og naturkatastrofer</h4>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <a href="#n1" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 3.1: Forvitring</a>
+                <a href="#n5" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 3.2: Elvelandformer</a>
+                <a href="#n8" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 3.3: Isbreer</a>
+                <a href="#n11" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 3.4: Norges landformer</a>
+                <a href="#n13" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 3.5: Skred og ras</a>
+              </div>
+              <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+                <li><strong>Gjøre rede for hvordan indre og ytre krefter har dannet ulike landskap</strong>, og utforske og gi eksempler på hvordan menneskene som bor der, kan utnytte ressursene <span class="text-emerald-400 font-medium">(Kap. 3.1–3.4)</span>.</li>
+                <li><strong>Utforske og gjøre rede for årsakene til en aktuell natur- eller miljøkatastrofe</strong> og konsekvenser for mennesker, samfunn og natur <span class="text-emerald-400 font-medium">(Kap. 3.5: Skred &amp; ras og Kap. 5.3: Ekstremvær)</span>.</li>
+              </ul>
             </div>
-            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
-              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">Mål 2 · Landskap &amp; ressurser</span>
-              <p class="font-medium leading-snug">Gjøre rede for hvordan indre og ytre krefter har dannet ulike landskap, og utforske og gi eksempler på hvordan menneskene som bor der, kan utnytte ressursene.</p>
-              <p class="text-xs text-sec">Dekkes særlig i <strong>Kapittel 3 · Ytre krefter</strong> (forvitring, elver, isbreer, marin leire).</p>
+
+            <div class="elevated-surface border rounded-2xl p-5 space-y-3">
+              <h4 class="font-serif text-lg sm:text-xl font-bold text-emerald-400">B. Klima, vær og bærekraftig utvikling</h4>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <a href="#n15" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 4.1: Vær &amp; klima</a>
+                <a href="#n17" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 4.2: Vind &amp; nedbør</a>
+                <a href="#n19" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 4.3–4.4: Klimasoner</a>
+                <a href="#n22" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 5.1–5.2: Oppvarming &amp; karbon</a>
+                <a href="#n25" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 5.3–5.4: Konsekvenser &amp; løsninger</a>
+              </div>
+              <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+                <li><strong>Utforske hva endringer i klimaet betyr for natur og samfunn</strong> lokalt, regionalt eller globalt <span class="text-emerald-400 font-medium">(Kap. 4.1–4.4 &amp; Kap. 5.1–5.4)</span>.</li>
+                <li><strong>Reflektere over sin egen ressursbruk og ressursbruken i Norge</strong> i et globalt og bærekraftig perspektiv <span class="text-emerald-400 font-medium">(Kap. 5.2 &amp; Kap. 5.4: Tilpasning, Paris &amp; Brevik)</span>.</li>
+              </ul>
             </div>
-            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
-              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400">Mål 3 · Arealbruk &amp; Sápmi</span>
-              <p class="font-medium leading-snug">Drøfte ulike interesser knyttet til ressurs- og arealbruk i Norge, Sápmi/Sábme/Sáepmie og nordområdene.</p>
-              <p class="text-xs text-sec">Interessekonflikter om natur, energi, reindrift, gruvedrift og vern.</p>
+
+            <div class="elevated-surface border rounded-2xl p-5 space-y-3">
+              <h4 class="font-serif text-lg sm:text-xl font-bold text-emerald-400">C. Ressurs- og arealbruk, Sápmi og demografi</h4>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <a href="#n0_1" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 0.1: Samspillet natur–menneske</a>
+                <a href="#n12" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 3.4: Arealbruk &amp; løsmasser</a>
+              </div>
+              <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+                <li><strong>Drøfte ulike interesser knyttet til ressurs- og arealbruk</strong> i Norge, ${g('sapmi', 'Sápmi/Sábme/Sáepmie')} og nordområdene <span class="text-emerald-400 font-medium">(Kap. 0.1, Kap. 3.4 &amp; videre fordypning i arealbruk)</span>.</li>
+                <li><strong>Gjøre rede for årsaker til demografiske endringer</strong> og drøfte ulike levekår i forskjellige deler av verden <span class="text-emerald-400 font-medium">(Befolkning, migrasjon &amp; levekår)</span>.</li>
+              </ul>
             </div>
-            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
-              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400">Mål 4 · Bærekraftig ressursbruk</span>
-              <p class="font-medium leading-snug">Reflektere over sin egen ressursbruk og ressursbruken i Norge i et globalt og bærekraftig perspektiv.</p>
-              <p class="text-xs text-sec">Kobles bl.a. til forbruk, utslipp og løsninger i <strong>Kapittel 5</strong>.</p>
-            </div>
-            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
-              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400">Mål 5 · Vær &amp; klimaendringer</span>
-              <p class="font-medium leading-snug">Utforske hva endringer i klimaet betyr for natur og samfunn lokalt, regionalt eller globalt.</p>
-              <p class="text-xs text-sec">Hovedtema i <strong>Kapittel 4 · Vær og klima</strong> og <strong>Kapittel 5 · Klimaendringer</strong>.</p>
-            </div>
-            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
-              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400">Mål 6 · Natur- og miljøkatastrofer</span>
-              <p class="font-medium leading-snug">Utforske og gjøre rede for årsakene til en aktuell natur- eller miljøkatastrofe og konsekvenser for mennesker, samfunn og natur.</p>
-              <p class="text-xs text-sec">Dekkes i <strong>Kapittel 3.5 (Skred og ras)</strong> og <strong>Kapittel 5.3 (Ekstremvær)</strong>.</p>
-            </div>
-            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
-              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-400">Mål 7 · Demografi &amp; levekår</span>
-              <p class="font-medium leading-snug">Gjøre rede for årsaker til demografiske endringer og drøfte ulike levekår i forskjellige deler av verden.</p>
-              <p class="text-xs text-sec">Befolkningsutvikling, migrasjon, alderssammensetning og globale forskjeller.</p>
-            </div>
-            <div class="elevated-surface border rounded-xl p-4 space-y-1.5">
-              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">Mål 8 · Feltarbeid</span>
-              <p class="font-medium leading-snug">Gjennomføre et feltarbeid for å undersøke og presentere geografiske forhold.</p>
-              <p class="text-xs text-sec">Praktisk observasjon, datainnsamling og kartfesting i nærmiljøet.</p>
+
+            <div class="elevated-surface border rounded-2xl p-5 space-y-3">
+              <h4 class="font-serif text-lg sm:text-xl font-bold text-emerald-400">D. Geografiske kilder, kart og feltarbeid</h4>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <a href="#n0_2" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 0.2: Grunnleggende ferdigheter</a>
+                <a href="#n1" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium hover:bg-emerald-500/25 transition-colors">Kap. 3–5: Eksempler fra Telemark</a>
+              </div>
+              <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+                <li><strong>Utforske og presentere geografiske forhold og prosesser</strong> ved å bruke ulike kilder, inkludert kart <span class="text-emerald-400 font-medium">(Gjennomgående i Kap. 3–5)</span>.</li>
+                <li><strong>Gjennomføre et feltarbeid</strong> for å undersøke og presentere geografiske forhold <span class="text-emerald-400 font-medium">(Praktisk undersøkelse i nærmiljøet)</span>.</li>
+              </ul>
             </div>
           </div>
         `,
@@ -1246,8 +1266,10 @@
         `,
         full: `
           <p>På én og samme junidag kan det snø på fjellovergangene i Finnmark samtidig som folk går i t-skjorte og shorts i Sør-Norge. Dette handler ikke om at klimaet brått har skiftet fra dag til dag, men om forskjellen mellom ${g('vaer', 'vær')} og ${g('klima', 'klima')}: været avgjør hvilke klær du velger i dag, mens klimaet avgjør hvilke klær du trenger i skapet gjennom året.</p>
-          <p><strong>Måling over tid:</strong> Ett enkelt varmt eller kaldt år er ikke nok til å fastslå om klimaet er i endring. Klimaforskere sammenligner derfor temperatur, nedbør og vind over en fastsatt 30-års ${g('normalperiode', 'normalperiode')}. Den gjeldende normalen er <strong>1991–2020</strong>, som avløste den tidligere normalen fra <strong>1961–1990</strong>. Ved å følge både gjennomsnitt og svingninger over flere tiår ser vi de langsiktige trendene.</p>
-          <p><strong>Betydning for natur og samfunn:</strong> Sammenhengen mellom vær og klima påvirker tre hovedområder: (1) <em>Landskapet</em> formes av vind, regn og flom; (2) <em>økosystemene</em> (regnskog, barskog, tundra og ørken) fordeler seg etter temperatur og nedbør; og (3) <em>matproduksjonen</em> styres av vekstsesong og nedbørsmengde.</p>
+          <p><strong>Hvordan måles vær?</strong> Meteorologer måler været kontinuerlig ved hjelp av værstasjoner, værballonger (radiosonder), værradarer og satellitter. De viktigste værstørrelsene er lufttemperatur (°C), lufttrykk (hektopascal, hPa), vindstyrke (m/s) og vindretning, luftfuktighet (%), skydekke og nedbørsmengde (millimeter, mm – der 1 mm nedbør tilsvarer 1 liter vann per kvadratmeter).</p>
+          <p><strong>Måling over tid – 30-års ${g('normalperiode', 'normalperioder')}:</strong> Ett enkelt varmt eller kaldt år er ikke nok til å fastslå om klimaet er i endring. Klimaforskere sammenligner derfor temperatur, nedbør og vind over en fastsatt 30-års normalperiode. Den gjeldende normalen er <strong>1991–2020</strong>, som avløste den tidligere normalen fra <strong>1961–1990</strong>. Sammenligner vi de to periodene i Norge, ser vi at gjennomsnittstemperaturen har økt med omtrent <strong>1 °C</strong>, vekstsesongen har blitt lengre, og det faller mer nedbør – spesielt som kraftige regnskyll.</p>
+          <p><strong>${g('klimadiagram', 'Klimadiagrammer')}:</strong> For å få rask oversikt over klimaet på et sted bruker geografer klimadiagrammer. Der vises årets tolv måneder langs den vannrette aksen, gjennomsnittstemperaturen som en rød linje/kurve og gjennomsnittlig månedsnedbør som blå søyler. Slik ser du med ett blikk om stedet har kystklima, innlandsklima, tørketid eller regntid.</p>
+          <p><strong>Betydning for natur og samfunn:</strong> Sammenhengen mellom vær og klima påvirker tre hovedområder: (1) <em>Landskapet</em> formes av vind, regn, frost og flom; (2) <em>økosystemene</em> (regnskog, barskog, tundra og ørken) fordeler seg etter temperatur og nedbør; og (3) <em>matproduksjonen</em> styres av vekstsesong og nedbørsmengde.</p>
           <div class="elevated-surface border border-emerald-500/35 rounded-xl p-4 space-y-2 text-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">📍 Lokalt eksempel fra Telemark · Vær og jordbruk</p>
             <p>En kjølig junikveld kan gi nattefrost på <strong>Haukelifjell</strong> i Vinje, mens det samme dag er 22 grader i <strong>Skien</strong>. Samtidig gjør det varme sommerklimaet i <strong>Grenland og Midt-Telemark</strong> at det dyrkes mye korn, frukt og grønnsaker der, mens høyfjellsbygdene lenger vest har et klima som egner seg best til beite og skogbruk.</p>
@@ -1282,9 +1304,10 @@
           <p>Lyse flater (snø og is) reflekterer sollys, mens mørke flater (hav og skog) absorberer energi og sender ut varmestråling. ${g('klimagasser', 'Klimagasser')} som H₂O, CO₂ og CH₄ holder på en del av denne varmen – dette er ${g('drivhuseffekten', 'drivhuseffekten')}.</p>
         `,
         full: `
-          <p>Alt vær og klima drives av solenergi gjennom ${g('klimasystemet', 'klimasystemet')}, der energi og stoffer stadig utveksles mellom fem deler: <strong>atmosfæren</strong>, <strong>havet</strong>, <strong>landområdene</strong>, <strong>snø og is</strong>, og <strong>biosfæren</strong> (alt levende). Nesten alt vær oppstår i de nederste 10–12 kilometerne av atmosfæren, kalt ${g('troposfaeren', 'troposfæren')}.</p>
-          <p><strong>Lys mot mørk overflate:</strong> Omtrent halvparten av solstrålingen når ned til jordoverflaten, mens resten absorberes av skyer eller reflekteres av partikler i lufta. Lyse overflater som snø og is reflekterer størstedelen av sollyset tilbake (høy albedo), mens mørkere flater som åpent hav og skog absorberer strålingen og varmes opp. Når havis i Arktis smelter, avdekkes mørkt hav som tar opp enda mer varme – en selvforsterkende tilbakekobling.</p>
-          <p><strong>${g('drivhuseffekten', 'Drivhuseffekten')} og ${g('energibalanse', 'energibalansen')}:</strong> Den oppvarmede jorda sender ut usynlig varmestråling. Selv om lufta hovedsakelig består av nitrogen og oksygen, finnes det små mengder ${g('klimagasser', 'klimagasser')} som vanndamp (H₂O), karbondioksid (CO₂) og metan (CH₄). Disse gassene absorberer varmestråling og sender varme tilbake mot jorda. Uten denne naturlige drivhuseffekten ville gjennomsnittstemperaturen på jorda vært rundt <strong>−18 °C</strong> i stedet for behagelige <strong>+15 °C</strong>. Når innkommende solenergi er lik utgående varmestråling, har vi energibalanse.</p>
+          <p>Alt vær og klima drives av solenergi gjennom ${g('klimasystemet', 'klimasystemet')}, der energi og stoffer stadig utveksles mellom fem deler: <strong>atmosfæren</strong>, <strong>havet</strong>, <strong>landområdene</strong>, <strong>snø og is</strong>, og <strong>biosfæren</strong> (alt levende). Nesten alt vær oppstår i de nederste 10–12 kilometerne av atmosfæren, kalt ${g('troposfaeren', 'troposfæren')}. Her synker temperaturen med høyden helt opp til tropopausen, og nesten all vanndamp og alle skyer befinner seg her.</p>
+          <p><strong>Atmosfærens sammensetning:</strong> Tørr luft består av omtrent <strong>78 % nitrogen (N₂)</strong>, <strong>21 % oksygen (O₂)</strong> og <strong>1 % argon</strong> og andre sporgasser. Selv om ${g('klimagasser', 'klimagassene')} (som vanndamp H₂O, karbondioksid CO₂, metan CH₄ og lystgass N₂O) bare utgjør en ørliten brøkdel av atmosfæren, har de enorm betydning for temperaturen på jorda.</p>
+          <p><strong>Lys mot mørk overflate (${g('albedo', 'albedo')}):</strong> Sola sender ut kortbølget stråling. Omtrent halvparten når ned til jordoverflaten, mens resten absorberes i atmosfæren eller reflekteres av skyer og partikler. Hvor mye som reflekteres fra bakken måles ved overflatens <strong>albedo</strong>: nysnø reflekterer <strong>80–90 %</strong> av sollyset, is <strong>50–70 %</strong>, mens skog og asfalt bare reflekterer <strong>10–15 %</strong> og åpent hav <strong>5–10 %</strong>. Når havis i Arktis smelter, avdekkes mørkt hav som tar opp langt mer varme – en selvforsterkende tilbakekobling.</p>
+          <p><strong>${g('drivhuseffekten', 'Drivhuseffekten')} og ${g('energibalanse', 'energibalansen')}:</strong> Den oppvarmede jorda sender ut langbølget, usynlig varmestråling (infrarød stråling). Nitrogen og oksygen slipper denne varmestrålingen rett gjennom, men klimagassene absorberer varmestrålingen og sender en stor del tilbake mot jordoverflaten. Uten denne naturlige drivhuseffekten ville gjennomsnittstemperaturen på jorda vært rundt <strong>−18 °C</strong> i stedet for behagelige <strong>+15 °C</strong>. Når innkommende solenergi over tid er lik utgående varmestråling, har jorda energibalanse.</p>
         `,
         caseHtml: `
           <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
@@ -1316,8 +1339,8 @@
           <p>Vind er luft som strømmer fra høytrykk mot lavtrykk. På grunn av jordrotasjonen (${g('corioliseffekten', 'corioliseffekten')}) bøyes vinden av mot høyre på den nordlige halvkule. Langs kysten gir dette ${g('palandsvind', 'pålandsvind')} om dagen og ${g('fralandsvind', 'fralandsvind')} om natta.</p>
         `,
         full: `
-          <p><strong>Slik oppstår trykkforskjeller:</strong> Når sola varmer opp lufta ved bakken, beveger luftmolekylene seg raskere. Lufta utvider seg, får lavere tetthet og stiger oppover. Ved jordoverflaten oppstår et «underskudd» av luft, altså et ${g('lavtrykk', 'lavtrykk')}. Der luft derimot avkjøles, trekker den seg sammen, blir tyngre og synker mot bakken – da får vi et «overskudd» av luft og ${g('hoytrykk', 'høytrykk')}.</p>
-          <p><strong>Vind og ${g('corioliseffekten', 'corioliseffekten')}:</strong> Naturen forsøker alltid å utjevne trykkforskjeller, slik at luft strømmer fra høytrykk mot lavtrykk. Men fordi jorda roterer under atmosfæren, blåser ikke vinden i rett linje: på den nordlige halvkule bøyes vinden av mot <strong>høyre</strong>, mens den på den sørlige halvkule bøyes mot <strong>venstre</strong>.</p>
+          <p><strong>Slik oppstår trykkforskjeller:</strong> Luft har vekt, og ved havnivå er normalt lufttrykk omtrent <strong>1013 hPa</strong> (hektopascal). Når sola varmer opp lufta ved bakken, beveger luftmolekylene seg raskere. Lufta utvider seg, får lavere tetthet og stiger oppover. Ved jordoverflaten oppstår et «underskudd» av luft, altså et ${g('lavtrykk', 'lavtrykk')} (ofte under 1000 hPa). Der luft derimot avkjøles, trekker den seg sammen, blir tyngre og synker mot bakken – da får vi et «overskudd» av luft og ${g('hoytrykk', 'høytrykk')} (ofte over 1020 hPa).</p>
+          <p><strong>Vind, ${g('isobar', 'isobarer')} og ${g('corioliseffekten', 'corioliseffekten')}:</strong> Naturen forsøker alltid å utjevne trykkforskjeller, slik at luft strømmer fra høytrykk mot lavtrykk. På værkart tegnes linjer mellom steder med likt lufttrykk, kalt <strong>isobarer</strong>. Jo tettere isobarene ligger, desto større er trykkforskjellen og desto sterkere blåser vinden (målt i m/s eller etter Beauforts skala: bris, kuling, storm og orkan ≥ 32,7 m/s). Fordi jorda roterer under atmosfæren, bøyes vinden av mot <strong>høyre</strong> på den nordlige halvkule (og mot <strong>venstre</strong> på den sørlige). Resultatet er at vinden blåser <em>mot klokka</em> inn mot et lavtrykk og <em>med klokka</em> ut fra et høytrykk hos oss.</p>
           <p><strong>Lokal kystvind:</strong> Landjord varmes opp og avkjøles langt raskere enn havvann. På en varm sommerdag blir lufta over land varm og stiger opp (lokalt lavtrykk), slik at kjøligere luft fra sjøen strømmer inn mot land som ${g('palandsvind', 'pålandsvind')}. Om kvelden og natta kjøles bakken raskere ned enn havet; da dannes et lokalt høytrykk over land, og vinden snur ut mot sjøen som ${g('fralandsvind', 'fralandsvind')}.</p>
           <div class="elevated-surface border border-emerald-500/35 rounded-xl p-4 space-y-2 text-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">📍 Lokalt eksempel fra Telemark · Sjøbris i Kragerø og Langesund</p>
@@ -1353,11 +1376,11 @@
           <p>Vi skiller mellom tre nedbørstyper etter <em>hvorfor</em> lufta stiger: ${g('konvektiv-nedbor', 'konvektiv nedbør')} (soloppvarming), ${g('orografisk-nedbor', 'orografisk nedbør')} (luft presses over fjell) og ${g('frontnedbor', 'frontnedbør')} (varm luft møter kald luft).</p>
         `,
         full: `
-          <p>Vann kretser kontinuerlig mellom hav, atmosfære og land. Fra hav og jordoverflate fordamper usynlig vanndamp. Når fuktig luft stiger til værs og avkjøles, skjer det ${g('kondensasjon', 'kondensasjon')}: vanndampen fester seg på mikroskopiske støv- eller saltpartikler (<em>kondensasjonskjerner</em>) og danner skyer. Når dråper og iskrystaller blir for tunge til å sveve, faller de ned som regn eller snø avhengig av bakketemperaturen.</p>
+          <p>Vann kretser kontinuerlig mellom hav, atmosfære og land. Fra hav og jordoverflate fordamper usynlig vanndamp. Hvor mye vanndamp lufta klarer å holde på, avhenger av temperaturen: <strong>varm luft kan inneholde langt mer vanndamp enn kald luft</strong>. Når fuktig luft stiger til værs og avkjøles ned til ${g('duggpunkt', 'duggpunktet')} (100 % relativ luftfuktighet), skjer det ${g('kondensasjon', 'kondensasjon')}: vanndampen fester seg på mikroskopiske støv- eller saltpartikler (<em>kondensasjonskjerner</em>) og danner skyer. Når dråper og iskrystaller blir for tunge til å sveve, faller de ned som regn, sludd eller snø.</p>
           <p>Felles for all nedbør er at fuktig luft stiger og avkjøles, men vi deler nedbør inn i tre typer etter årsaken til stigningen:</p>
-          <p><strong>1. ${g('konvektiv-nedbor', 'Konvektiv nedbør')}:</strong> På varme sommerdager varmer sola opp bakken, slik at fuktig luft stiger raskt rett til værs. Dette bygger opp høye bygeskyer (kumulusskyer) som ofte gir kraftige ettermiddagsbyger med lyn og torden.</p>
-          <p><strong>2. ${g('orografisk-nedbor', 'Orografisk nedbør')}:</strong> Når fuktig luft fra havet møter fjell, tvinges den oppover, avkjøles og slipper mye nedbør på vindsiden (slik som i Bergen). På lesiden synker den tørre lufta ned igjen, varmes opp og skaper ${g('regnskygge', 'regnskygge og fønvind')}.</p>
-          <p><strong>3. ${g('frontnedbor', 'Frontnedbør')}:</strong> Når milde luftmasser fra sør møter kald polarluft ved ${g('polarfronten', 'polarfronten')}, presses den lettere varmlufta opp over kaldlufta. Dette gir både kraftige byger og langvarig regn – den vanligste nedbørstypen i Norge.</p>
+          <p><strong>1. ${g('konvektiv-nedbor', 'Konvektiv nedbør')}:</strong> På varme sommerdager varmer sola opp bakken, slik at fuktig luft stiger raskt rett til værs. Dette bygger opp høye, tårnformede bygeskyer (cumulonimbus) som ofte gir kraftige, men kortvarige ettermiddagsbyger med lyn og torden.</p>
+          <p><strong>2. ${g('orografisk-nedbor', 'Orografisk nedbør')}:</strong> Når fuktig luft fra havet møter fjell, tvinges den oppover, avkjøles og slipper mye nedbør på vindsiden (lo-siden). I Norge gir dette ekstremt høye nedbørsmengder på Vestlandet (f.eks. Brekke i Sogn med over 3500 mm/år og Bergen med ca. 2250 mm/år). På lesiden synker den tørre lufta ned igjen, varmes opp og skaper ${g('regnskygge', 'regnskygge og fønvind')} – slik at Skjåk i Gudbrandsdalen bare får rundt 300 mm/år.</p>
+          <p><strong>3. ${g('frontnedbor', 'Frontnedbør')}:</strong> Når milde luftmasser fra sør møter kald polarluft ved ${g('polarfronten', 'polarfronten')}, dannes fronter. Ved en ${g('varmfront', 'varmfront')} glir den lette varmlufta sakte og skrått opp over kaldlufta, noe som gir grått skydekke og jevnt, langvarig regn. Ved en ${g('kaldfront', 'kaldfront')} trenger tung kaldluft seg inn under varmlufta og presser den bratt oppover, noe som gir kraftige regnbyger og brått temperaturfall. Frontnedbør er den vanligste nedbørstypen i Norge.</p>
           <div class="elevated-surface border border-emerald-500/35 rounded-xl p-4 space-y-2 text-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">📍 Lokalt eksempel fra Telemark · Tordenbyger i innlandet og regnskygge</p>
             <p>I dalgrytene rundt <strong>Notodden, Bø og Sauherad</strong> kan sterk sommervarme utløse klassiske <strong>konvektive ettermiddagsbyger</strong> med torden etter solrike formiddager. Samtidig gjør fjellene i vest at <strong>Øst-Telemark</strong> ofte ligger i en svak <strong>regnskygge</strong> når fuktige vestavinder tømmer seg over Vestlandet og Hardangervidda.</p>
@@ -1391,9 +1414,9 @@
           <p>Global varmetransport skaper faste vindbelter: lavtrykk ved ekvator, ørkenbelter i den subtropiske høytrykkssonen (30°), passatvinder, milde <strong>vestavinder</strong> mot Norge og ${g('polarfronten', 'polarfronten')} ved ca. 60° nord med ${g('jetstrommen', 'jetstrømmen')} høyt over.</p>
         `,
         full: `
-          <p><strong>Breddegrad og høyde over havet:</strong> Den viktigste klimafaktoren er hvor mye solenergi et område mottar. Ved ekvator treffer solstrålene nesten rett på en liten flate, mens strålene ved 60° nord treffer på skrå og spres over et langt større areal. Derfor blir det kaldere og større forskjell mellom årstidene jo nærmere polene vi kommer. Samtidig faller temperaturen med omtrent <strong>0,5–1 °C for hver 100 meter</strong> oppover i høyden – slik at selv høye fjell nær ekvator, som Kilimanjaro, har snø på toppen.</p>
-          <p><strong>Global vindsirkulasjon:</strong> Temperaturforskjellen mellom ekvator og polene setter hele atmosfæren i bevegelse:</p>
-          <p>• <strong>Ekvator (0°):</strong> Sterk oppvarming gir stigende luft, lavtrykk, mye skyer og tropisk regnskog.<br>• <strong>Subtropisk høytrykkssone (ca. 30°):</strong> Lufta synker ned igjen, varmes opp og tørker ut – her ligger verdens store ørkener som Sahara.<br>• <strong>Passatvinder og vestavinder:</strong> Fra 30° blåser <em>passatvindene</em> tilbake mot ekvator, mens mild og fuktig <em>vestavind</em> (bøyd mot høyre av ${g('corioliseffekten', 'corioliseffekten')}) blåser over Atlanterhavet inn mot Norge.<br>• <strong>${g('polarfronten', 'Polarfronten')} og ${g('jetstrommen', 'jetstrømmen')} (ca. 60° N):</strong> Her møter mild vestavind de kalde østlige <em>polarvindene</em>. Det gir ustabilt vær med lavtrykk og høst-/vinterstormer langs norskekysten. Omtrent 10 000 meter oppe blåser den kraftige ${g('jetstrommen', 'jetstrømmen')} fra vest mot øst, som både forsterker lavtrykkene og gjør at fly fra USA til Europa bruker kortere tid enn motsatt vei.</p>
+          <p><strong>Breddegrad og høyde over havet:</strong> Den viktigste klimafaktoren er hvor mye solenergi et område mottar. Ved ekvator treffer solstrålene nesten rett på en liten flate, mens strålene ved 60° nord treffer på skrå og spres over et langt større areal (og må gjennom mer atmosfære). Derfor blir det kaldere og større forskjell mellom årstidene jo nærmere polene vi kommer. Samtidig faller temperaturen med omtrent <strong>0,5–1 °C for hver 100 meter</strong> oppover i høyden (ca. 1 °C per 100 m i tørr luft, og ca. 0,5–0,6 °C per 100 m når det dannes skyer fordi kondensasjon frigjør varme) – slik at selv høye fjell nær ekvator, som Kilimanjaro, har snø på toppen.</p>
+          <p><strong>Global vindsirkulasjon (de tre sirkulasjonscellene):</strong> Temperaturforskjellen mellom ekvator og polene driver tre store sirkulasjonsceller på hver halvkule:</p>
+          <p>• <strong>${g('hadleycellen', 'Hadleycellen')} (0°–30°) og ${g('itcz', 'ITCZ')}:</strong> Ved ekvator gir sterk soloppvarming stigende luft, lavtrykk, mye skyer og tropisk regnskog (den intertropiske konvergenssonen, <em>ITCZ</em>). Når lufta når toppen av troposfæren, strømmer den nord- og sørover og synker ned rundt <strong>30° bredde</strong>. Her skaper den synkende lufta den subtropiske høytrykkssonen med tørt, skyfritt vær og verdens største ørkener som Sahara. Langs bakken blåser <em>passatvindene</em> tilbake mot ekvator. Fordi ITCZ flytter seg nord- og sørover med sola gjennom året, får tropiske savanner vekselvis regntid og tørketid.<br>• <strong>${g('ferrelcellen', 'Ferrelcellen')} (30°–60°):</strong> Mellom 30° og 60° strømmer mild luft fra det subtropiske høytrykket nordøstover mot Norge (bøyd mot høyre av ${g('corioliseffekten', 'corioliseffekten')}) som det stabile <strong>vestavindsbeltet</strong> over Atlanterhavet.<br>• <strong>${g('polarcellen', 'Polarcellen')} (60°–90°), ${g('polarfronten', 'polarfronten')} og ${g('jetstrommen', 'jetstrømmen')}:</strong> Ved polene synker iskald luft ned og strømmer sørover som kald, østlig polarvind. Rundt <strong>60° N</strong> møter denne kalde polarlufta den milde vestavinden langs <strong>polarfronten</strong>. Det gir ustabilt vær med lavtrykk og høst-/vinterstormer langs norskekysten. Omtrent 10 000 meter oppe blåser den kraftige ${g('jetstrommen', 'jetstrømmen')} fra vest mot øst, som både styrer lavtrykkene og gjør at fly fra USA til Europa bruker kortere tid enn motsatt vei.</p>
         `,
         caseHtml: `
           <div class="elevated-surface border rounded-xl p-4 space-y-3 text-sm mb-3">
@@ -1444,9 +1467,9 @@
           <p>I nord blir det kalde, salte vannet tyngre, synker ned og danner en ${g('dyphavsstrom', 'dyphavsstrøm')} sørover. Samtidig gjør nord–sør-retningen på <strong>Langfjella</strong> at kald polarluft lett kan strømme sørover i landet, og mild luft nordover.</p>
         `,
         full: `
-          <p><strong>Varme havstrømmer og ${g('den-nordatlantiske-strommen', 'Den nordatlantiske strømmen')}:</strong> Permanente vindbelter setter verdenshavene i bevegelse. Fra Det karibiske hav fører Golfstrømmen og dens forlengelse, Den nordatlantiske strømmen, enorme mengder varmt vann nordover langs hele norskekysten og opp mot Svalbard. Varmetransporten inn i Norskehavet tilsvarer rundt 50 ganger hele verdens energiforbruk! Takket være dette varme vannet og milde vestavinder har <strong>Røst i Nordland</strong> en januar-middel på <strong>0 °C</strong>, mens <strong>Noatak i Alaska</strong> på samme breddegrad (67,5° N) har <strong>−26 °C</strong>. Dessuten holder strømmen kysten av Finnmark og deler av Barentshavet isfrie om vinteren.</p>
-          <p><strong>${g('dyphavsstrom', 'Dyphavsstrømmen')}:</strong> Når overflatevannet gir fra seg varme til lufta i nord og blandes med kaldt, salt vann i polare strøk, får det høyere massetetthet. Det tunge vannet synker mot havbunnen og strømmer sørover som en dyp havstrøm tilbake mot ekvator – en global havsirkulasjon som fordeler varme på jorda.</p>
-          <p><strong>Fjell og fjellkjeder:</strong> Fjellkjeder styrer vindretningen. Fordi den skandinaviske fjellkjeden (<strong>Langfjella</strong>) går fra nord til sør, fungerer den ikke som en vegg mot nordavind. Dermed kan bitende kald polarluft strømme langt sørover i Norge og Europa, mens mild vestavinds- og sønnavindsluft også kan nå helt opp til Svalbard. På tvers hindrer fjellene derimot fuktige vestavinder fra å passere uten å gi fra seg regn først.</p>
+          <p><strong>Varme havstrømmer og ${g('den-nordatlantiske-strommen', 'Den nordatlantiske strømmen')}:</strong> Permanente vindbelter setter verdenshavene i bevegelse. Vann har svært høy <em>varmekapasitet</em> – det lagrer mye varme og bruker lang tid på å varmes opp og kjøles ned. Fra Det karibiske hav fører Golfstrømmen og dens forlengelse, Den nordatlantiske strømmen, enorme mengder varmt vann nordover langs hele norskekysten og opp mot Svalbard. Varmetransporten inn i Norskehavet tilsvarer rundt 50 ganger hele verdens energiforbruk! Takket være dette varme vannet og milde vestavinder har <strong>Røst i Nordland</strong> en januar-middel på <strong>0 °C</strong>, mens <strong>Noatak i Alaska</strong> på samme breddegrad (67,5° N) har <strong>−26 °C</strong>. Dessuten holder strømmen kysten av Finnmark og deler av Barentshavet isfrie om vinteren.</p>
+          <p><strong>${g('dyphavsstrom', 'Dyphavsstrømmen')} og ${g('amoc', 'AMOC')}:</strong> Når overflatevannet gir fra seg varme til lufta i nord og blandes med kaldt, salt vann i polare strøk (særlig når havis fryser og skiller ut salt), får det høyere massetetthet. Det tunge vannet synker mot havbunnen og strømmer sørover som en dyp havstrøm tilbake mot ekvator. Dette samspillet mellom varm overflatestrøm nordover og kald dyphavsstrøm sørover kalles <strong>AMOC</strong> (den atlantiske meridionale sirkulasjonen). På den andre siden kan <em>kalde havstrømmer</em> (som Labradorstrømmen ved Canada eller Humboldtstrømmen langs Sør-Amerikas vestkyst) gi kalde vintre og tørre kystørkener som Atacama, fordi kald sjøluft ikke tar opp nok fuktighet til å gi regn.</p>
+          <p><strong>Fjell og fjellkjeder:</strong> Fjellkjeder styrer vindretningen og fordeler nedbøren. Fordi den skandinaviske fjellkjeden (<strong>Langfjella</strong>) går fra nord til sør, fungerer den ikke som en vegg mot nordavind. Dermed kan bitende kald polarluft strømme langt sørover i Norge og Europa, mens mild vestavinds- og sønnavindsluft også kan nå helt opp til Svalbard. På tvers hindrer fjellene derimot fuktige vestavinder fra å passere uten å gi fra seg regn først. I Asia går derimot fjellkjeder som Himalaya fra øst til vest og stenger kald sibirluft ute fra India.</p>
         `,
         caseHtml: `
           <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
@@ -1477,9 +1500,9 @@
           <p>Innenfor Norge skiller vi mellom ${g('kystklima', 'kystklima')} (milde vintre, kjølige somre, mye nedbør) og ${g('innlandsklima', 'innlandsklima')} (kalde vintre, varme somre, mindre nedbør).</p>
         `,
         full: `
-          <p><strong>Verdens ${g('klimasone', 'klimasoner')}:</strong> Fra ekvator mot polene går vi gjennom tropisk klima (varmt og fuktig), tørt klima (subtropiske ørkener), varmtemperert middelhavsklima (milde vintre, tørre somre), kaldtemperert klima (tydelige årstider) og polart klima. Hvis den globale temperaturen stiger, forskyves grensene mellom klimasonene mot polene, slik at planter og dyr må tilpasse seg eller flytte.</p>
-          <p><strong>Norges to klimasoner:</strong> Det meste av Norge fra Oslofjorden til Troms ligger nord i den <strong>tempererte klimasonen</strong>, der nesten alt norsk jordbruk og skogbruk foregår. Lengst nord i Finnmark, på Svalbard og i høyfjellet finner vi <strong>polart (arktisk) klima</strong> – sonen «uten sommer», der varmeste måned har gjennomsnittstemperatur under <strong>10 °C</strong>.</p>
-          <p><strong>${g('kystklima', 'Kystklima')} vs. ${g('innlandsklima', 'innlandsklima')}:</strong> Fordi havet varmes opp og kjøles ned mye saktere enn landjorda, har kystbyer som <strong>Bergen</strong> milde vintre (+1,3 °C i januar) og relativt kjølige somre, samt over 200 nedbørsdager i året. I innlandet styrer bakken temperaturen langt mer: <strong>Lillehammer</strong> har rundt −9 °C i januar, og både varme- og kulderekordene ligger i innlandet (<strong>Nesbyen</strong> +35,6 °C; <strong>Røros</strong> under −40 °C; <strong>Karasjok</strong> −51,4 °C). Østlandet og steder som <strong>Skjåk</strong> i Gudbrandsdalen ligger i regnskyggen øst for Langfjella og får svært lite årsnedbør.</p>
+          <p><strong>Verdens ${g('klimasone', 'klimasoner')} (Köppens system):</strong> Fra ekvator mot polene deler geografer jorda inn i fem hovedklimasoner ut fra temperatur og nedbør: (A) <strong>Tropisk klima</strong> (alle måneder over 18 °C, enten regnskog eller savanne med regn-/tørketid); (B) <strong>Tørt klima</strong> (ørken og steppe der fordampingen er større enn nedbøren); (C) <strong>Varmtemperert klima</strong> (milde vintre, som middelhavsklima og Vestlandet i Norge); (D) <strong>Kaldtemperert / borealt klima</strong> (tydelige årstider med snørik vinter og varm sommer, som Østlandet og Sibir); og (E) <strong>Polart klima</strong> (varmeste måned under 10 °C – enten tundra eller isbre/innlandsis). Hvis den globale temperaturen stiger, forskyves grensene mellom klimasonene mot polene.</p>
+          <p><strong>Norges to hovedsoner:</strong> Det meste av Norge fra Oslofjorden til Troms ligger i den <strong>tempererte klimasonen</strong> (både varmtemperert langs vestkysten og kaldtemperert i innlandet/øst), der nesten alt norsk jordbruk og skogbruk foregår. Lengst nord i Finnmark, på Svalbard og i høyfjellet (over tregrensa) finner vi <strong>polart (arktisk) klima</strong> – sonen «uten sommer», der varmeste måned har gjennomsnittstemperatur under <strong>10 °C</strong>.</p>
+          <p><strong>${g('kystklima', 'Kystklima')} vs. ${g('innlandsklima', 'innlandsklima')}:</strong> Fordi havet varmes opp og kjøles ned mye saktere enn landjorda, har kystbyer som <strong>Bergen</strong> milde vintre (+1,3 °C i januar), kjølige somre (+15 °C i juli) og liten årlig temperaturamplitude (~14 °C), samt over 200 nedbørsdager i året. I innlandet styrer bakken temperaturen langt mer: <strong>Lillehammer</strong> har rundt −9 °C i januar og rundt +16 °C i juli (stor amplitude, ~25 °C), og både varme- og kulderekordene ligger i innlandet (<strong>Nesbyen</strong> +35,6 °C; <strong>Røros</strong> under −40 °C; <strong>Karasjok</strong> −51,4 °C). På et ${g('klimadiagram', 'klimadiagram')} ser du derfor kystklima på en <em>flat temperaturkurve og høye nedbørssøyler</em>, mens innlandsklima har en <em>bratt temperaturkurve</em> mellom vinter og sommer.</p>
           <div class="elevated-surface border border-emerald-500/35 rounded-xl p-4 space-y-2 text-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">📍 Lokalt eksempel fra Telemark · Et fylke med hele klimaspennet</p>
             <p>Telemark viser kontrasten mellom kyst, innland og høyfjell på kort avstand: (1) <strong>Kragerø og Bamble-kysten</strong> har mildt <em>kystklima</em> med tidlig vår og lite frost; (2) <strong>Grenland, Midt-Telemark og Notodden</strong> får varmere somre med preg av <em>innlandsklima</em> som gir landets tidligste frukt- og kornhøst; (3) oppe i <strong>Vinje, Tinn og på Hardangervidda/Gaustatoppen</strong> råder et kaldt høyfjells- og <em>polart klima</em> der snøen ligger langt utover sommeren.</p>
@@ -1499,6 +1522,152 @@
         },
         reflection: 'Hvis du både ønsker deg mild vinter og varm sommer i Norge, hvorfor er det vanskelig å få begge deler på samme sted?',
         goal: 'Kunne plassere Norge i verdens klimasoner og forklare forskjellen på kystklima og innlandsklima, inkludert lokale variasjoner i Telemark.'
+      },
+      {
+        id: 'n21b', bookChapter: 4, chapter: 'klimasoner', type: 'fordypning', icon: '📝',
+        x: 540, y: 20, parents: ['n21'],
+        period: 'Kapittel 4 · Oppsummering', part: '8. Spørsmål & ordliste',
+        title: '8. Oppgaver, spørsmål & fyldig ordliste – Vær og klima',
+        subtitle: 'Test deg selv med arbeidsoppgaver med fasitforslag og gå gjennom alle sentrale fagbegreper i kapittelet',
+        image: '',
+        caption: '',
+        enkel: `
+          <p>Her finner du arbeidsoppgaver til hele kapittel 4 samt en samlet ordliste over de viktigste begrepene om vær og klima.</p>
+          <p>Bruk oppgavene til å øve på å forklare prosesser med egne ord og koble dem til eksempler fra Norge og Telemark.</p>
+        `,
+        full: `
+          <div class="space-y-6">
+            <div>
+              <h3 class="font-serif text-xl font-bold mb-1">A. Spørsmål og oppgaver til Kapittel 4</h3>
+              <p class="text-xs sm:text-sm text-sec mb-4">Prøv å svare med egne ord først, og klikk deretter på «Se løsningsforslag» for å sjekke stikkordene.</p>
+              <div class="space-y-3 text-sm">
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">1. Forklar forskjellen på vær og klima, og hvorfor meteorologer bruker en 30-års normalperiode (som 1991–2020).</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed"><strong>Vær</strong> er tilstanden i atmosfæren akkurat nå (temperatur, vind, skyer, nedbør), mens <strong>klima</strong> er det typiske gjennomsnittsværet på et sted over lang tid. En 30-års normalperiode jevner ut tilfeldige svingninger fra år til år slik at vi ser langsiktige mønstre og trender.</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">2. Hva er albedo, og hvordan påvirker smelting av havis i Arktis jordas energibalanse?</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed"><strong>Albedo</strong> er hvor stor andel av sollyset som reflekteres fra en overflate. Hvit snø og is reflekterer 50–90 %, mens mørkt hav bare reflekterer 5–10 %. Når havis smelter, tar det mørke havet opp mer solenergi, som gir høyere temperatur og enda raskere issmelting (positiv tilbakekobling).</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">3. Forklar hvordan den naturlige drivhuseffekten virker, og nevn tre viktige klimagasser.</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed">Kortbølget solstråling varmer opp jordoverflaten, som sender ut langbølget varmestråling. Klimagasser som <strong>vanndamp (H₂O)</strong>, <strong>karbondioksid (CO₂)</strong> og <strong>metan (CH₄)</strong> absorberer deler av denne varmestrålingen og sender den tilbake mot bakken. Uten dette ville snittemperaturen vært ca. −18 °C i stedet for +15 °C.</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">4. Hvorfor snur vinden langs Telemarkskysten mellom dag (pålandsvind) og natt (fralandsvind) på en varm sommerdag?</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed">Landjorda varmes opp og kjøles ned mye raskere enn havet. Om dagen blir lufta over land varm og stiger (lokalt lavtrykk), så kjølig sjøluft strømmer inn fra Skagerrak (<strong>pålandsvind</strong>). Om natta avkjøles land raskest (lokalt høytrykk), og vinden blåser ut mot det varmere havet (<strong>fralandsvind</strong>).</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">5. Sammenlign konvektiv nedbør, orografisk nedbør og frontnedbør. Hva har alle tre til felles?</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed">Alle tre oppstår fordi <strong>fuktig luft stiger, avkjøles til duggpunktet og kondenserer</strong>. Ved <em>konvektiv</em> nedbør stiger lufta fordi sola varmer opp bakken (sommerbyger). Ved <em>orografisk</em> nedbør presses fuktig luft opp over fjell (mye regn på vindsiden, regnskygge på lesiden). Ved <em>frontnedbør</em> møtes varm og kald luft ved polarfronten (vanligst i Norge).</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">6. Gjør rede for de tre globale sirkulasjonscellene (Hadley, Ferrel og Polarcellen) og hvorfor det ligger ørkener rundt 30° bredde.</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed">I <strong>Hadleycellen</strong> (0°–30°) stiger varm luft ved ekvator (ITCZ), tørker ut og synker ned ved 30° bredde – det skaper høytrykk, lite skyer og ørkener som Sahara. <strong>Ferrelcellen</strong> (30°–60°) driver milde vestavinder mot Norge. I <strong>Polarcellen</strong> (60°–90°) synker kald luft ved polene og møter vestavinden ved polarfronten (60° N).</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">7. Røst i Nordland og Noatak i Alaska ligger begge på ca. 67,5° N, men Røst har 0 °C i januar mens Noatak har −26 °C. Forklar hvorfor!</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed"><strong>Den nordatlantiske strømmen</strong> (del av AMOC) frakter enorme mengder varmt havvann nordover langs norskekysten, og milde <strong>vestavinder</strong> blåser varmen inn over Røst (kystklima). Noatak mangler en tilsvarende varm havstrøm og ligger mer kontinentalt til.</p>
+                  </details>
+                </div>
+
+                <div class="elevated-surface border rounded-xl p-4 space-y-2">
+                  <p class="font-semibold">8. Hvordan kan du kjenne igjen kystklima og innlandsklima på et klimadiagram, og hvordan vises denne forskjellen i Telemark?</p>
+                  <details class="text-xs sm:text-sm text-sec">
+                    <summary class="cursor-pointer font-semibold text-emerald-400 hover:underline">Se løsningsforslag</summary>
+                    <p class="mt-2 leading-relaxed">Et <strong>kystklima</strong> har flatere temperaturkurve gjennom året (milde vintre, kjølige somre) og ofte høye nedbørssøyler, mens <strong>innlandsklima</strong> har bratt temperaturkurve (kalde vintre, varme somre) og mindre nedbør. I Telemark har Kragerø/Bamble kystklima, Midt-Telemark/Grenland varmere somre med innlandspreg, og Vinje/Gaustatoppen kaldt høyfjellsklima.</p>
+                  </details>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-serif text-xl font-bold mb-1">B. Fyldig ordliste – Kapittel 4: Vær og klima</h3>
+              <p class="text-xs sm:text-sm text-sec mb-4">Alle viktige fagbegreper du bør mestre etter å ha jobbet med kapittel 4:</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Albedo:</strong> Andelen sollys en overflate reflekterer. Høy for nysnø (80–90 %), lav for åpent hav (5–10 %).</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">AMOC:</strong> Den atlantiske meridionale sirkulasjonen – varm overflatestrøm nordover og kald, salt dyphavsstrøm sørover.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Corioliseffekten:</strong> Avbøyning av vind og havstrømmer på grunn av jordrotasjonen (mot høyre i nord, venstre i sør).</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Den nordatlantiske strømmen:</strong> Varm havstrøm (forlengelse av Golfstrømmen) som gir Norge et mildt klima.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Drivhuseffekten:</strong> Klimagasser fanger opp langbølget varmestråling fra jorda og øker snittemperaturen fra −18 °C til +15 °C.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Duggpunkt:</strong> Temperaturen lufta må kjøles ned til for å bli 100 % mettet med vanndamp slik at kondensasjon starter.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Dyphavsstrøm:</strong> Tung, kald og salt havstrøm som synker i polare strøk og strømmer langs havbunnen mot ekvator.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Energibalanse:</strong> Likevekten mellom innkommende solenergi og utgående varmestråling fra jorda.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Ferrelcellen:</strong> Sirkulasjonscelle mellom 30° og 60° bredde som driver vestavindsbeltet mot Norge.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Fralandsvind:</strong> Lokal kystvind om natta fra høytrykk over avkjølt land ut mot varmere hav.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Frontnedbør:</strong> Nedbør der varm og kald luft møtes ved polarfronten; vanligste nedbørstype i Norge.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Fønvind:</strong> Varm og tørr vind som synker ned på lesiden av fjell etter å ha sluppet fuktighet på vindsiden.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Hadleycellen:</strong> Tropisk sirkulasjonscelle (0°–30°) der luft stiger ved ekvator, synker ved 30° (ørkenbelte) og gir passatvind.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Høytrykk:</strong> Område der kald/avkjølt luft synker ned mot bakken (> 1013 hPa); gir ofte klart og rolig vær.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Innlandsklima:</strong> Klima langt fra havet med store temperaturforskjeller mellom kalde vintre og varme somre.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Isobar:</strong> Linje på værkart mellom steder med likt lufttrykk (hPa). Tette isobarer betyr sterk vind.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">ITCZ:</strong> Den intertropiske konvergenssonen – lavtrykksbeltet ved ekvator der passatvindene møtes.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Jetstrømmen:</strong> Kraftig bånd av vestavind i ca. 10 km høyde over polarfronten som styrer lavtrykkene.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Kaldfront:</strong> Kald luft trenger under varmluft og presser den bratt oppover; gir kraftige byger og temperaturfall.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Klima &amp; Klimadiagram:</strong> Gjennomsnittsvær over tid, vist grafisk med temperaturkurve og nedbørssøyler måned for måned.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Klimagasser:</strong> Gasser (H₂O, CO₂, CH₄, N₂O) som absorberer og sender ut varmestråling i atmosfæren.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Klimasone:</strong> Stort belte på jorda med lignende temperatur og nedbør (tropisk, tørt, varm-/kaldtemperert, polart).</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Klimasystemet:</strong> Samspillet mellom atmosfære, hav, land, snø/is og biosfære, drevet av sola.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Kondensasjon:</strong> Overgang fra vanndamp til vanndråper eller iskrystaller rundt kondensasjonskjerner når luft avkjøles.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Konvektiv nedbør:</strong> Bygenedbør (ofte torden) når sola varmer opp bakken slik at fuktig luft stiger raskt.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Kystklima:</strong> Klima nær havet med milde vintre, kjølige somre, liten temperaturamplitude og mye nedbør.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Lavtrykk:</strong> Område der varm luft stiger (< 1013 hPa); gir ofte skyer, vind og nedbør.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Normalperiode:</strong> Standardisert 30-årsperiode (nyeste: 1991–2020) brukt til å beskrive klima og måle endringer.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Orografisk nedbør &amp; Regnskygge:</strong> Nedbør når fuktig luft presses opp over fjell, med tørr regnskygge på lesiden.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Polarcellen &amp; Polarfronten:</strong> Kald luft synker ved polene og møter mild vestavind rundt 60° N (polarfronten).</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Pålandsvind:</strong> Lokal kystvind om dagen inn fra sjøen mot oppvarmet land (solgangsbris).</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Troposfæren:</strong> Nederste luftlag (0–12 km) der nesten all vanndamp finnes og alt vær skjer.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Varmfront:</strong> Varm luft glir sakte opp over kaldluft og gir jevnt, langvarig regn eller snø.</div>
+                <div class="elevated-surface border rounded-xl p-3.5"><strong class="text-emerald-400">Vær:</strong> Tilstanden i atmosfæren på et bestemt sted akkurat nå (temperatur, vind, nedbør, skyer).</div>
+              </div>
+            </div>
+          </div>
+        `,
+        caseHtml: `
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Tips til muntlig og skriftlig prøve</p>
+            <p>Øv på å forklare hvert fenomen som en <strong>årsak–virkning-kjede</strong>: for eksempel «soloppvarming → stigende luft → avkjøling til duggpunkt → kondensasjon → nedbør», eller «varmt havvann + vestavind → mild vinter langs norskekysten».</p>
+          </div>
+        `,
+        quiz: {
+          q: 'Hvilken kombinasjon beskriver kjennetegnene på et typisk norsk innlandsklima (f.eks. Lillehammer) best?',
+          options: [
+            'Liten forskjell mellom vinter og sommer, og over 200 nedbørsdager',
+            'Kalde vintre, varme somre, stor årlig temperaturamplitude og mindre nedbør',
+            'Alle måneder over 18 °C og konvektivt regn hver ettermiddag',
+            'Varmeste måned under 10 °C hele året'
+          ],
+          correct: 1,
+          feedback: 'Riktig! Innlandsklima har stor temperaturforskjell mellom kalde vintre og varme somre, og ligger ofte i regnskyggen med mindre nedbør.'
+        },
+        reflection: 'Hvilke tre begreper i ordlisten synes du det er aller viktigst å kunne forklare sammenhengen mellom før en prøve i vær og klima?',
+        goal: 'Kunne bruke sentrale fagbegreper presist og besvare både fakta-, forklarings- og drøftingsspørsmål om vær og klima.'
       },
       {
         id: 'n22', bookChapter: 5, chapter: 'klima-oppvarming', type: 'hovedstamme', icon: '🌡️',
@@ -2071,6 +2240,13 @@
 
       renderTabContent();
       bindTooltips();
+      document.getElementById('tab-body')?.querySelectorAll('a[href^="#n"]').forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const tid = a.getAttribute('href').slice(1);
+          if (NODES.some(n => n.id === tid)) selectNode(tid);
+        });
+      });
       document.getElementById('content-pane').scrollTop = 0;
     }
 
@@ -2411,7 +2587,7 @@
       { id: 'klima-grunnlag', bookChapter: 4, title: '4.1 Vær, klima & drivhuseffekt', dot: 'bg-sky-400', nodeIds: ['n15', 'n16'] },
       { id: 'vind-nedbor', bookChapter: 4, title: '4.2 Vind & nedbørstyper', dot: 'bg-emerald-400', nodeIds: ['n17', 'n18'] },
       { id: 'klimafaktorer', bookChapter: 4, title: '4.3 Hva bestemmer klimaet?', dot: 'bg-amber-400', nodeIds: ['n19', 'n20'] },
-      { id: 'klimasoner', bookChapter: 4, title: '4.4 Klimasoner & Norge', dot: 'bg-violet-400', nodeIds: ['n21'] },
+      { id: 'klimasoner', bookChapter: 4, title: '4.4 Klimasoner, oppgaver & ordliste', dot: 'bg-violet-400', nodeIds: ['n21', 'n21b'] },
       { id: 'klima-oppvarming', bookChapter: 5, title: '5.1 Global oppvarming & årsaker', dot: 'bg-amber-400', nodeIds: ['n22', 'n23'] },
       { id: 'klima-utslipp', bookChapter: 5, title: '5.2 Karbonkretsløp & utslipp', dot: 'bg-rose-400', nodeIds: ['n24'] },
       { id: 'klima-konsekvenser', bookChapter: 5, title: '5.3 Konsekvenser for natur & folk', dot: 'bg-sky-400', nodeIds: ['n25', 'n26'] },
