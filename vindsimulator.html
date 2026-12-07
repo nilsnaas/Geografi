@@ -157,7 +157,7 @@
             <p class="font-bold">✈️ Jetstrømmen</p>
             <p class="text-[11px] text-sec">Kraftig vind ~10 km</p>
           </div>
-          <button id="toggle-jet" type="button" class="px-3 py-1.5 rounded-lg bg-fuchsia-600 text-white font-semibold shrink-0 transition-colors">PÅ</button>
+          <button id="toggle-jet" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors">AV</button>
         </div>
 
         <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -465,7 +465,7 @@
       spinSpeed: 0.6,
       coriolisOn: true,
       precipOn: true,
-      jetOn: true,
+      jetOn: false,
       cellsOn: true,
       pressureOn: true,
       zonesOn: false,
@@ -1028,6 +1028,20 @@
         }
         ctx.stroke();
         ctx.setLineDash([]);
+
+        // Draw latitude label (0°, 30° N/S, 60° N/S) clearly on the front of the globe
+        const lp = project(state.rotLon - 0.45, sl.deg * Math.PI / 180, cx, cy, R * 1.005);
+        if (lp.visible && lp.z > 0.25) {
+          ctx.save();
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+          ctx.fillText(sl.label, lp.x + 1, lp.y + 1);
+          ctx.fillStyle = sl.col.replace(/[\d.]+\)$/, '0.95)');
+          ctx.fillText(sl.label, lp.x, lp.y);
+          ctx.restore();
+        }
       });
 
       // Continents & Countries (either dynamic atlas palette OR the 4 FHI climate zones on land)
