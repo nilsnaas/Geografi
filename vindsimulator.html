@@ -794,6 +794,7 @@
         rains.push(Math.max(2, Math.round(rainBase * rFactor)));
       }
 
+      const maxR = Math.max(260, ...rains);
       state.chartData = { temps, rains, maxR };
       drawModalChart(-1);
 
