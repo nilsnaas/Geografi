@@ -497,6 +497,7 @@
       clickMode: 'popup', // 'popup' | 'coriolis'
       lastSampleLon: 8 * Math.PI / 180,
       lastSampleLat: 60 * Math.PI / 180,
+      chartData: null,
       seasonOffset: 0, // -1 (Jan), 0 (Equinox), +1 (Jul)
       activeZone: 'all',
       dragging: false,
@@ -793,6 +794,15 @@
         rains.push(Math.max(2, Math.round(rainBase * rFactor)));
       }
 
+      state.chartData = { temps, rains, maxR };
+      drawModalChart(-1);
+
+      document.getElementById('stats-modal').classList.remove('hidden');
+    }
+
+    function drawModalChart(hoverIdx = -1) {
+      if (!state.chartData) return;
+      const { temps, rains, maxR } = state.chartData;
       const mc = document.getElementById('modal-chart');
       const mctx = mc.getContext('2d');
       const W = mc.width, H = mc.height;
@@ -802,8 +812,8 @@
 
       const padL = 50, padR = 44, padT = 18, padB = 26;
       const cw = W - padL - padR, ch = H - padT - padB;
-      const maxR = Math.max(260, ...rains);
       const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+      const monthsFull = ['Januar', 'Februar', 'Mars', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Desember'];
 
       // Grid lines
       mctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
@@ -837,14 +847,28 @@
         mctx.restore();
       });
 
-      // Rain bars
       const bw = cw / 12;
+
+      // Hovered month vertical guide
+      if (hoverIdx >= 0 && hoverIdx < 12) {
+        const hx = padL + hoverIdx * bw + bw / 2;
+        mctx.fillStyle = 'rgba(148, 163, 184, 0.10)';
+        mctx.fillRect(padL + hoverIdx * bw + 2, padT, bw - 4, ch);
+        mctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+        mctx.lineWidth = 1;
+        mctx.beginPath();
+        mctx.moveTo(hx, padT);
+        mctx.lineTo(hx, padT + ch);
+        mctx.stroke();
+      }
+
+      // Rain bars
       rains.forEach((r, i) => {
         const bh = (r / maxR) * ch;
-        mctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+        mctx.fillStyle = i === hoverIdx ? 'rgba(56, 189, 248, 0.95)' : 'rgba(56, 189, 248, 0.72)';
         mctx.fillRect(padL + i * bw + 6, padT + ch - bh, bw - 12, bh);
-        mctx.fillStyle = '#94a3b8';
-        mctx.font = '10px Inter, sans-serif';
+        mctx.fillStyle = i === hoverIdx ? '#ffffff' : '#94a3b8';
+        mctx.font = i === hoverIdx ? 'bold 10px Inter, sans-serif' : '10px Inter, sans-serif';
         mctx.textAlign = 'center';
         mctx.fillText(months[i], padL + i * bw + bw / 2, H - 8);
       });
@@ -873,7 +897,41 @@
       mctx.fillText('35°C', W - padR + 4, padT + 4);
       mctx.fillText('-25°C', W - padR + 4, padT + ch);
 
-      document.getElementById('stats-modal').classList.remove('hidden');
+      // Hover point + tooltip box showing both temperature & precipitation
+      if (hoverIdx >= 0 && hoverIdx < 12) {
+        const hx = padL + hoverIdx * bw + bw / 2;
+        const hy = padT + ch - ((temps[hoverIdx] + 25) / 60) * ch;
+        mctx.fillStyle = '#fb7185';
+        mctx.strokeStyle = '#ffffff';
+        mctx.lineWidth = 2;
+        mctx.beginPath();
+        mctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+        mctx.fill();
+        mctx.stroke();
+
+        const boxW = 132, boxH = 52;
+        const bx = hx + 12 + boxW > W - padR ? hx - boxW - 12 : hx + 12;
+        const by = Math.max(padT + 2, Math.min(padT + ch - boxH - 2, hy - boxH / 2));
+
+        mctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+        mctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        mctx.lineWidth = 1;
+        mctx.beginPath();
+        mctx.roundRect(bx, by, boxW, boxH, 8);
+        mctx.fill();
+        mctx.stroke();
+
+        mctx.textAlign = 'left';
+        mctx.textBaseline = 'top';
+        mctx.fillStyle = '#f8fafc';
+        mctx.font = 'bold 11px Inter, sans-serif';
+        mctx.fillText(monthsFull[hoverIdx], bx + 9, by + 7);
+        mctx.fillStyle = '#fda4af';
+        mctx.font = '600 10.5px Inter, sans-serif';
+        mctx.fillText(`🌡️ Temp: ${temps[hoverIdx]} °C`, bx + 9, by + 22);
+        mctx.fillStyle = '#7dd3fc';
+        mctx.fillText(`💧 Nedbør: ${rains[hoverIdx]} mm`, bx + 9, by + 36);
+      }
     }
 
     // Generate 900 silky Earth-Nullschool / Ventusky-style wind streamlines (with extra density in westerlies)
@@ -2298,6 +2356,17 @@
     document.getElementById('stats-modal').addEventListener('click', (e) => {
       if (e.target.id === 'stats-modal') document.getElementById('stats-modal').classList.add('hidden');
     });
+
+    const modalChartEl = document.getElementById('modal-chart');
+    modalChartEl?.addEventListener('mousemove', (e) => {
+      const rect = modalChartEl.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (modalChartEl.width / rect.width);
+      const padL = 50, padR = 44;
+      const cw = modalChartEl.width - padL - padR;
+      const idx = Math.floor(((x - padL) / cw) * 12);
+      drawModalChart(idx >= 0 && idx < 12 ? idx : -1);
+    });
+    modalChartEl?.addEventListener('mouseleave', () => drawModalChart(-1));
 
     // Season slider
     const slider = document.getElementById('season-slider');
