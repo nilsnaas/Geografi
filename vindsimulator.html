@@ -135,6 +135,7 @@
           <div id="fs-layers-body" class="mt-2 space-y-1.5">
             <div class="grid grid-cols-2 gap-1.5">
               <button type="button" data-layer="cells" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">🔄 Celler: AV</button>
+              <button type="button" data-layer="passat" class="fs-layer-btn px-2 py-1 rounded-lg border border-amber-500/50 bg-amber-600/80 text-white text-left font-medium">🌬️ Passat: PÅ</button>
               <button type="button" data-layer="coriolis" class="fs-layer-btn px-2 py-1 rounded-lg border border-emerald-500/50 bg-emerald-600/80 text-white text-left font-medium">🌀 Coriolis: PÅ</button>
               <button type="button" data-layer="precip" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">☁️ Skyer: AV</button>
               <button type="button" data-layer="jet" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">✈️ Jet: AV</button>
@@ -198,6 +199,14 @@
             <p class="text-[11px] text-sec">Hadley, Ferrel &amp; Polar</p>
           </div>
           <button id="toggle-cells" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors">AV</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">🌬️ Passatvinder</p>
+            <p class="text-[11px] text-sec">Nordøst- og sørøstpassat (0°–30°)</p>
+          </div>
+          <button id="toggle-passat" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold shrink-0 transition-colors">PÅ</button>
         </div>
 
         <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -489,6 +498,7 @@
       autoSpin: true,
       spinSpeed: 0.6,
       coriolisOn: true,
+      passatOn: true,
       precipOn: false,
       jetOn: false,
       cellsOn: false,
@@ -1246,20 +1256,21 @@
           { latA: (l) => getZoneBound(l, 56), latB: (l) => 90, col: '#36647d' }           // Polar/subpolar N
         ];
 
+        const camLonDeg = state.rotLon * 180 / Math.PI;
+        const normLon = (deg) => ((deg + 540) % 360) - 180;
         fhiBands.forEach(fb => {
           ctx.fillStyle = fb.col;
           ctx.beginPath();
-          let started = false;
-          for (let lon = -180; lon <= 180; lon += 6) {
-            const p = project(lon * Math.PI / 180, fb.latB(lon) * Math.PI / 180, cx, cy, R);
-            if (p.visible) {
-              if (!started) { ctx.moveTo(p.x, p.y); started = true; }
-              else ctx.lineTo(p.x, p.y);
-            }
+          for (let dLon = -180; dLon <= 180; dLon += 5) {
+            const lonDeg = camLonDeg + dLon;
+            const p = project(lonDeg * Math.PI / 180, fb.latB(normLon(lonDeg)) * Math.PI / 180, cx, cy, R);
+            if (dLon === -180) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
           }
-          for (let lon = 180; lon >= -180; lon -= 6) {
-            const p = project(lon * Math.PI / 180, fb.latA(lon) * Math.PI / 180, cx, cy, R);
-            if (p.visible) ctx.lineTo(p.x, p.y);
+          for (let dLon = 180; dLon >= -180; dLon -= 5) {
+            const lonDeg = camLonDeg + dLon;
+            const p = project(lonDeg * Math.PI / 180, fb.latA(normLon(lonDeg)) * Math.PI / 180, cx, cy, R);
+            ctx.lineTo(p.x, p.y);
           }
           ctx.closePath();
           ctx.fill();
@@ -1429,38 +1440,16 @@
         ctx.restore();
       }
 
-      // Country names when zoomed into any continent (with collision avoidance)
-      if (state.zoom >= 1.35 && COUNTRIES.length) {
-        const placedBoxes = [];
-        ctx.save();
-        ctx.font = state.zoom > 2.4 ? '600 11px Inter, sans-serif' : '600 10px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        for (let i = 0; i < COUNTRIES.length; i++) {
-          const [name, lon, lat, area] = COUNTRIES[i];
-          const minZ = area > 180 ? 1.35 : area > 40 ? 1.75 : area > 10 ? 2.4 : 3.4;
-          if (state.zoom < minZ) continue;
-          const p = project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R);
-          if (!p.visible || p.z < 0.28) continue;
-
-          const w = ctx.measureText(name).width + 8;
-          const h = 14;
-          const x1 = p.x - w / 2, y1 = p.y - h / 2, x2 = p.x + w / 2, y2 = p.y + h / 2;
-          let overlaps = false;
-          for (let j = 0; j < placedBoxes.length; j++) {
-            const b = placedBoxes[j];
-            if (x1 < b[2] && x2 > b[0] && y1 < b[3] && y2 > b[1]) { overlaps = true; break; }
-          }
-          if (overlaps) continue;
-          placedBoxes.push([x1, y1, x2, y2]);
-
-          ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-          ctx.fillText(name, p.x + 1, p.y + 1);
-          ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
-          ctx.fillText(name, p.x, p.y);
+      // Shared collision-avoidance boxes for landmarks, capitals & country names (no overlapping text!)
+      const labelBoxes = [];
+      const canPlaceLabel = (x1, y1, x2, y2, pad = 5) => {
+        for (let j = 0; j < labelBoxes.length; j++) {
+          const b = labelBoxes[j];
+          if (x1 < b[2] + pad && x2 > b[0] - pad && y1 < b[3] + pad && y2 > b[1] - pad) return false;
         }
-        ctx.restore();
-      }
+        labelBoxes.push([x1, y1, x2, y2]);
+        return true;
+      };
 
       // Global High (H) and Low (L) Pressure Belts on the 3D Globe
       if (state.pressureOn && state.zoom < 2.6) {
@@ -1524,14 +1513,10 @@
         { lon: 8.25, lat: 61.88, text: '☀️ Skjåk (~300 mm)', minZoom: 7.0 },
         { lon: 12.1, lat: 67.52, text: '🌊 Røst (0°C jan)', minZoom: 7.0 },
         { lon: 8.65, lat: 59.85, text: '🏔️ Gaustatoppen', minZoom: 9.0 },
-        { lon: 14, lat: 23, text: '🏜️ Sahara (23° N)', minZoom: 0.8 },
-        { lon: -60, lat: -3, text: '🌴 Amazonas (0°)', minZoom: 0.8 },
-        { lon: 22, lat: 0, text: '🌴 Kongo (0°)', minZoom: 0.8 },
         { lon: 15.6, lat: 78.2, text: '❄️ Svalbard (78° N)', minZoom: 1.5 },
         { lon: -70, lat: -23, text: '🏜️ Atacama', minZoom: 1.5 }
       ];
       ctx.font = 'bold 11px Inter, sans-serif';
-      const lmBoxes = [];
       landmarks.forEach(lm => {
         if (lm.minZoom && state.zoom < lm.minZoom) return;
         const p = project(lm.lon * Math.PI / 180, lm.lat * Math.PI / 180, cx, cy, R);
@@ -1539,11 +1524,7 @@
           const tw = ctx.measureText(lm.text).width + 12;
           const th = 20;
           const x1 = p.x - tw / 2, y1 = p.y - th / 2, x2 = p.x + tw / 2, y2 = p.y + th / 2;
-          for (let j = 0; j < lmBoxes.length; j++) {
-            const b = lmBoxes[j];
-            if (x1 < b[2] + 4 && x2 > b[0] - 4 && y1 < b[3] + 4 && y2 > b[1] - 4) return;
-          }
-          lmBoxes.push([x1, y1, x2, y2]);
+          if (!canPlaceLabel(x1, y1, x2, y2, 5)) return;
 
           ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
           ctx.beginPath();
@@ -1556,7 +1537,7 @@
         }
       });
 
-      // World Capitals (shown on zoom >= 1.55 with collision avoidance; click for local weather popup)
+      // World Capitals (shown on zoom >= 1.55 with shared collision avoidance; click for local weather popup)
       if (state.zoom >= 1.55 && WORLD_CAPITALS.length) {
         ctx.save();
         ctx.font = '600 10px Inter, sans-serif';
@@ -1572,13 +1553,7 @@
 
           const tw = ctx.measureText(capName).width + 14;
           const x1 = p.x - 4, y1 = p.y - 8, x2 = p.x + tw, y2 = p.y + 8;
-          let clash = false;
-          for (let j = 0; j < lmBoxes.length; j++) {
-            const b = lmBoxes[j];
-            if (x1 < b[2] + 3 && x2 > b[0] - 3 && y1 < b[3] + 3 && y2 > b[1] - 3) { clash = true; break; }
-          }
-          if (clash) continue;
-          lmBoxes.push([x1, y1, x2, y2]);
+          if (!canPlaceLabel(x1, y1, x2, y2, 6)) continue;
 
           ctx.fillStyle = '#fde047';
           ctx.beginPath();
@@ -1589,6 +1564,31 @@
           ctx.fillText(capName, p.x + 6, p.y + 1);
           ctx.fillStyle = '#fef08a';
           ctx.fillText(capName, p.x + 5, p.y);
+        }
+        ctx.restore();
+      }
+
+      // Country names when zoomed in (drawn after capitals & landmarks using shared labelBoxes so text never overlaps)
+      if (state.zoom >= 1.35 && COUNTRIES.length) {
+        ctx.save();
+        ctx.font = state.zoom > 2.4 ? '600 11px Inter, sans-serif' : '600 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < COUNTRIES.length; i++) {
+          const [name, lon, lat, area] = COUNTRIES[i];
+          const minZ = area > 180 ? 1.35 : area > 40 ? 1.75 : area > 10 ? 2.4 : 3.4;
+          if (state.zoom < minZ) continue;
+          const p = project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R);
+          if (!p.visible || p.z < 0.28) continue;
+
+          const w = ctx.measureText(name).width + 10;
+          const h = 15;
+          if (!canPlaceLabel(p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2, 6)) continue;
+
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+          ctx.fillText(name, p.x + 1, p.y + 1);
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
+          ctx.fillText(name, p.x, p.y);
         }
         ctx.restore();
       }
@@ -1619,6 +1619,7 @@
         }
 
         if (wp.trail.length < 3) return;
+        if (!state.passatOn && Math.abs(latDeg - state.seasonOffset * 10) < 30) return;
         const projected = wp.trail.map(pt => project(pt.lon, pt.lat, cx, cy, R * 1.014));
         const visPts = projected.filter(p => p.visible);
         if (visPts.length < 3) return;
@@ -1980,17 +1981,6 @@
             bCol = d.dir === 1 ? '#60a5fa' : '#f87171';
           }
           drawArrowHead(bx, by, bang, bCol, 7.0);
-
-          // Labels on right side (at midpoint of cell)
-          if (side === 1) {
-            const midLat = d.hemi * (d.lat1 + d.lat2) * 0.5;
-            const lp = projRim(side, midLat, rOut + 14);
-            ctx.fillStyle = d.lat1 === 2 ? '#fbbf24' : d.lat1 === 32 ? '#34d399' : '#7dd3fc';
-            ctx.font = 'bold 11px Inter, sans-serif';
-            ctx.textAlign = d.lat1 === 62 ? 'center' : 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(d.name, lp.x, lp.y);
-          }
         });
       });
 
@@ -2243,6 +2233,7 @@
     function syncFullscreenLayerUI() {
       const map = {
         cells: [state.cellsOn, '🔄 Celler', 'bg-indigo-600/85 border-indigo-400/60'],
+        passat: [state.passatOn, '🌬️ Passat', 'bg-amber-600/85 border-amber-400/60'],
         coriolis: [state.coriolisOn, '🌀 Coriolis', 'bg-emerald-600/85 border-emerald-400/60'],
         precip: [state.precipOn, '☁️ Skyer', 'bg-sky-600/85 border-sky-400/60'],
         jet: [state.jetOn, '✈️ Jet', 'bg-fuchsia-600/85 border-fuchsia-400/60'],
@@ -2265,6 +2256,7 @@
       b.addEventListener('click', () => {
         const idMap = {
           cells: 'toggle-cells',
+          passat: 'toggle-passat',
           coriolis: 'toggle-coriolis',
           precip: 'toggle-precip',
           jet: 'toggle-jet',
@@ -2288,6 +2280,15 @@
       btnCells.textContent = state.cellsOn ? 'PÅ' : 'AV';
       btnCells.className = state.cellsOn
         ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold shrink-0 transition-colors'
+        : 'px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors';
+    });
+
+    const btnPassat = document.getElementById('toggle-passat');
+    btnPassat.addEventListener('click', () => {
+      state.passatOn = !state.passatOn;
+      btnPassat.textContent = state.passatOn ? 'PÅ' : 'AV';
+      btnPassat.className = state.passatOn
+        ? 'px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold shrink-0 transition-colors'
         : 'px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors';
     });
 
