@@ -1238,8 +1238,8 @@
           zCtx.fill();
         });
 
-        // 2. Composite wavy climate zones strictly inside landmass using front-hemisphere quads
-        zCtx.globalCompositeOperation = 'source-in';
+        // 2. Composite wavy climate zones strictly inside landmass using source-atop (preserves prior quads!)
+        zCtx.globalCompositeOperation = 'source-atop';
 
         const getZoneBound = (lonDeg, baseLat) => {
           if (baseLat === 56) {
@@ -1272,7 +1272,7 @@
         const step = 10;
         for (let lon = -180; lon < 180; lon += step) {
           const lon1 = lon;
-          const lon2 = lon + step;
+          const lon2 = lon + step + 0.6;
           const r1 = lon1 * Math.PI / 180;
           const r2 = lon2 * Math.PI / 180;
           fhiBands.forEach(fb => {
