@@ -74,14 +74,20 @@
           <span class="px-2.5 py-1 rounded-lg bg-sky-600/90 text-white text-[11px] font-semibold">Klikk: 📊 Statistikk-popup</span>
         </div>
 
-        <!-- HUD bottom-left: legend -->
-        <div class="absolute bottom-3 left-3 bg-slate-950/82 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 space-y-1.5 pointer-events-none z-10">
-          <div class="flex items-center gap-2"><span class="w-4 h-1 rounded-full bg-rose-500 inline-block"></span> Varme overflatestrømmer (heltrukken)</div>
-          <div class="flex items-center gap-2"><span class="w-4 h-1 rounded-full bg-sky-400 inline-block"></span> Kalde overflatestrømmer (heltrukken)</div>
-          <div class="flex items-center gap-2"><span class="w-4 border-t-2 border-dotted border-indigo-400 inline-block"></span> Dyphavsstrøm (stiplet, under overflaten)</div>
-          <div class="flex items-center gap-2 pt-0.5 border-t border-slate-700/60 text-slate-300 text-[10px]">
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-[1.5px] bg-slate-300 inline-block"></span><span class="w-2.5 h-[3.5px] bg-slate-300 inline-block"></span><span class="w-2.5 h-[5.5px] bg-slate-200 inline-block"></span></span>
-            <span>Tykkere strek = sterkere strøm</span>
+        <!-- HUD bottom-left: minimizable legend -->
+        <div id="legend-panel" class="absolute bottom-3 left-3 bg-slate-950/85 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 z-10 pointer-events-auto">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-bold text-[10px] uppercase tracking-wider text-slate-400">Tegnforklaring</span>
+            <button id="btn-toggle-legend" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition-colors">− Minimer</button>
+          </div>
+          <div id="legend-body" class="mt-1.5 space-y-1.5">
+            <div class="flex items-center gap-2"><span class="w-4 h-1 rounded-full bg-rose-500 inline-block"></span> Varme overflatestrømmer (heltrukken)</div>
+            <div class="flex items-center gap-2"><span class="w-4 h-1 rounded-full bg-sky-400 inline-block"></span> Kalde overflatestrømmer (heltrukken)</div>
+            <div class="flex items-center gap-2"><span class="w-4 border-t-2 border-dotted border-indigo-400 inline-block"></span> Dyphavsstrøm (stiplet, under overflaten)</div>
+            <div class="flex items-center gap-2 pt-0.5 border-t border-slate-700/60 text-slate-300 text-[10px]">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-[1.5px] bg-slate-300 inline-block"></span><span class="w-2.5 h-[3.5px] bg-slate-300 inline-block"></span><span class="w-2.5 h-[5.5px] bg-slate-200 inline-block"></span></span>
+              <span>Tykkere strek = sterkere strøm</span>
+            </div>
           </div>
         </div>
 
@@ -758,7 +764,50 @@
           ctx.globalAlpha = 1;
         }
 
-        // Arrowhead scaled by current strength
+        // Animated moving arrowheads along the visible current path
+        const segLens = [];
+        let totalLen = 0;
+        for (let i = 1; i < vis.length; i++) {
+          const dl = Math.hypot(vis[i].x - vis[i - 1].x, vis[i].y - vis[i - 1].y);
+          segLens.push(dl);
+          totalLen += dl;
+        }
+        const spacing = isDeep ? 46 : 40;
+        const flowSpeed = (isDeep ? 18 : 26 + strength * 11) * Math.max(0.35, state.spinSpeed);
+        const phase = (state.t * flowSpeed) % spacing;
+        const chevSize = 4.2 + lw * 0.72;
+        const chevCol = isDeep ? '#c7d2fe' : isElNinoWarm ? '#ffedd5' : cur.type === 'warm' ? '#fff1f2' : '#f0f9ff';
+
+        if (totalLen > 14) {
+          let cursor = phase;
+          while (cursor < totalLen - 8) {
+            let acc = 0;
+            for (let i = 0; i < segLens.length; i++) {
+              if (acc + segLens[i] >= cursor && segLens[i] > 0.5) {
+                const frac = (cursor - acc) / segLens[i];
+                const p0 = vis[i], p1 = vis[i + 1];
+                const ax = p0.x + (p1.x - p0.x) * frac;
+                const ay = p0.y + (p1.y - p0.y) * frac;
+                const aang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+                ctx.fillStyle = chevCol;
+                ctx.globalAlpha = isDeep ? 0.85 : 0.95;
+                ctx.beginPath();
+                ctx.moveTo(ax + Math.cos(aang) * (chevSize * 0.7), ay + Math.sin(aang) * (chevSize * 0.7));
+                ctx.lineTo(ax - Math.cos(aang - 0.6) * chevSize, ay - Math.sin(aang - 0.6) * chevSize);
+                ctx.lineTo(ax - Math.cos(aang) * (chevSize * 0.25), ay - Math.sin(aang) * (chevSize * 0.25));
+                ctx.lineTo(ax - Math.cos(aang + 0.6) * chevSize, ay - Math.sin(aang + 0.6) * chevSize);
+                ctx.closePath();
+                ctx.fill();
+                break;
+              }
+              acc += segLens[i];
+            }
+            cursor += spacing;
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // Main arrowhead at tip scaled by current strength
         const head = vis[vis.length - 1];
         const prev = vis[vis.length - 2];
         const ang = Math.atan2(head.y - prev.y, head.x - prev.x);
@@ -940,27 +989,35 @@
       // 1. SURFACE CURRENT (Golfstrømmen / Den nordatlantiske strømmen, 0 - 300 m)
       if (state.warmOn) {
         const surfFlowY = surfaceY + (floorY - surfaceY) * 0.085;
+        const surfStartX = 24;
         const surfEndX = W * 0.74;
         ctx.save();
         // Thick glowing warm band
         ctx.lineCap = 'round';
         ctx.strokeStyle = 'rgba(244, 63, 94, 0.28)';
         ctx.lineWidth = 28;
-        ctx.beginPath(); ctx.moveTo(20, surfFlowY); ctx.lineTo(surfEndX, surfFlowY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(surfStartX, surfFlowY); ctx.lineTo(surfEndX, surfFlowY); ctx.stroke();
 
         ctx.strokeStyle = '#f43f5e';
         ctx.lineWidth = 11;
-        ctx.beginPath(); ctx.moveTo(20, surfFlowY); ctx.lineTo(surfEndX, surfFlowY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(surfStartX, surfFlowY); ctx.lineTo(surfEndX, surfFlowY); ctx.stroke();
 
-        // Animated flow chevrons/dashes
-        ctx.strokeStyle = '#fecdd3';
-        ctx.lineWidth = 3.2;
-        ctx.setLineDash([18, 22]);
-        ctx.lineDashOffset = -state.t * 48;
-        ctx.beginPath(); ctx.moveTo(20, surfFlowY); ctx.lineTo(surfEndX, surfFlowY); ctx.stroke();
-        ctx.setLineDash([]);
+        // Animated gliding chevrons (▶ ▶ ▶) along the surface current
+        const surfSpan = surfEndX - surfStartX - 18;
+        const surfSpacing = 54;
+        const surfOffset = (state.t * 68) % surfSpacing;
+        ctx.fillStyle = '#fff1f2';
+        for (let x = surfStartX + surfOffset; x < surfStartX + surfSpan; x += surfSpacing) {
+          ctx.beginPath();
+          ctx.moveTo(x + 9, surfFlowY);
+          ctx.lineTo(x - 5, surfFlowY - 6.5);
+          ctx.lineTo(x - 1, surfFlowY);
+          ctx.lineTo(x - 5, surfFlowY + 6.5);
+          ctx.closePath();
+          ctx.fill();
+        }
 
-        // Arrowhead
+        // Main arrowhead
         ctx.fillStyle = '#f43f5e';
         ctx.beginPath();
         ctx.moveTo(surfEndX + 18, surfFlowY);
@@ -977,7 +1034,8 @@
       }
 
       // 2. DOWNWELLING + DEEP WATER CURRENT (AMOC, 1500 - 3800 m)
-      const deepY = surfaceY + (floorY - surfaceY) * 0.56;
+      const seabedY = Math.min(H - 18, floorY * 0.72);
+      const deepY = Math.min(seabedY - 26, surfaceY + (floorY - surfaceY) * 0.50);
       const sinkX = W * 0.78;
       if (state.deepOn) {
         ctx.save();
@@ -993,54 +1051,85 @@
         ctx.strokeStyle = '#818cf8';
         ctx.lineWidth = 6;
         ctx.setLineDash([8, 10]);
-        ctx.lineDashOffset = -state.t * 24;
+        ctx.lineDashOffset = -state.t * 28;
         ctx.beginPath();
         ctx.moveTo(sinkX, surfaceY + 26);
         ctx.quadraticCurveTo(sinkX + 22, (surfaceY + deepY) * 0.5, sinkX - 10, deepY);
         ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Animated downward chevrons (▼) along the sinking plume
+        const sinkSteps = 4;
+        for (let i = 0; i < sinkSteps; i++) {
+          const tVal = ((i / sinkSteps) + (state.t * 0.35)) % 1;
+          const omt = 1 - tVal;
+          const sx = omt * omt * sinkX + 2 * omt * tVal * (sinkX + 22) + tVal * tVal * (sinkX - 10);
+          const sy = omt * omt * (surfaceY + 26) + 2 * omt * tVal * ((surfaceY + deepY) * 0.5) + tVal * tVal * deepY;
+          ctx.fillStyle = '#e0e7ff';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy + 7);
+          ctx.lineTo(sx - 5.5, sy - 4);
+          ctx.lineTo(sx, sy - 1);
+          ctx.lineTo(sx + 5.5, sy - 4);
+          ctx.closePath();
+          ctx.fill();
+        }
 
         // Deep return current flowing south along the deep ocean
+        const deepEndX = 48;
         ctx.strokeStyle = 'rgba(99, 102, 241, 0.28)';
         ctx.lineWidth = 20;
-        ctx.setLineDash([]);
-        ctx.beginPath(); ctx.moveTo(sinkX - 10, deepY); ctx.lineTo(44, deepY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sinkX - 10, deepY); ctx.lineTo(deepEndX, deepY); ctx.stroke();
 
         ctx.strokeStyle = '#818cf8';
         ctx.lineWidth = 6.5;
         ctx.setLineDash([7, 11]);
-        ctx.lineDashOffset = -state.t * 22;
-        ctx.beginPath(); ctx.moveTo(sinkX - 10, deepY); ctx.lineTo(44, deepY); ctx.stroke();
+        ctx.lineDashOffset = -state.t * 26;
+        ctx.beginPath(); ctx.moveTo(sinkX - 10, deepY); ctx.lineTo(deepEndX, deepY); ctx.stroke();
         ctx.setLineDash([]);
+
+        // Animated leftward chevrons (◀ ◀ ◀) along deep current
+        const deepSpacing = 54;
+        const deepOffset = (state.t * 40) % deepSpacing;
+        ctx.fillStyle = '#e0e7ff';
+        for (let x = sinkX - 24 - deepOffset; x > deepEndX + 16; x -= deepSpacing) {
+          ctx.beginPath();
+          ctx.moveTo(x - 8, deepY);
+          ctx.lineTo(x + 5, deepY - 5.5);
+          ctx.lineTo(x + 1.5, deepY);
+          ctx.lineTo(x + 5, deepY + 5.5);
+          ctx.closePath();
+          ctx.fill();
+        }
 
         // Arrowhead pointing left/south
         ctx.fillStyle = '#818cf8';
         ctx.beginPath();
-        ctx.moveTo(26, deepY);
-        ctx.lineTo(50, deepY - 11);
-        ctx.lineTo(50, deepY + 11);
+        ctx.moveTo(deepEndX - 18, deepY);
+        ctx.lineTo(deepEndX + 6, deepY - 11);
+        ctx.lineTo(deepEndX + 6, deepY + 11);
         ctx.closePath();
         ctx.fill();
 
-        // Labels for sinking & deep current
+        // Labels for sinking & deep current (kept clear of bottom-left legend)
         ctx.fillStyle = '#e0e7ff';
         ctx.font = '700 11.5px Inter, sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText('❄️ Vannet avkjøles & havis', sinkX - 16, surfaceY + 42);
-        ctx.fillText('skiller ut salt → tungt!', sinkX - 16, surfaceY + 57);
-        ctx.fillText('⬇️ Synker mot dypet', sinkX - 18, (surfaceY + deepY) * 0.52);
+        ctx.fillText('❄️ Vannet avkjøles & havis', sinkX - 18, surfaceY + 42);
+        ctx.fillText('skiller ut salt → tungt!', sinkX - 18, surfaceY + 57);
+        ctx.fillText('⬇️ Synker mot dypet', sinkX - 20, (surfaceY + deepY) * 0.52);
 
-        ctx.textAlign = 'left';
-        ctx.fillText('🔵 Dyphavsstrøm (AMOC · 2000–3800 m) – kaldt, salt vann strømmer sørover', 36, deepY - 18);
+        ctx.textAlign = 'right';
+        ctx.fillText('🔵 Dyphavsstrøm (AMOC · 2000–3800 m) – kaldt, salt vann sørover', sinkX - 16, deepY - 18);
         ctx.restore();
       } else {
-        ctx.fillStyle = 'rgba(199, 210, 254, 0.85)';
+        ctx.fillStyle = 'rgba(199, 210, 254, 0.9)';
         ctx.font = '600 11.5px Inter, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('💡 Slå på «⬇️ Dyphavsstrøm (AMOC)» i panelet for å se dyphavsstrømmen under overflaten', 26, Math.min(H - 36, deepY));
+        ctx.textAlign = 'right';
+        ctx.fillText('💡 Slå på «⬇️ Dyphavsstrøm (AMOC)» for å se strømmen i dypet', W - 72, Math.min(H - 34, deepY));
       }
 
       // Ocean floor
-      const seabedY = Math.min(H - 18, floorY * 0.72);
       if (seabedY < H) {
         ctx.fillStyle = '#070b14';
         ctx.beginPath();
@@ -1052,10 +1141,10 @@
         ctx.lineTo(W, H);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
         ctx.font = '600 10px Inter, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('Havbunn (~4 000 m dyp)', 20, Math.min(H - 8, seabedY + 18));
+        ctx.textAlign = 'center';
+        ctx.fillText('Havbunn (~4 000 m dyp)', W * 0.55, Math.min(H - 8, seabedY + 18));
       }
 
       // Right-hand depth scale ruler
@@ -1159,6 +1248,12 @@
       fsMin = !fsMin;
       document.getElementById('fs-layers-body').classList.toggle('hidden', fsMin);
       document.getElementById('btn-toggle-fs-layers').textContent = fsMin ? '+ Vis' : '− Minimer';
+    });
+    let legendMin = false;
+    document.getElementById('btn-toggle-legend').addEventListener('click', () => {
+      legendMin = !legendMin;
+      document.getElementById('legend-body').classList.toggle('hidden', legendMin);
+      document.getElementById('btn-toggle-legend').textContent = legendMin ? '+ Vis' : '− Minimer';
     });
 
     function syncButtons() {
