@@ -135,7 +135,7 @@
           <div id="fs-layers-body" class="mt-2 space-y-1.5">
             <div class="grid grid-cols-2 gap-1.5">
               <button type="button" data-layer="cells" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">🔄 Celler: AV</button>
-              <button type="button" data-layer="passat" class="fs-layer-btn px-2 py-1 rounded-lg border border-amber-500/50 bg-amber-600/80 text-white text-left font-medium">🌬️ Vindbelter: PÅ</button>
+              <button type="button" data-layer="passat" class="fs-layer-btn px-2 py-1 rounded-lg border border-amber-500/50 bg-amber-600/80 text-white text-left font-medium">🌬️ Vindnavn: PÅ</button>
               <button type="button" data-layer="coriolis" class="fs-layer-btn px-2 py-1 rounded-lg border border-emerald-500/50 bg-emerald-600/80 text-white text-left font-medium">🌀 Coriolis: PÅ</button>
               <button type="button" data-layer="precip" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">☁️ Skyer: AV</button>
               <button type="button" data-layer="jet" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">✈️ Jet: AV</button>
@@ -203,8 +203,8 @@
 
         <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
           <div>
-            <p class="font-bold">🌬️ Passat &amp; vestavind</p>
-            <p class="text-[11px] text-sec">Slå av/på belter og navn</p>
+            <p class="font-bold">🌬️ Vindbelte-navn</p>
+            <p class="text-[11px] text-sec">Vis navn på passat &amp; vestavind</p>
           </div>
           <button id="toggle-passat" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold shrink-0 transition-colors">PÅ</button>
         </div>
@@ -1623,7 +1623,6 @@
         }
 
         if (wp.trail.length < 3) return;
-        if (!state.passatOn && Math.abs(latDeg - state.seasonOffset * 10) < 60) return;
         const projected = wp.trail.map(pt => project(pt.lon, pt.lat, cx, cy, R * 1.014));
         const visPts = projected.filter(p => p.visible);
         if (visPts.length < 3) return;
@@ -2237,7 +2236,7 @@
     function syncFullscreenLayerUI() {
       const map = {
         cells: [state.cellsOn, '🔄 Celler', 'bg-indigo-600/85 border-indigo-400/60'],
-        passat: [state.passatOn, '🌬️ Vindbelter', 'bg-amber-600/85 border-amber-400/60'],
+        passat: [state.passatOn, '🌬️ Vindnavn', 'bg-amber-600/85 border-amber-400/60'],
         coriolis: [state.coriolisOn, '🌀 Coriolis', 'bg-emerald-600/85 border-emerald-400/60'],
         precip: [state.precipOn, '☁️ Skyer', 'bg-sky-600/85 border-sky-400/60'],
         jet: [state.jetOn, '✈️ Jet', 'bg-fuchsia-600/85 border-fuchsia-400/60'],
