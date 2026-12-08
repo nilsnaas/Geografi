@@ -1213,33 +1213,46 @@
 
       // Continents & Countries (either dynamic atlas palette OR the 4 FHI climate zones on land)
       if (state.zonesOn) {
-        // Clip to all visible landmasses, then paint the 4 wavy climate zones
-        ctx.save();
-        ctx.beginPath();
+        // Offscreen buffer with source-in avoids ctx.clip() winding bugs and antimeridian tears over the Pacific
+        if (!window._zonesCanvas) {
+          window._zonesCanvas = document.createElement('canvas');
+        }
+        const zc = window._zonesCanvas;
+        if (zc.width !== canvas.width || zc.height !== canvas.height) {
+          zc.width = canvas.width;
+          zc.height = canvas.height;
+        }
+        const zCtx = zc.getContext('2d');
+        zCtx.setTransform(1, 0, 0, 1, 0, 0);
+        zCtx.clearRect(0, 0, zc.width, zc.height);
+
+        // 1. Paint solid landmass mask cleanly (each country filled individually)
+        zCtx.globalCompositeOperation = 'source-over';
+        zCtx.fillStyle = '#ffffff';
         COUNTRY_SHAPES.forEach(([, poly]) => {
           const pts = poly.map(([lon, lat]) => project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R));
           if (!pts.some(p => p.visible)) return;
-          pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-          ctx.closePath();
+          zCtx.beginPath();
+          pts.forEach((p, idx) => idx === 0 ? zCtx.moveTo(p.x, p.y) : zCtx.lineTo(p.x, p.y));
+          zCtx.closePath();
+          zCtx.fill();
         });
-        ctx.clip();
 
-        // Realistic wavy climate zone boundaries (Gulf Stream bends temperate northward in Europe/Norway)
+        // 2. Composite wavy climate zones strictly inside landmass using front-hemisphere quads
+        zCtx.globalCompositeOperation = 'source-in';
+
         const getZoneBound = (lonDeg, baseLat) => {
           if (baseLat === 56) {
-            // Polar/subpolar vs Temperate boundary
             const gulf = 10 * Math.exp(-Math.pow((lonDeg - 8) / 22, 2));
             const siberiaDip = -9 * Math.exp(-Math.pow((lonDeg - 105) / 40, 2));
             const canadaDip = -7 * Math.exp(-Math.pow((lonDeg + 85) / 30, 2));
             return baseLat + gulf + siberiaDip + canadaDip;
           }
           if (baseLat === 38) {
-            // Temperate vs Subtropical boundary
             const euroLift = 4 * Math.exp(-Math.pow((lonDeg - 12) / 28, 2));
             return baseLat + euroLift;
           }
           if (baseLat === 19) {
-            // Subtropical vs Tropical boundary
             const asiaLift = 5 * Math.exp(-Math.pow((lonDeg - 95) / 30, 2));
             return baseLat + asiaLift;
           }
@@ -1247,34 +1260,43 @@
         };
 
         const fhiBands = [
-          { latA: (l) => -90, latB: (l) => -54, col: '#36647d' },                         // Polar S
-          { latA: (l) => -54, latB: (l) => -38, col: '#6cc49e' },                         // Temperert S
-          { latA: (l) => -38, latB: (l) => -19, col: '#eab364' },                         // Subtropisk S
-          { latA: (l) => -19, latB: (l) => getZoneBound(l, 19), col: '#c04438' },         // Tropisk
+          { latA: () => -90, latB: () => -54, col: '#36647d' },                         // Polar S
+          { latA: () => -54, latB: () => -38, col: '#6cc49e' },                         // Temperert S
+          { latA: () => -38, latB: () => -19, col: '#eab364' },                         // Subtropisk S
+          { latA: () => -19, latB: (l) => getZoneBound(l, 19), col: '#c04438' },        // Tropisk
           { latA: (l) => getZoneBound(l, 19), latB: (l) => getZoneBound(l, 38), col: '#eab364' }, // Subtropisk N
           { latA: (l) => getZoneBound(l, 38), latB: (l) => getZoneBound(l, 56), col: '#6cc49e' }, // Temperert N
-          { latA: (l) => getZoneBound(l, 56), latB: (l) => 90, col: '#36647d' }           // Polar/subpolar N
+          { latA: (l) => getZoneBound(l, 56), latB: () => 90, col: '#36647d' }          // Polar/subpolar N
         ];
 
-        const camLonDeg = state.rotLon * 180 / Math.PI;
-        const normLon = (deg) => ((deg + 540) % 360) - 180;
-        fhiBands.forEach(fb => {
-          ctx.fillStyle = fb.col;
-          ctx.beginPath();
-          for (let dLon = -180; dLon <= 180; dLon += 5) {
-            const lonDeg = camLonDeg + dLon;
-            const p = project(lonDeg * Math.PI / 180, fb.latB(normLon(lonDeg)) * Math.PI / 180, cx, cy, R);
-            if (dLon === -180) ctx.moveTo(p.x, p.y);
-            else ctx.lineTo(p.x, p.y);
-          }
-          for (let dLon = 180; dLon >= -180; dLon -= 5) {
-            const lonDeg = camLonDeg + dLon;
-            const p = project(lonDeg * Math.PI / 180, fb.latA(normLon(lonDeg)) * Math.PI / 180, cx, cy, R);
-            ctx.lineTo(p.x, p.y);
-          }
-          ctx.closePath();
-          ctx.fill();
-        });
+        const step = 10;
+        for (let lon = -180; lon < 180; lon += step) {
+          const lon1 = lon;
+          const lon2 = lon + step;
+          const r1 = lon1 * Math.PI / 180;
+          const r2 = lon2 * Math.PI / 180;
+          fhiBands.forEach(fb => {
+            const p1a = project(r1, fb.latA(lon1) * Math.PI / 180, cx, cy, R);
+            const p2a = project(r2, fb.latA(lon2) * Math.PI / 180, cx, cy, R);
+            const p2b = project(r2, fb.latB(lon2) * Math.PI / 180, cx, cy, R);
+            const p1b = project(r1, fb.latB(lon1) * Math.PI / 180, cx, cy, R);
+            if (p1a.z < -0.25 && p2a.z < -0.25 && p2b.z < -0.25 && p1b.z < -0.25) return;
+
+            zCtx.fillStyle = fb.col;
+            zCtx.beginPath();
+            zCtx.moveTo(p1a.x, p1a.y);
+            zCtx.lineTo(p2a.x, p2a.y);
+            zCtx.lineTo(p2b.x, p2b.y);
+            zCtx.lineTo(p1b.x, p1b.y);
+            zCtx.closePath();
+            zCtx.fill();
+          });
+        }
+
+        zCtx.globalCompositeOperation = 'source-over';
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(zc, 0, 0);
         ctx.restore();
 
         // Crisp coastline outline over zone colors
