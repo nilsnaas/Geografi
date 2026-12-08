@@ -163,6 +163,7 @@
         <a href="https://nilsnaas.github.io/Startside/" class="fagportal-btn inline-flex items-center gap-1 px-3 py-1 rounded-full font-semibold transition-colors">📚 Fagportal <span class="text-sec">↗</span></a>
         <a href="index.html" class="elevated-surface border hover:border-emerald-500/50 px-2.5 py-1 rounded-lg font-medium transition-colors">🏠 Startside</a>
         <a href="vindsimulator.html" class="bg-amber-500/20 border border-amber-500/40 hover:bg-amber-500/30 text-amber-300 px-2.5 py-1 rounded-lg font-semibold transition-colors">🌍 3D-vindsimulator</a>
+        <a href="havstromsimulator.html" class="bg-cyan-500/20 border border-cyan-500/40 hover:bg-cyan-500/30 text-cyan-300 px-2.5 py-1 rounded-lg font-semibold transition-colors">🌊 3D-havstrømmer</a>
         <a href="arealsimulator.html" class="bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-300 px-2.5 py-1 rounded-lg font-semibold transition-colors">⚖️ Arealsimulator</a>
         <button type="button" data-bookchap="0" class="bookchap-pill px-2.5 py-1 rounded-lg elevated-surface border text-sec hover:text-current font-medium transition-colors">🌳 Tre 0 (Kap. 0)</button>
         <button type="button" data-bookchap="3" class="bookchap-pill px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-600 text-white font-semibold transition-colors">🌳 Tre 1 (Kap. 3)</button>
@@ -1481,6 +1482,18 @@
           <p><strong>Varme havstrømmer og ${g('den-nordatlantiske-strommen', 'Den nordatlantiske strømmen')}:</strong> Permanente vindbelter setter verdenshavene i bevegelse. Vann har svært høy <em>varmekapasitet</em> – det lagrer mye varme og bruker lang tid på å varmes opp og kjøles ned. Fra Det karibiske hav fører Golfstrømmen og dens forlengelse, Den nordatlantiske strømmen, enorme mengder varmt vann nordover langs hele norskekysten og opp mot Svalbard. Varmetransporten inn i Norskehavet tilsvarer rundt 50 ganger hele verdens energiforbruk! Takket være dette varme vannet og milde vestavinder har <strong>Røst i Nordland</strong> en januar-middel på <strong>0 °C</strong>, mens <strong>Noatak i Alaska</strong> på samme breddegrad (67,5° N) har <strong>−26 °C</strong>. Dessuten holder strømmen kysten av Finnmark og deler av Barentshavet isfrie om vinteren.</p>
           <p><strong>${g('dyphavsstrom', 'Dyphavsstrømmen')} og ${g('amoc', 'AMOC')}:</strong> Når overflatevannet gir fra seg varme til lufta i nord og blandes med kaldt, salt vann i polare strøk (særlig når havis fryser og skiller ut salt), får det høyere massetetthet. Det tunge vannet synker mot havbunnen og strømmer sørover som en dyp havstrøm tilbake mot ekvator. Dette samspillet mellom varm overflatestrøm nordover og kald dyphavsstrøm sørover kalles <strong>AMOC</strong> (den atlantiske meridionale sirkulasjonen). På den andre siden kan <em>kalde havstrømmer</em> (som Labradorstrømmen ved Canada eller Humboldtstrømmen langs Sør-Amerikas vestkyst) gi kalde vintre og tørre kystørkener som Atacama, fordi kald sjøluft ikke tar opp nok fuktighet til å gi regn.</p>
           <p><strong>Fjell og fjellkjeder:</strong> Fjellkjeder styrer vindretningen og fordeler nedbøren. Fordi den skandinaviske fjellkjeden (<strong>Langfjella</strong>) går fra nord til sør, fungerer den ikke som en vegg mot nordavind. Dermed kan bitende kald polarluft strømme langt sørover i Norge og Europa, mens mild vestavinds- og sønnavindsluft også kan nå helt opp til Svalbard. På tvers hindrer fjellene derimot fuktige vestavinder fra å passere uten å gi fra seg regn først. I Asia går derimot fjellkjeder som Himalaya fra øst til vest og stenger kald sibirluft ute fra India.</p>
+          <div class="mt-4 rounded-xl overflow-hidden border border-cyan-500/30 bg-[#040c18]">
+            <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-900/90 border-b border-white/10 text-xs">
+              <span class="font-semibold text-cyan-300">🌊 Interaktiv 3D-havstrømsimulator</span>
+              <span class="text-slate-400 hidden sm:inline">Varme &amp; kalde strømmer, dypvannspumpe, El Niño og klimagrafer</span>
+            </div>
+            <div class="relative w-full h-64 sm:h-72">
+              <iframe src="havstromsimulator.html?embed=1" title="Enkel 3D-visning av globale havstrømmer" class="w-full h-full border-0 pointer-events-none" loading="lazy"></iframe>
+              <a href="havstromsimulator.html" class="absolute inset-0 flex items-end justify-end p-3 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent group">
+                <span class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow-lg transition-transform group-hover:scale-105">🌊 Åpne full simulator ↗</span>
+              </a>
+            </div>
+          </div>
         `,
         caseHtml: `
           <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">

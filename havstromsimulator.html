@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="nb" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D-havstrømsimulator – Varme, kalde strømmer &amp; AMOC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+    :root {
+      --bg: #070d18;
+      --panel: #0f172a;
+      --elevated: #1e293b;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --text-sec: #94a3b8;
+    }
+    html.light {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --elevated: #f8fafc;
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --text-sec: #475569;
+    }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .panel-surface { background: var(--panel); border-color: var(--border); }
+    .elevated-surface { background: var(--elevated); border-color: var(--border); }
+    .text-sec { color: var(--text-sec); }
+    canvas { touch-action: none; }
+    body.embed-mode header, body.embed-mode aside, body.embed-mode #hud-controls, body.embed-mode #info-cards, body.embed-mode #fs-layers-panel { display: none !important; }
+    body.embed-mode main { padding: 0 !important; max-width: none !important; }
+    body.embed-mode #globe-stage { border: 0 !important; border-radius: 0 !important; }
+    body.embed-mode #globe-canvas { height: 100vh !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="panel-surface border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <a href="kunnskapstre.html" class="elevated-surface border px-3 py-1.5 rounded-lg text-xs font-medium hover:border-sky-500/60 transition-colors">← Tilbake til boka</a>
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Kapittel 4.3 · Interaktiv 3D-modell</span>
+        <h1 class="font-serif text-lg sm:text-xl font-bold leading-tight">Globale havstrømmer, Golfstrømmen &amp; dyphavsstrøm (AMOC)</h1>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="vindsimulator.html" class="elevated-surface border px-2.5 py-1.5 rounded-lg text-xs font-medium hover:border-amber-500/60 transition-colors">🌍 Vindsimulator</a>
+      <button id="theme-toggle" type="button" class="elevated-surface border px-2.5 py-1.5 rounded-lg text-xs font-medium" title="Bytt tema">🌙</button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- 3D Globe Canvas Column -->
+    <div class="lg:col-span-8 flex flex-col gap-3">
+      <div id="globe-stage" class="relative panel-surface border rounded-2xl overflow-hidden shadow-xl">
+        <canvas id="globe-canvas" class="w-full h-[460px] sm:h-[580px] block cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- HUD top-left: quick presets -->
+        <div id="hud-controls" class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+          <button type="button" data-focus="norway" class="focus-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-emerald-600/90 text-white text-xs font-medium border border-slate-700/70 backdrop-blur-xs transition-colors">🇳🇴 Norge &amp; Golfstrømmen</button>
+          <button type="button" data-focus="atlantic" class="focus-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-sky-600/90 text-white text-xs font-medium border border-slate-700/70 backdrop-blur-xs transition-colors">🌊 Atlanterhavet (AMOC)</button>
+          <button type="button" data-focus="pacific" class="focus-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-amber-600/90 text-white text-xs font-medium border border-slate-700/70 backdrop-blur-xs transition-colors">🐠 Stillehavet (El Niño)</button>
+          <button type="button" data-focus="south" class="focus-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-blue-600/90 text-white text-xs font-medium border border-slate-700/70 backdrop-blur-xs transition-colors">🐧 Sørishavet</button>
+        </div>
+
+        <!-- HUD top-right: instructions -->
+        <div class="absolute top-3 right-3 hidden sm:flex items-center gap-2 z-10">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900/75 text-slate-300 text-[11px] border border-slate-700/60 backdrop-blur-xs">Dra: roter · Scroll: zoom</span>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-600/90 text-white text-[11px] font-semibold">Klikk: 📊 Statistikk-popup</span>
+        </div>
+
+        <!-- HUD bottom-left: legend -->
+        <div class="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 space-y-1 pointer-events-none z-10">
+          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Varme overflatestrømmer (f.eks. Golfstrømmen)</div>
+          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Kalde overflatestrømmer (f.eks. Labrador / Peru)</div>
+          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400 inline-block"></span> Dyphavsstrøm (kald &amp; salt, AMOC)</div>
+        </div>
+
+        <!-- HUD bottom-right: Fullscreen compact layer controls -->
+        <div id="fs-layers-panel" class="hidden absolute bottom-3 right-3 bg-slate-950/88 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 max-w-[270px] z-20">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-bold text-[10px] uppercase tracking-wider text-slate-400">Lag &amp; styring</span>
+            <button id="btn-toggle-fs-layers" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition-colors">− Minimer</button>
+          </div>
+          <div id="fs-layers-body" class="mt-2 space-y-1.5">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-layer="warm" class="fs-layer-btn px-2 py-1 rounded-lg border border-rose-500/50 bg-rose-600/80 text-white text-left font-medium">🔴 Varme: PÅ</button>
+              <button type="button" data-layer="cold" class="fs-layer-btn px-2 py-1 rounded-lg border border-sky-500/50 bg-sky-600/80 text-white text-left font-medium">🔵 Kalde: PÅ</button>
+              <button type="button" data-layer="names" class="fs-layer-btn px-2 py-1 rounded-lg border border-amber-500/50 bg-amber-600/80 text-white text-left font-medium">🏷️ Navn: PÅ</button>
+              <button type="button" data-layer="deep" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">⬇️ Dyphav: AV</button>
+              <button type="button" data-layer="zones" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">🗺️ Soner: AV</button>
+              <button type="button" data-layer="elnino" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">🐠 El Niño: AV</button>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1 border-t border-slate-700/60">
+              <button id="fs-zoom-out" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">−</button>
+              <button id="fs-zoom-in" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">+</button>
+              <button id="fs-spin-btn" type="button" class="flex-1 px-2 py-1 rounded-lg bg-emerald-600/85 text-white font-semibold">🔄 Rotasjon: PÅ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistics Popup Modal -->
+        <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div class="panel-surface border rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-500/20">
+              <div>
+                <p id="modal-coords" class="text-xs font-bold uppercase tracking-wider text-sky-400">60° N · 5° Ø</p>
+                <h2 id="modal-title" class="font-serif text-xl sm:text-2xl font-bold mt-0.5">Bergen / Vestlandet</h2>
+              </div>
+              <button id="modal-close" type="button" class="elevated-surface border px-3 py-1.5 rounded-lg text-xs font-semibold hover:border-rose-500/60">✕ Lukk</button>
+            </div>
+            <div class="p-5 space-y-4">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                <div class="elevated-surface border rounded-xl p-2.5">
+                  <p class="text-sec text-[10px] uppercase">Havstrøm</p>
+                  <p id="modal-current" class="font-bold text-rose-400 text-sm mt-0.5">Golfstrømmen</p>
+                </div>
+                <div class="elevated-surface border rounded-xl p-2.5">
+                  <p class="text-sec text-[10px] uppercase">Havtemperatur</p>
+                  <p id="modal-sst" class="font-bold text-sky-400 text-sm mt-0.5">6–15 °C</p>
+                </div>
+                <div class="elevated-surface border rounded-xl p-2.5">
+                  <p class="text-sec text-[10px] uppercase">Årsnedbør</p>
+                  <p id="modal-rain" class="font-bold text-emerald-400 text-sm mt-0.5">2250 mm/år</p>
+                </div>
+                <div class="elevated-surface border rounded-xl p-2.5">
+                  <p class="text-sec text-[10px] uppercase">Klimasone</p>
+                  <p id="modal-zone" class="font-bold text-sm mt-0.5">C · Varmtemperert</p>
+                </div>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-sec mb-2">Klimadiagram (månedlig nedbør i mm &amp; temperatur i °C)</p>
+                <canvas id="modal-chart" width="520" height="190" class="w-full h-auto rounded-xl border border-slate-500/20 bg-slate-950 cursor-crosshair"></canvas>
+              </div>
+              <p id="modal-note" class="text-sm text-sec leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info cards -->
+      <div id="info-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="panel-surface border rounded-2xl p-4 space-y-2">
+          <h3 class="font-serif text-base font-bold text-rose-400">🔴 Hvorfor har Norge så mildt klima?</h3>
+          <p class="text-xs text-sec leading-relaxed">
+            <strong>Den nordatlantiske strømmen</strong> (forlengelsen av Golfstrømmen) frakter enormt mye varmt vann fra Karibia nordover langs norskekysten – tilsvarende 50 ganger verdens samlede energiforbruk. Dermed har <strong>Røst (67,5° N)</strong> 0 °C i januar, mens <strong>Noatak i Alaska</strong> på samme breddegrad har −26 °C.
+          </p>
+        </div>
+        <div class="panel-surface border rounded-2xl p-4 space-y-2">
+          <h3 class="font-serif text-base font-bold text-sky-400">🔵 Kalde havstrømmer &amp; kystørkener</h3>
+          <p class="text-xs text-sec leading-relaxed">
+            Kalde strømmer som <strong>Perustrømmen (Humboldtstrømmen)</strong> og <strong>Benguelastrømmen</strong> fører kaldt vann mot ekvator. Kald sjøluft gir lite fordamping og lite regn, noe som skaper tørre kystørkener som <strong>Atacama</strong> og <strong>Namib</strong> – og svært rike fiskebanker pga. næringsrikt oppvellingsvann.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Sidebar -->
+    <aside class="lg:col-span-4 flex flex-col gap-3">
+      <div class="panel-surface border rounded-2xl p-4 space-y-2.5 text-xs">
+        <h3 class="font-bold text-sm">⚙️ Kontrollpanel</h3>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button id="btn-spin" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold transition-colors">⏸ Pause rotasjon</button>
+          <button id="btn-zoom-in" type="button" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-semibold">🔍 +</button>
+          <button id="btn-zoom-out" type="button" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-semibold">🔍 −</button>
+          <button id="btn-fullscreen" type="button" class="elevated-surface border px-2.5 py-1.5 rounded-lg font-semibold hover:border-sky-500/60">⛶ Fullskjerm</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">🔴 Varme havstrømmer</p>
+            <p class="text-[11px] text-sec">Golfstrømmen, Kuroshio, ekvatorial</p>
+          </div>
+          <button id="toggle-warm" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold shrink-0 transition-colors">PÅ</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">🔵 Kalde havstrømmer</p>
+            <p class="text-[11px] text-sec">Labrador, Peru, Benguela, Sørishavet</p>
+          </div>
+          <button id="toggle-cold" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold shrink-0 transition-colors">PÅ</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">🏷️ Strømnavn</p>
+            <p class="text-[11px] text-sec">Vis/skjul navn på havstrømmene</p>
+          </div>
+          <button id="toggle-names" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold shrink-0 transition-colors">PÅ</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">⬇️ Dyphavsstrøm (AMOC)</p>
+            <p class="text-[11px] text-sec">Kaldt, salt vann synker i nord</p>
+          </div>
+          <button id="toggle-deep" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors">AV</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">🗺️ Klimasoner</p>
+            <p class="text-[11px] text-sec">Tropisk, subtropisk, temperert, polar</p>
+          </div>
+          <button id="toggle-zones" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors">AV</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">🐠 El Niño-tilstand</p>
+            <p class="text-[11px] text-sec">Varmt vann strømmer øst mot Peru</p>
+          </div>
+          <button id="toggle-elnino" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors">AV</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <p class="font-bold">⚡ Strømhastighet</p>
+            <span id="speed-label" class="text-[11px] font-semibold text-sky-400">Normal</span>
+          </div>
+          <input id="speed-slider" type="range" min="0" max="2" step="0.2" value="1" class="w-full accent-sky-500 cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="panel-surface border rounded-2xl p-4 space-y-2 text-xs">
+        <h3 class="font-bold text-sm">📍 Rask sammenligning (67,5° N)</h3>
+        <div class="elevated-surface border rounded-xl p-2.5 space-y-1">
+          <p class="font-semibold text-emerald-400">Røst (Nordland) vs. Noatak (Alaska)</p>
+          <p class="text-sec leading-relaxed">Begge ligger på ca. 67,5° N, men Røst varmes av Den nordatlantiske strømmen (<strong>0 °C</strong> i jan) mens Noatak har <strong>−26 °C</strong>. Klikk på kartet for å se klimadiagram!</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="world-data.js"></script>
+  <script>
+    const htmlEl = document.documentElement;
+    const themeBtn = document.getElementById('theme-toggle');
+    if (localStorage.getItem('geo-theme') === 'light') { htmlEl.classList.remove('dark'); htmlEl.classList.add('light'); themeBtn.textContent = '☀️'; }
+    themeBtn.addEventListener('click', () => {
+      const isLight = htmlEl.classList.toggle('light');
+      htmlEl.classList.toggle('dark', !isLight);
+      themeBtn.textContent = isLight ? '☀️' : '🌙';
+      localStorage.setItem('geo-theme', isLight ? 'light' : 'dark');
+    });
+
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.body.classList.add('embed-mode');
+    }
+
+    const canvas = document.getElementById('globe-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const COUNTRY_SHAPES = (typeof COUNTRY_POLYS !== 'undefined') ? COUNTRY_POLYS : [];
+    const BORDERS = (typeof COUNTRY_BORDERS !== 'undefined') ? COUNTRY_BORDERS : [];
+    const COUNTRIES = (typeof COUNTRY_LABELS !== 'undefined') ? COUNTRY_LABELS : [];
+    const WORLD_CAPITALS = (typeof CAPITALS !== 'undefined') ? CAPITALS : [];
+    const COUNTRY_PALETTE = ['#153243', '#193b4d', '#1b4332', '#1e3f20', '#283618', '#1d3557', '#264653', '#2a4d3e', '#1f4037', '#2b4162', '#22333b', '#2d4a3e'];
+
+    const state = {
+      rotLon: 8 * Math.PI / 180,
+      rotLat: 42 * Math.PI / 180,
+      targetLon: null,
+      targetLat: null,
+      zoom: 1.0,
+      targetZoom: 1.0,
+      autoSpin: true,
+      spinSpeed: 1.0,
+      warmOn: true,
+      coldOn: true,
+      namesOn: true,
+      deepOn: false,
+      zonesOn: false,
+      elNinoOn: false,
+      chartData: null,
+      dragging: false,
+      dragMoved: false,
+      userDragged: false,
+      lastX: 0,
+      lastY: 0,
+      t: 0
+    };
+
+    // Ocean Current Definitions matching the textbook map: [lon, lat] waypoints
+    const OCEAN_CURRENTS = [
+      // WARM CURRENTS (red)
+      { name: 'Golfstrømmen', type: 'warm', labelIdx: 1, pts: [[-80,25],[-73,33],[-60,39],[-45,43],[-32,46]] },
+      { name: 'Den nordatlantiske strømmen', type: 'warm', labelIdx: 2, pts: [[-32,46],[-18,53],[-4,59],[6,63],[16,69],[28,72],[40,74]] },
+      { name: 'Den nordlige ekvatorialstrømmen', type: 'warm', labelIdx: 1, pts: [[-22,16],[-40,15],[-60,14],[-74,17]] },
+      { name: 'Den sørlige ekvatorialstrømmen', type: 'warm', labelIdx: 1, pts: [[8,-4],[-12,-5],[-32,-6]] },
+      { name: 'Brasilsstrømmen', type: 'warm', labelIdx: 1, pts: [[-36,-10],[-38,-22],[-46,-34]] },
+      { name: 'Agulhasstrømmen', type: 'warm', labelIdx: 1, pts: [[44,-14],[34,-26],[22,-36]] },
+      { name: 'Den ekvatorielle motstrømmen', type: 'warm', labelIdx: 1, pts: [[-165,6],[-135,7],[-105,7],[-85,8]] },
+      { name: 'Den nordlige ekvatorialstrømmen', type: 'warm', labelIdx: 1, pts: [[-105,15],[-138,16],[-175,16],[150,15],[128,14]] },
+      { name: 'Kuroshiostrømmen', type: 'warm', labelIdx: 1, pts: [[124,20],[132,29],[144,36],[158,40]] },
+      { name: 'Den nordlige Stillehavsstrømmen', type: 'warm', labelIdx: 1, pts: [[158,40],[-175,43],[-145,44],[-128,42]] },
+      { name: 'Øst-Australiastrømmen', type: 'warm', labelIdx: 1, pts: [[156,-18],[155,-29],[150,-38]] },
+      { name: 'Monsunstrømmen (Indiahavet)', type: 'warm', labelIdx: 0, pts: [[56,6],[72,5],[88,6],[96,2]] },
+      { name: 'Den sørlige ekvatorialstrømmen', type: 'warm', labelIdx: 1, pts: [[105,-12],[78,-12],[54,-12]] },
+
+      // COLD CURRENTS (blue)
+      { name: 'Labradorstrømmen', type: 'cold', labelIdx: 1, pts: [[-62,64],[-58,56],[-50,48],[-52,42]] },
+      { name: 'Øst-Grønlandsstrømmen', type: 'cold', labelIdx: 1, pts: [[-14,76],[-22,68],[-36,62],[-45,59]] },
+      { name: 'Kanariestrømmen', type: 'cold', labelIdx: 1, pts: [[-14,34],[-18,24],[-20,16]] },
+      { name: 'Benguelastrømmen', type: 'cold', labelIdx: 1, pts: [[16,-34],[12,-22],[8,-10]] },
+      { name: 'Perustrømmen (Humboldt)', type: 'cold', labelIdx: 1, elNinoAffected: true, pts: [[-76,-42],[-74,-28],[-78,-14],[-82,-4]] },
+      { name: 'Falklandstrømmen', type: 'cold', labelIdx: 1, pts: [[-66,-54],[-62,-44],[-56,-36]] },
+      { name: 'Californiastrømmen', type: 'cold', labelIdx: 1, pts: [[-126,42],[-122,32],[-114,22]] },
+      { name: 'Oyashiostrømmen', type: 'cold', labelIdx: 1, pts: [[164,54],[154,46],[146,40]] },
+      { name: 'Vest-Australiastrømmen', type: 'cold', labelIdx: 1, pts: [[110,-34],[111,-22],[108,-14]] },
+      { name: 'Sørishavsstrømmen (Vestavindsdriften)', type: 'cold', labelIdx: 2, pts: [[-60,-56],[-10,-55],[40,-54],[100,-55],[160,-56],[-140,-56],[-80,-56]] },
+
+      // DEEP WATER AMOC (indigo)
+      { name: 'Dyphavsstrøm (AMOC)', type: 'deep', labelIdx: 2, pts: [[2,74],[-8,66],[-24,56],[-38,44],[-44,28],[-36,10],[-28,-12],[-24,-34]] }
+    ];
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width));
+      canvas.height = Math.max(360, Math.floor(rect.height));
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function getGlobeRadius(W, H) {
+      return Math.min(W, H) * 0.43 * state.zoom;
+    }
+
+    function project(lon, lat, cx, cy, R) {
+      const x1 = Math.cos(lat) * Math.sin(lon - state.rotLon);
+      const y1 = Math.sin(lat);
+      const z1 = Math.cos(lat) * Math.cos(lon - state.rotLon);
+
+      const cosT = Math.cos(state.rotLat);
+      const sinT = Math.sin(state.rotLat);
+      const y2 = y1 * cosT - z1 * sinT;
+      const z2 = y1 * sinT + z1 * cosT;
+
+      let px = x1;
+      let py = y2;
+      if (z2 < 0) {
+        const mag = Math.hypot(x1, y2) || 1;
+        px = x1 / mag;
+        py = y2 / mag;
+      }
+
+      return { x: cx + px * R, y: cy - py * R, z: z2, visible: z2 > 0 };
+    }
+
+    function screenToLatLon(px, py, cx, cy, R) {
+      const nx = (px - cx) / R;
+      const ny = (cy - py) / R;
+      const r2 = nx * nx + ny * ny;
+      if (r2 > 1) return null;
+      const nz = Math.sqrt(1 - r2);
+
+      const cosT = Math.cos(state.rotLat);
+      const sinT = Math.sin(state.rotLat);
+      const y1 = ny * cosT + nz * sinT;
+      const z1 = -ny * sinT + nz * cosT;
+      const x1 = nx;
+
+      const lat = Math.asin(Math.max(-1, Math.min(1, y1)));
+      let lon = state.rotLon + Math.atan2(x1, z1);
+      while (lon > Math.PI) lon -= Math.PI * 2;
+      while (lon < -Math.PI) lon += Math.PI * 2;
+      return { lon, lat };
+    }
+
+    function findNearestCapital(lonDeg, latDeg) {
+      if (!WORLD_CAPITALS.length) return null;
+      let best = null;
+      let bestDist = Infinity;
+      const cosLat = Math.max(0.2, Math.cos(latDeg * Math.PI / 180));
+      for (let i = 0; i < WORLD_CAPITALS.length; i++) {
+        const c = WORLD_CAPITALS[i];
+        let dLon = Math.abs(c[2] - lonDeg);
+        if (dLon > 180) dLon = 360 - dLon;
+        const dLat = c[3] - latDeg;
+        const d = Math.hypot(dLon * cosLat, dLat);
+        if (d < bestDist) { bestDist = d; best = c; }
+      }
+      const maxDeg = Math.max(1.8, 5.5 / state.zoom);
+      return bestDist <= maxDeg ? best : null;
+    }
+
+    function openStatsModal(lonRad, latRad) {
+      let lonDeg = lonRad * 180 / Math.PI;
+      let latDeg = latRad * 180 / Math.PI;
+      const cap = findNearestCapital(lonDeg, latDeg);
+      if (cap) { lonDeg = cap[2]; latDeg = cap[3]; }
+      const absLat = Math.abs(latDeg);
+
+      const latStr = `${Math.abs(Math.round(latDeg))}° ${latDeg >= 0 ? 'N' : 'S'}`;
+      const lonStr = `${Math.abs(Math.round(lonDeg))}° ${lonDeg >= 0 ? 'Ø' : 'V'}`;
+      document.getElementById('modal-coords').textContent = `${latStr} · ${lonStr}`;
+
+      let title = 'Valgt sted på kloden';
+      let current = 'Blandet';
+      let sst = '10–20 °C';
+      let rain = '700–1200 mm/år';
+      let zone = 'C · Temperert';
+      let note = 'Havstrømmer og breddegrad virker sammen for å forme temperaturen og nedbøren langs kysten.';
+
+      if (cap) {
+        const [cName, cCountry, , , tJan, tJul, cRain] = cap;
+        title = `${cName} (${cCountry})`;
+        rain = `${cRain} mm/år`;
+        const tMean = (tJan + tJul) / 2;
+        zone = absLat < 18 ? 'A · Tropisk' : absLat < 35 ? 'B/C · Subtropisk' : absLat < 63 ? 'C/D · Temperert' : 'E · Polart';
+        current = (lonDeg > -10 && lonDeg < 32 && latDeg > 55) ? 'Den nordatlantiske strømmen' : (lonDeg < -50 && latDeg > 25 && latDeg < 45) ? 'Golfstrømmen / Labrador' : (lonDeg < -68 && latDeg < -5 && latDeg > -40) ? 'Perustrømmen (kald)' : (lonDeg > 125 && latDeg > 25 && latDeg < 45) ? 'Kuroshiostrømmen (varm)' : 'Regional havstrøm';
+        sst = `${Math.max(-1, Math.round(tMean - 2))}–${Math.round(tJul + 1)} °C`;
+        note = `${cName} har middeltemperatur på ${tJan} °C i kaldeste måned og ${tJul} °C i varmeste måned, med ca. ${cRain} mm årsnedbør.`;
+      } else if (lonDeg > 3 && lonDeg < 18 && latDeg > 57 && latDeg < 71) {
+        title = 'Norskekysten (Bergen / Lofoten / Røst)';
+        current = 'Den nordatlantiske strømmen (varm)';
+        sst = '5–15 °C';
+        rain = '1200–2500 mm/år';
+        zone = 'C · Kystklima';
+        note = 'Varmt atlanterhavsvann fra Golfstrømmen holder kysten isfri hele vinteren og gir Røst 0 °C i januar (26 °C varmere enn Noatak i Alaska på samme breddegrad).';
+      } else if (lonDeg < -68 && lonDeg > -84 && latDeg < -2 && latDeg > -35) {
+        title = 'Perukysten & Atacama';
+        current = state.elNinoOn ? 'El Niño (varmt vann østover)' : 'Perustrømmen (kald)';
+        sst = state.elNinoOn ? '24–28 °C' : '14–18 °C';
+        rain = state.elNinoOn ? 'Kraftig regn & flom' : '< 50 mm/år (ørken)';
+        zone = 'B · Tørt kystklima';
+        note = state.elNinoOn
+          ? 'Under El Niño strømmer varmt vann mot Sør-Amerika, stopper kaldt oppvellingsvann, gir kraftig regn langs kysten og rammer fiskeriene.'
+          : 'Kald havstrøm gir lite fordamping og en av verdens tørreste ørkener (Atacama), men svært næringsrikt vann for fiskeri.';
+      } else if (absLat > 66) {
+        title = latDeg >= 0 ? 'Arktis & Svalbard' : 'Sørishavet & Antarktis';
+        current = latDeg >= 0 ? 'Polhavet / dypvannsdannelse' : 'Sørishavsstrømmen (kald)';
+        sst = '−1,8 til +4 °C';
+        rain = '150–400 mm/år';
+        zone = 'E · Polart klima';
+        note = 'Når overflatevannet avkjøles og fryser til havis i nord, skilles salt ut. Det kalde, salte og tunge vannet synker ned og driver dyphavsstrømmen (AMOC).';
+      }
+
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-current').textContent = current;
+      document.getElementById('modal-sst').textContent = sst;
+      document.getElementById('modal-rain').textContent = rain;
+      document.getElementById('modal-zone').textContent = zone;
+      document.getElementById('modal-note').textContent = note;
+
+      let temps = [], rains = [];
+      if (cap) {
+        const [, , , , tJan, tJul, cRain] = cap;
+        const tMean = (tJan + tJul) / 2;
+        const amp = (tJul - tJan) / 2;
+        for (let m = 0; m < 12; m++) {
+          const ph = ((m - 6) / 12) * Math.PI * 2;
+          temps.push(Math.round((tMean + amp * Math.cos(ph)) * 10) / 10);
+          rains.push(Math.max(2, Math.round((cRain / 12) * (1 - 0.2 * Math.cos(ph)))));
+        }
+      } else {
+        const tMean = absLat < 18 ? 26 : absLat < 38 ? 20 : absLat < 66 ? 7 : -6;
+        const amp = (absLat < 18 ? 2 : 9) * (latDeg >= 0 ? 1 : -1);
+        for (let m = 0; m < 12; m++) {
+          const ph = ((m - 6) / 12) * Math.PI * 2;
+          temps.push(Math.round((tMean + amp * Math.cos(ph)) * 10) / 10);
+          rains.push(absLat < 18 ? 170 : 95);
+        }
+      }
+      state.chartData = { temps, rains, maxR: Math.max(260, ...rains) };
+      drawModalChart(-1);
+      document.getElementById('stats-modal').classList.remove('hidden');
+    }
+
+    function drawModalChart(hoverIdx = -1) {
+      if (!state.chartData) return;
+      const { temps, rains, maxR } = state.chartData;
+      const mc = document.getElementById('modal-chart');
+      const mctx = mc.getContext('2d');
+      const W = mc.width, H = mc.height;
+      mctx.clearRect(0, 0, W, H);
+      mctx.fillStyle = '#080f1d';
+      mctx.fillRect(0, 0, W, H);
+
+      const padL = 50, padR = 44, padT = 18, padB = 26;
+      const cw = W - padL - padR, ch = H - padT - padB;
+      const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+      const monthsFull = ['Januar', 'Februar', 'Mars', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Desember'];
+
+      mctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      mctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (ch * i) / 4;
+        mctx.beginPath(); mctx.moveTo(padL, y); mctx.lineTo(W - padR, y); mctx.stroke();
+      }
+
+      [
+        { temp: 10, label: '+10°C', col: 'rgba(251, 191, 36, 0.45)', textCol: '#fbbf24', dash: [4, 4], lw: 1.2 },
+        { temp: 0, label: '0°C', col: 'rgba(226, 232, 240, 0.65)', textCol: '#f1f5f9', dash: [5, 3], lw: 1.5 },
+        { temp: -10, label: '−10°C', col: 'rgba(125, 211, 252, 0.45)', textCol: '#7dd3fc', dash: [4, 4], lw: 1.2 }
+      ].forEach(ref => {
+        const y = padT + ch - ((ref.temp + 25) / 60) * ch;
+        mctx.save();
+        mctx.strokeStyle = ref.col; mctx.lineWidth = ref.lw; mctx.setLineDash(ref.dash);
+        mctx.beginPath(); mctx.moveTo(padL, y); mctx.lineTo(W - padR, y); mctx.stroke();
+        mctx.setLineDash([]); mctx.fillStyle = ref.textCol; mctx.font = 'bold 9.5px Inter, sans-serif';
+        mctx.textAlign = 'right'; mctx.fillText(ref.label, padL - 5, y + 3);
+        mctx.restore();
+      });
+
+      const barW = (cw / 12) * 0.62;
+      rains.forEach((r, i) => {
+        const x = padL + (cw * (i + 0.5)) / 12 - barW / 2;
+        const bh = (r / maxR) * ch;
+        mctx.fillStyle = i === hoverIdx ? '#38bdf8' : 'rgba(56, 189, 248, 0.62)';
+        mctx.fillRect(x, padT + ch - bh, barW, bh);
+        mctx.fillStyle = '#94a3b8'; mctx.font = '10px Inter, sans-serif'; mctx.textAlign = 'center';
+        mctx.fillText(months[i], x + barW / 2, H - 8);
+      });
+
+      mctx.strokeStyle = '#fb7185'; mctx.lineWidth = 2.4; mctx.beginPath();
+      temps.forEach((t, i) => {
+        const x = padL + (cw * (i + 0.5)) / 12;
+        const y = padT + ch - ((t + 25) / 60) * ch;
+        if (i === 0) mctx.moveTo(x, y); else mctx.lineTo(x, y);
+      });
+      mctx.stroke();
+
+      mctx.fillStyle = '#7dd3fc'; mctx.font = '10px Inter, sans-serif'; mctx.textAlign = 'left';
+      mctx.fillText(`${maxR} mm`, 4, padT + 8); mctx.fillText('0 mm', 4, padT + ch);
+      mctx.fillStyle = '#fda4af'; mctx.textAlign = 'right';
+      mctx.fillText('35°C', W - 4, padT + 8); mctx.fillText('−25°C', W - 4, padT + ch);
+
+      if (hoverIdx >= 0 && hoverIdx < 12) {
+        const hx = padL + (cw * (hoverIdx + 0.5)) / 12;
+        const ht = temps[hoverIdx], hr = rains[hoverIdx];
+        const hy = padT + ch - ((ht + 25) / 60) * ch;
+        mctx.strokeStyle = 'rgba(248,250,252,0.35)'; mctx.lineWidth = 1;
+        mctx.beginPath(); mctx.moveTo(hx, padT); mctx.lineTo(hx, padT + ch); mctx.stroke();
+        mctx.fillStyle = '#fb7185'; mctx.beginPath(); mctx.arc(hx, hy, 4.5, 0, Math.PI * 2); mctx.fill();
+        const label = `${monthsFull[hoverIdx]}: ${ht > 0 ? '+' : ''}${ht} °C · ${hr} mm`;
+        mctx.font = 'bold 11px Inter, sans-serif';
+        const tw = mctx.measureText(label).width + 16;
+        const tx = Math.min(W - padR - tw, Math.max(padL, hx - tw / 2));
+        mctx.fillStyle = 'rgba(15,23,42,0.92)';
+        mctx.beginPath(); mctx.roundRect(tx, 4, tw, 20, 6); mctx.fill();
+        mctx.fillStyle = '#f8fafc'; mctx.textAlign = 'center';
+        mctx.fillText(label, tx + tw / 2, 17);
+      }
+    }
+
+    const modalChartEl = document.getElementById('modal-chart');
+    modalChartEl.addEventListener('mousemove', e => {
+      const rect = modalChartEl.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (modalChartEl.width / rect.width);
+      const cw = modalChartEl.width - 50 - 44;
+      const idx = Math.floor(((mx - 50) / cw) * 12);
+      drawModalChart(idx >= 0 && idx < 12 ? idx : -1);
+    });
+    modalChartEl.addEventListener('mouseleave', () => drawModalChart(-1));
+    document.getElementById('modal-close').addEventListener('click', () => document.getElementById('stats-modal').classList.add('hidden'));
+
+    function drawGlobe() {
+      const W = canvas.width, H = canvas.height;
+      const cx = W * 0.5, cy = H * 0.52;
+      const R = getGlobeRadius(W, H);
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#060c18';
+      ctx.fillRect(0, 0, W, H);
+
+      // Atmosphere glow
+      const glow = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.14);
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
+      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.14, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+
+      const seaGrad = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.1, cx, cy, R);
+      seaGrad.addColorStop(0, '#0f2947');
+      seaGrad.addColorStop(1, '#061326');
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+      // Latitude grid
+      [-60, -30, 0, 30, 60].forEach(latDeg => {
+        ctx.strokeStyle = latDeg === 0 ? 'rgba(56, 189, 248, 0.35)' : 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = latDeg === 0 ? 1.2 : 0.8;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        let pen = false;
+        for (let lon = -180; lon <= 180; lon += 5) {
+          const p = project(lon * Math.PI / 180, latDeg * Math.PI / 180, cx, cy, R);
+          if (p.visible) { if (!pen) { ctx.moveTo(p.x, p.y); pen = true; } else ctx.lineTo(p.x, p.y); }
+          else pen = false;
+        }
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Landmasses (either climate zones with source-atop OR atlas palette)
+      if (state.zonesOn) {
+        if (!window._zonesCanvas) window._zonesCanvas = document.createElement('canvas');
+        const zc = window._zonesCanvas;
+        if (zc.width !== canvas.width || zc.height !== canvas.height) { zc.width = canvas.width; zc.height = canvas.height; }
+        const zCtx = zc.getContext('2d');
+        zCtx.setTransform(1, 0, 0, 1, 0, 0);
+        zCtx.clearRect(0, 0, zc.width, zc.height);
+        zCtx.globalCompositeOperation = 'source-over';
+        zCtx.fillStyle = '#ffffff';
+        COUNTRY_SHAPES.forEach(([, poly]) => {
+          const pts = poly.map(([lon, lat]) => project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R));
+          if (!pts.some(p => p.visible)) return;
+          zCtx.beginPath();
+          pts.forEach((p, idx) => idx === 0 ? zCtx.moveTo(p.x, p.y) : zCtx.lineTo(p.x, p.y));
+          zCtx.closePath(); zCtx.fill();
+        });
+        zCtx.globalCompositeOperation = 'source-atop';
+        const getBound = (lon, base) => base === 56 ? base + 10 * Math.exp(-Math.pow((lon - 8) / 22, 2)) : base;
+        const bands = [
+          { a: () => -90, b: () => -54, col: '#36647d' },
+          { a: () => -54, b: () => -38, col: '#6cc49e' },
+          { a: () => -38, b: () => -19, col: '#eab364' },
+          { a: () => -19, b: () => 19, col: '#c04438' },
+          { a: () => 19, b: () => 38, col: '#eab364' },
+          { a: () => 38, b: (l) => getBound(l, 56), col: '#6cc49e' },
+          { a: (l) => getBound(l, 56), b: () => 90, col: '#36647d' }
+        ];
+        for (let lon = -180; lon < 180; lon += 10) {
+          const l2 = lon + 10.6;
+          bands.forEach(fb => {
+            const p1a = project(lon * Math.PI / 180, fb.a(lon) * Math.PI / 180, cx, cy, R);
+            const p2a = project(l2 * Math.PI / 180, fb.a(l2) * Math.PI / 180, cx, cy, R);
+            const p2b = project(l2 * Math.PI / 180, fb.b(l2) * Math.PI / 180, cx, cy, R);
+            const p1b = project(lon * Math.PI / 180, fb.b(lon) * Math.PI / 180, cx, cy, R);
+            if (p1a.z < -0.25 && p2a.z < -0.25 && p2b.z < -0.25 && p1b.z < -0.25) return;
+            zCtx.fillStyle = fb.col;
+            zCtx.beginPath(); zCtx.moveTo(p1a.x, p1a.y); zCtx.lineTo(p2a.x, p2a.y); zCtx.lineTo(p2b.x, p2b.y); zCtx.lineTo(p1b.x, p1b.y); zCtx.closePath(); zCtx.fill();
+          });
+        }
+        zCtx.globalCompositeOperation = 'source-over';
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(zc, 0, 0); ctx.restore();
+      } else {
+        COUNTRY_SHAPES.forEach(([colorIdx, poly]) => {
+          const pts = poly.map(([lon, lat]) => project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R));
+          if (!pts.some(p => p.visible)) return;
+          ctx.fillStyle = COUNTRY_PALETTE[colorIdx % COUNTRY_PALETTE.length];
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+      }
+
+      // Borders on zoom
+      if (state.zoom >= 1.2 && BORDERS.length) {
+        ctx.strokeStyle = 'rgba(241, 245, 249, 0.38)';
+        ctx.lineWidth = 0.9;
+        BORDERS.forEach(line => {
+          let pen = false; ctx.beginPath();
+          for (let i = 0; i < line.length; i++) {
+            const p = project(line[i][0] * Math.PI / 180, line[i][1] * Math.PI / 180, cx, cy, R);
+            if (p.visible) { if (!pen) { ctx.moveTo(p.x, p.y); pen = true; } else ctx.lineTo(p.x, p.y); }
+            else pen = false;
+          }
+          ctx.stroke();
+        });
+      }
+
+      // Draw Ocean Currents (animated flowing dashed curves + moving arrowheads)
+      const labelBoxes = [];
+      const canPlaceLabel = (x1, y1, x2, y2, pad = 5) => {
+        for (let j = 0; j < labelBoxes.length; j++) {
+          const b = labelBoxes[j];
+          if (x1 < b[2] + pad && x2 > b[0] - pad && y1 < b[3] + pad && y2 > b[1] - pad) return false;
+        }
+        labelBoxes.push([x1, y1, x2, y2]);
+        return true;
+      };
+
+      OCEAN_CURRENTS.forEach(cur => {
+        if (cur.type === 'warm' && !state.warmOn) return;
+        if (cur.type === 'cold' && !state.coldOn) return;
+        if (cur.type === 'deep' && !state.deepOn) return;
+
+        const isElNinoWarm = state.elNinoOn && cur.elNinoAffected;
+        const pts = (isElNinoWarm ? [[-140,-2],[-115,-2],[-92,-3],[-81,-5]] : cur.pts)
+          .map(([lon, lat]) => project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R * 1.012));
+        const vis = pts.filter(p => p.visible && p.z > 0.08);
+        if (vis.length < 2) return;
+
+        const col = isElNinoWarm ? '#f97316' : cur.type === 'warm' ? '#f43f5e' : cur.type === 'cold' ? '#38bdf8' : '#818cf8';
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = cur.type === 'deep' ? 2.6 : 3.0;
+        ctx.lineCap = 'round';
+        ctx.setLineDash([12, 8]);
+        ctx.lineDashOffset = -state.t * 26 * state.spinSpeed;
+        ctx.beginPath();
+        vis.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Arrowhead at end of visible segment
+        const head = vis[vis.length - 1];
+        const prev = vis[vis.length - 2];
+        const ang = Math.atan2(head.y - prev.y, head.x - prev.x);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(head.x + Math.cos(ang) * 4, head.y + Math.sin(ang) * 4);
+        ctx.lineTo(head.x - Math.cos(ang - 0.55) * 8, head.y - Math.sin(ang - 0.55) * 8);
+        ctx.lineTo(head.x - Math.cos(ang + 0.55) * 8, head.y - Math.sin(ang + 0.55) * 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Current name label
+        if (state.namesOn) {
+          const lp = pts[Math.min(cur.labelIdx, pts.length - 1)];
+          if (lp.visible && lp.z > 0.35) {
+            const label = isElNinoWarm ? 'El Niño (varm strøm)' : cur.name;
+            ctx.font = '600 10.5px Inter, sans-serif';
+            const tw = ctx.measureText(label).width + 10;
+            const x1 = lp.x - tw / 2, y1 = lp.y - 18, x2 = lp.x + tw / 2, y2 = lp.y - 2;
+            if (canPlaceLabel(x1, y1, x2, y2, 4)) {
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+              ctx.beginPath(); ctx.roundRect(x1, y1, tw, 16, 5); ctx.fill();
+              ctx.fillStyle = isElNinoWarm ? '#fdba74' : cur.type === 'warm' ? '#fda4af' : cur.type === 'cold' ? '#bae6fd' : '#c7d2fe';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(label, lp.x, lp.y - 10);
+            }
+          }
+        }
+      });
+
+      // Capitals on zoom >= 1.5
+      if (state.zoom >= 1.5 && WORLD_CAPITALS.length) {
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        for (let i = 0; i < WORLD_CAPITALS.length; i++) {
+          const [capName, , lon, lat, , , , pop] = WORLD_CAPITALS[i];
+          const minZ = pop > 4000000 ? 1.5 : pop > 1200000 ? 2.1 : 2.8;
+          if (state.zoom < minZ) continue;
+          const p = project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R * 1.003);
+          if (!p.visible || p.z < 0.25) continue;
+          const tw = ctx.measureText(capName).width + 14;
+          if (!canPlaceLabel(p.x - 4, p.y - 8, p.x + tw, p.y + 8, 5)) continue;
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.fillText(capName, p.x + 5, p.y);
+        }
+      }
+
+      // Country names on zoom >= 1.35
+      if (state.zoom >= 1.35 && COUNTRIES.length) {
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let i = 0; i < COUNTRIES.length; i++) {
+          const [name, lon, lat, area] = COUNTRIES[i];
+          const minZ = area > 180 ? 1.35 : area > 40 ? 1.75 : 2.5;
+          if (state.zoom < minZ) continue;
+          const p = project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R);
+          if (!p.visible || p.z < 0.28) continue;
+          const w = ctx.measureText(name).width + 10;
+          if (!canPlaceLabel(p.x - w / 2, p.y - 7, p.x + w / 2, p.y + 7, 6)) continue;
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.88)'; ctx.fillText(name, p.x, p.y);
+        }
+      }
+
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Interactions
+    canvas.addEventListener('pointerdown', e => {
+      state.dragging = true; state.dragMoved = false; state.userDragged = true;
+      state.lastX = e.clientX; state.lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+      if (Math.hypot(dx, dy) > 3) state.dragMoved = true;
+      state.rotLon -= dx * 0.005 / state.zoom;
+      state.rotLat = Math.max(-1.35, Math.min(1.35, state.rotLat + dy * 0.005 / state.zoom));
+      state.lastX = e.clientX; state.lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', e => {
+      if (state.dragging && !state.dragMoved) {
+        const rect = canvas.getBoundingClientRect();
+        const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+        const hit = screenToLatLon(px, py, canvas.width * 0.5, canvas.height * 0.52, getGlobeRadius(canvas.width, canvas.height));
+        if (hit) openStatsModal(hit.lon, hit.lat);
+      }
+      state.dragging = false;
+    });
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      state.targetZoom = Math.max(0.85, Math.min(8.5, state.targetZoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+    }, { passive: false });
+
+    // Presets
+    document.querySelectorAll('.focus-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.focus;
+        state.autoSpin = false; syncButtons();
+        if (f === 'norway') { state.targetLon = 10 * Math.PI / 180; state.targetLat = 60 * Math.PI / 180; state.targetZoom = 1.9; }
+        else if (f === 'atlantic') { state.targetLon = -30 * Math.PI / 180; state.targetLat = 30 * Math.PI / 180; state.targetZoom = 1.05; }
+        else if (f === 'pacific') { state.targetLon = -135 * Math.PI / 180; state.targetLat = 5 * Math.PI / 180; state.targetZoom = 1.0; }
+        else if (f === 'south') { state.targetLon = 0; state.targetLat = -50 * Math.PI / 180; state.targetZoom = 1.05; }
+      });
+    });
+
+    // Controls & Fullscreen
+    const globeStage = document.getElementById('globe-stage');
+    const fsPanel = document.getElementById('fs-layers-panel');
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) globeStage.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = !!document.fullscreenElement;
+      fsPanel.classList.toggle('hidden', !isFs);
+      canvas.style.height = isFs ? '100vh' : '';
+      resize(); syncButtons();
+    });
+    let fsMin = false;
+    document.getElementById('btn-toggle-fs-layers').addEventListener('click', () => {
+      fsMin = !fsMin;
+      document.getElementById('fs-layers-body').classList.toggle('hidden', fsMin);
+      document.getElementById('btn-toggle-fs-layers').textContent = fsMin ? '+ Vis' : '− Minimer';
+    });
+
+    function syncButtons() {
+      const map = {
+        warm: [state.warmOn, 'toggle-warm', 'bg-rose-600', '🔴 Varme', 'bg-rose-600/85 border-rose-400/60'],
+        cold: [state.coldOn, 'toggle-cold', 'bg-sky-600', '🔵 Kalde', 'bg-sky-600/85 border-sky-400/60'],
+        names: [state.namesOn, 'toggle-names', 'bg-amber-600', '🏷️ Navn', 'bg-amber-600/85 border-amber-400/60'],
+        deep: [state.deepOn, 'toggle-deep', 'bg-indigo-600', '⬇️ Dyphav', 'bg-indigo-600/85 border-indigo-400/60'],
+        zones: [state.zonesOn, 'toggle-zones', 'bg-amber-600', '🗺️ Soner', 'bg-amber-600/85 border-amber-400/60'],
+        elnino: [state.elNinoOn, 'toggle-elnino', 'bg-orange-600', '🐠 El Niño', 'bg-orange-600/85 border-orange-400/60']
+      };
+      Object.entries(map).forEach(([k, [on, id, cls, fsLbl, fsCls]]) => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.textContent = on ? 'PÅ' : 'AV';
+          b.className = on ? `px-3 py-1.5 rounded-lg ${cls} text-white font-semibold shrink-0 transition-colors` : 'px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors';
+        }
+        const fb = document.querySelector(`.fs-layer-btn[data-layer="${k}"]`);
+        if (fb) {
+          fb.textContent = `${fsLbl}: ${on ? 'PÅ' : 'AV'}`;
+          fb.className = `fs-layer-btn px-2 py-1 rounded-lg border text-left font-medium transition-colors ${on ? fsCls + ' text-white' : 'border-slate-700 bg-slate-800/80 text-slate-300'}`;
+        }
+      });
+      const bs = document.getElementById('btn-spin');
+      bs.textContent = state.autoSpin ? '⏸ Pause rotasjon' : '▶ Roter';
+      bs.className = state.autoSpin ? 'px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold transition-colors' : 'px-2.5 py-1.5 rounded-lg elevated-surface border font-semibold transition-colors';
+      const fsSpin = document.getElementById('fs-spin-btn');
+      if (fsSpin) fsSpin.textContent = state.autoSpin ? '🔄 Rotasjon: PÅ' : '⏸ Rotasjon: AV';
+    }
+
+    document.getElementById('btn-spin').addEventListener('click', () => { state.autoSpin = !state.autoSpin; syncButtons(); });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => { state.targetZoom = Math.min(8.5, state.targetZoom * 1.25); });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => { state.targetZoom = Math.max(0.85, state.targetZoom / 1.25); });
+    document.getElementById('fs-zoom-in').addEventListener('click', () => { state.targetZoom = Math.min(8.5, state.targetZoom * 1.25); });
+    document.getElementById('fs-zoom-out').addEventListener('click', () => { state.targetZoom = Math.max(0.85, state.targetZoom / 1.25); });
+    document.getElementById('fs-spin-btn').addEventListener('click', () => { state.autoSpin = !state.autoSpin; syncButtons(); });
+
+    document.getElementById('toggle-warm').addEventListener('click', () => { state.warmOn = !state.warmOn; syncButtons(); });
+    document.getElementById('toggle-cold').addEventListener('click', () => { state.coldOn = !state.coldOn; syncButtons(); });
+    document.getElementById('toggle-names').addEventListener('click', () => { state.namesOn = !state.namesOn; syncButtons(); });
+    document.getElementById('toggle-deep').addEventListener('click', () => { state.deepOn = !state.deepOn; syncButtons(); });
+    document.getElementById('toggle-zones').addEventListener('click', () => { state.zonesOn = !state.zonesOn; syncButtons(); });
+    document.getElementById('toggle-elnino').addEventListener('click', () => { state.elNinoOn = !state.elNinoOn; syncButtons(); });
+    document.querySelectorAll('.fs-layer-btn').forEach(b => {
+      b.addEventListener('click', () => document.getElementById('toggle-' + b.dataset.layer)?.click());
+    });
+    document.getElementById('speed-slider').addEventListener('input', e => {
+      state.spinSpeed = parseFloat(e.target.value);
+      document.getElementById('speed-label').textContent = state.spinSpeed === 0 ? 'Pause' : state.spinSpeed < 0.8 ? 'Rolig' : state.spinSpeed > 1.3 ? 'Rask' : 'Normal';
+    });
+
+    function animate() {
+      state.t += 0.016;
+      if (state.autoSpin && !state.dragging) state.rotLon += 0.0022 * state.spinSpeed;
+      if (state.targetLon !== null) {
+        state.rotLon += (state.targetLon - state.rotLon) * 0.08;
+        state.rotLat += (state.targetLat - state.rotLat) * 0.08;
+        if (Math.abs(state.targetLon - state.rotLon) < 0.01 && Math.abs(state.targetLat - state.rotLat) < 0.01) state.targetLon = null;
+      }
+      state.zoom += (state.targetZoom - state.zoom) * 0.12;
+      drawGlobe();
+      requestAnimationFrame(animate);
+    }
+
+    syncButtons();
+    animate();
+  </script>
+</body>
+</html>

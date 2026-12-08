@@ -121,8 +121,9 @@
           <a href="kunnskapstre.html?view=tree&kap=5" class="elevated-surface border px-2.5 py-2 rounded-xl text-center font-medium">🌳 Tre (Kap. 5)</a>
           <a href="#startside" class="go-home-btn mobile-close-link elevated-surface border px-2.5 py-2 rounded-xl text-center font-medium">🏠 Startside</a>
           <a href="vindsimulator.html" class="elevated-surface border px-2.5 py-2 rounded-xl text-center font-medium">🌍 Vindsimulator</a>
+          <a href="havstromsimulator.html" class="elevated-surface border px-2.5 py-2 rounded-xl text-center font-medium">🌊 Havstrømmer</a>
           <a href="arealsimulator.html" class="elevated-surface border px-2.5 py-2 rounded-xl text-center font-medium">⚖️ Arealsimulator</a>
-          <button type="button" onclick="window.print()" class="col-span-2 bg-emerald-700 text-white px-2.5 py-2 rounded-xl text-center font-semibold">📄 PDF</button>
+          <button type="button" onclick="window.print()" class="bg-emerald-700 text-white px-2.5 py-2 rounded-xl text-center font-semibold">📄 PDF</button>
         </div>
       </div>
     </nav>
@@ -171,8 +172,9 @@
           <a href="kunnskapstre.html?view=tree&kap=5" class="elevated-surface border hover:border-emerald-500/50 px-2.5 py-2 rounded-xl font-medium text-center transition-colors truncate">🌳 Tre (Kap. 5)</a>
           <a href="#startside" class="go-home-btn elevated-surface border hover:border-emerald-500/50 px-2.5 py-2 rounded-xl font-medium text-center transition-colors">🏠 Startside</a>
           <a href="vindsimulator.html" class="elevated-surface border hover:border-amber-500/60 px-2.5 py-2 rounded-xl font-medium text-center transition-colors truncate">🌍 Vindsimulator</a>
+          <a href="havstromsimulator.html" class="elevated-surface border hover:border-cyan-500/60 px-2.5 py-2 rounded-xl font-medium text-center transition-colors truncate">🌊 Havstrømmer</a>
           <a href="arealsimulator.html" class="elevated-surface border hover:border-emerald-500/60 px-2.5 py-2 rounded-xl font-medium text-center transition-colors truncate">⚖️ Arealsimulator</a>
-          <button id="btn-print" type="button" class="col-span-2 bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-2 rounded-xl font-semibold text-center transition-colors">📄 PDF</button>
+          <button id="btn-print" type="button" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-2 rounded-xl font-semibold text-center transition-colors">📄 PDF</button>
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
           <div class="elevated-surface border rounded-xl p-0.5 flex items-center text-[11px] font-medium flex-1">
@@ -1354,6 +1356,18 @@
           <p><strong>Varme havstrømmer og ${g('den-nordatlantiske-strommen', 'Den nordatlantiske strømmen')}:</strong> Permanente vindbelter setter verdenshavene i bevegelse. Vann har svært høy <em>varmekapasitet</em> – det lagrer mye varme og bruker lang tid på å varmes opp og kjøles ned. Fra Det karibiske hav fører Golfstrømmen og dens forlengelse, Den nordatlantiske strømmen, enorme mengder varmt vann nordover langs hele norskekysten og opp mot Svalbard. Varmetransporten inn i Norskehavet tilsvarer rundt 50 ganger hele verdens energiforbruk! Takket være dette varme vannet og milde vestavinder har <strong>Røst i Nordland</strong> en januar-middel på <strong>0 °C</strong>, mens <strong>Noatak i Alaska</strong> på samme breddegrad (67,5° N) har <strong>−26 °C</strong>. Dessuten holder strømmen kysten av Finnmark og deler av Barentshavet isfrie om vinteren.</p>
           <p><strong>${g('dyphavsstrom', 'Dyphavsstrømmen')} og ${g('amoc', 'AMOC')}:</strong> Når overflatevannet gir fra seg varme til lufta i nord og blandes med kaldt, salt vann i polare strøk (særlig når havis fryser og skiller ut salt), får det høyere massetetthet. Det tunge vannet synker mot havbunnen og strømmer sørover som en dyp havstrøm tilbake mot ekvator. Dette samspillet mellom varm overflatestrøm nordover og kald dyphavsstrøm sørover kalles <strong>AMOC</strong> (den atlantiske meridionale sirkulasjonen). På den andre siden kan <em>kalde havstrømmer</em> (som Labradorstrømmen ved Canada eller Humboldtstrømmen langs Sør-Amerikas vestkyst) gi kalde vintre og tørre kystørkener som Atacama, fordi kald sjøluft ikke tar opp nok fuktighet til å gi regn.</p>
           <p><strong>Fjell og fjellkjeder:</strong> Fjellkjeder styrer vindretningen og fordeler nedbøren. Fordi den skandinaviske fjellkjeden (<strong>Langfjella</strong>) går fra nord til sør, fungerer den ikke som en vegg mot nordavind. Dermed kan bitende kald polarluft strømme langt sørover i Norge og Europa, mens mild vestavinds- og sønnavindsluft også kan nå helt opp til Svalbard. På tvers hindrer fjellene derimot fuktige vestavinder fra å passere uten å gi fra seg regn først. I Asia går derimot fjellkjeder som Himalaya fra øst til vest og stenger kald sibirluft ute fra India.</p>
+          <div class="mt-4 rounded-xl overflow-hidden border border-cyan-500/30 bg-[#040c18]">
+            <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-900/90 border-b border-white/10 text-xs">
+              <span class="font-semibold text-cyan-300">🌊 Interaktiv 3D-havstrømsimulator</span>
+              <span class="text-slate-400 hidden sm:inline">Varme &amp; kalde strømmer, dypvannspumpe, El Niño og klimagrafer</span>
+            </div>
+            <div class="relative w-full h-64 sm:h-72">
+              <iframe src="havstromsimulator.html?embed=1" title="Enkel 3D-visning av globale havstrømmer" class="w-full h-full border-0 pointer-events-none" loading="lazy"></iframe>
+              <a href="havstromsimulator.html" class="absolute inset-0 flex items-end justify-end p-3 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent group">
+                <span class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow-lg transition-transform group-hover:scale-105">🌊 Åpne full simulator ↗</span>
+              </a>
+            </div>
+          </div>
         `,
         caseHtml: `
           <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
