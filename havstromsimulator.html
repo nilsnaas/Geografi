@@ -73,10 +73,14 @@
         </div>
 
         <!-- HUD bottom-left: legend -->
-        <div class="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 space-y-1 pointer-events-none z-10">
-          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Varme overflatestrømmer (f.eks. Golfstrømmen)</div>
-          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Kalde overflatestrømmer (f.eks. Labrador / Peru)</div>
-          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400 inline-block"></span> Dyphavsstrøm (kald &amp; salt, AMOC)</div>
+        <div class="absolute bottom-3 left-3 bg-slate-950/82 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-2 text-[11px] text-slate-200 space-y-1.5 pointer-events-none z-10">
+          <div class="flex items-center gap-2"><span class="w-4 h-1 rounded-full bg-rose-500 inline-block"></span> Varme overflatestrømmer (heltrukken)</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-1 rounded-full bg-sky-400 inline-block"></span> Kalde overflatestrømmer (heltrukken)</div>
+          <div class="flex items-center gap-2"><span class="w-4 border-t-2 border-dotted border-indigo-400 inline-block"></span> Dyphavsstrøm (stiplet, under overflaten)</div>
+          <div class="flex items-center gap-2 pt-0.5 border-t border-slate-700/60 text-slate-300 text-[10px]">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-[1.5px] bg-slate-300 inline-block"></span><span class="w-2.5 h-[3.5px] bg-slate-300 inline-block"></span><span class="w-2.5 h-[5.5px] bg-slate-200 inline-block"></span></span>
+            <span>Tykkere strek = sterkere strøm</span>
+          </div>
         </div>
 
         <!-- HUD bottom-right: Fullscreen compact layer controls -->
@@ -288,35 +292,36 @@
 
     // Ocean Current Definitions matching the textbook map: [lon, lat] waypoints
     const OCEAN_CURRENTS = [
-      // WARM CURRENTS (red)
-      { name: 'Golfstrømmen', type: 'warm', labelIdx: 1, pts: [[-80,25],[-73,33],[-60,39],[-45,43],[-32,46]] },
-      { name: 'Den nordatlantiske strømmen', type: 'warm', labelIdx: 2, pts: [[-32,46],[-18,53],[-4,59],[6,63],[16,69],[28,72],[40,74]] },
-      { name: 'Den nordlige ekvatorialstrømmen', type: 'warm', labelIdx: 1, pts: [[-22,16],[-40,15],[-60,14],[-74,17]] },
-      { name: 'Den sørlige ekvatorialstrømmen', type: 'warm', labelIdx: 1, pts: [[8,-4],[-12,-5],[-32,-6]] },
-      { name: 'Brasilsstrømmen', type: 'warm', labelIdx: 1, pts: [[-36,-10],[-38,-22],[-46,-34]] },
-      { name: 'Agulhasstrømmen', type: 'warm', labelIdx: 1, pts: [[44,-14],[34,-26],[22,-36]] },
-      { name: 'Den ekvatorielle motstrømmen', type: 'warm', labelIdx: 1, pts: [[-165,6],[-135,7],[-105,7],[-85,8]] },
-      { name: 'Den nordlige ekvatorialstrømmen', type: 'warm', labelIdx: 1, pts: [[-105,15],[-138,16],[-175,16],[150,15],[128,14]] },
-      { name: 'Kuroshiostrømmen', type: 'warm', labelIdx: 1, pts: [[124,20],[132,29],[144,36],[158,40]] },
-      { name: 'Den nordlige Stillehavsstrømmen', type: 'warm', labelIdx: 1, pts: [[158,40],[-175,43],[-145,44],[-128,42]] },
-      { name: 'Øst-Australiastrømmen', type: 'warm', labelIdx: 1, pts: [[156,-18],[155,-29],[150,-38]] },
-      { name: 'Monsunstrømmen (Indiahavet)', type: 'warm', labelIdx: 0, pts: [[56,6],[72,5],[88,6],[96,2]] },
-      { name: 'Den sørlige ekvatorialstrømmen', type: 'warm', labelIdx: 1, pts: [[105,-12],[78,-12],[54,-12]] },
+      // strength: 1 = svakere, 2 = middels, 3 = sterk, 4 = svært kraftig
+      // DEEP WATER AMOC (indigo, drawn underneath surface currents)
+      { name: 'Dyphavsstrøm (AMOC · dypt)', type: 'deep', strength: 2, labelIdx: 2, sinkLonLat: [2, 74], pts: [[2,74],[-8,66],[-24,56],[-38,44],[-44,28],[-36,10],[-28,-12],[-24,-34]] },
 
-      // COLD CURRENTS (blue)
-      { name: 'Labradorstrømmen', type: 'cold', labelIdx: 1, pts: [[-62,64],[-58,56],[-50,48],[-52,42]] },
-      { name: 'Øst-Grønlandsstrømmen', type: 'cold', labelIdx: 1, pts: [[-14,76],[-22,68],[-36,62],[-45,59]] },
-      { name: 'Kanariestrømmen', type: 'cold', labelIdx: 1, pts: [[-14,34],[-18,24],[-20,16]] },
-      { name: 'Benguelastrømmen', type: 'cold', labelIdx: 1, pts: [[16,-34],[12,-22],[8,-10]] },
-      { name: 'Perustrømmen (Humboldt)', type: 'cold', labelIdx: 1, elNinoAffected: true, pts: [[-76,-42],[-74,-28],[-78,-14],[-82,-4]] },
-      { name: 'Falklandstrømmen', type: 'cold', labelIdx: 1, pts: [[-66,-54],[-62,-44],[-56,-36]] },
-      { name: 'Californiastrømmen', type: 'cold', labelIdx: 1, pts: [[-126,42],[-122,32],[-114,22]] },
-      { name: 'Oyashiostrømmen', type: 'cold', labelIdx: 1, pts: [[164,54],[154,46],[146,40]] },
-      { name: 'Vest-Australiastrømmen', type: 'cold', labelIdx: 1, pts: [[110,-34],[111,-22],[108,-14]] },
-      { name: 'Sørishavsstrømmen (Vestavindsdriften)', type: 'cold', labelIdx: 2, pts: [[-60,-56],[-10,-55],[40,-54],[100,-55],[160,-56],[-140,-56],[-80,-56]] },
+      // WARM SURFACE CURRENTS (red)
+      { name: 'Golfstrømmen', type: 'warm', strength: 4, labelIdx: 1, pts: [[-80,25],[-73,33],[-60,39],[-45,43],[-32,46]] },
+      { name: 'Den nordatlantiske strømmen', type: 'warm', strength: 3, labelIdx: 2, pts: [[-32,46],[-18,53],[-4,59],[6,63],[16,69],[28,72],[40,74]] },
+      { name: 'Den nordlige ekvatorialstrømmen', type: 'warm', strength: 2, labelIdx: 1, pts: [[-22,16],[-40,15],[-60,14],[-74,17]] },
+      { name: 'Den sørlige ekvatorialstrømmen', type: 'warm', strength: 3, labelIdx: 1, pts: [[8,-4],[-12,-5],[-32,-6]] },
+      { name: 'Brasilsstrømmen', type: 'warm', strength: 2, labelIdx: 1, pts: [[-36,-10],[-38,-22],[-46,-34]] },
+      { name: 'Agulhasstrømmen', type: 'warm', strength: 4, labelIdx: 1, pts: [[44,-14],[34,-26],[22,-36]] },
+      { name: 'Den ekvatorielle motstrømmen', type: 'warm', strength: 2, labelIdx: 1, pts: [[-165,6],[-135,7],[-105,7],[-85,8]] },
+      { name: 'Den nordlige ekvatorialstrømmen', type: 'warm', strength: 3, labelIdx: 1, pts: [[-105,15],[-138,16],[-175,16],[150,15],[128,14]] },
+      { name: 'Kuroshiostrømmen', type: 'warm', strength: 4, labelIdx: 1, pts: [[124,20],[132,29],[144,36],[158,40]] },
+      { name: 'Den nordlige Stillehavsstrømmen', type: 'warm', strength: 2, labelIdx: 1, pts: [[158,40],[-175,43],[-145,44],[-128,42]] },
+      { name: 'Øst-Australiastrømmen', type: 'warm', strength: 2, labelIdx: 1, pts: [[156,-18],[155,-29],[150,-38]] },
+      { name: 'Monsunstrømmen (Indiahavet)', type: 'warm', strength: 1, labelIdx: 0, pts: [[56,6],[72,5],[88,6],[96,2]] },
+      { name: 'Den sørlige ekvatorialstrømmen', type: 'warm', strength: 3, labelIdx: 1, pts: [[105,-12],[78,-12],[54,-12]] },
 
-      // DEEP WATER AMOC (indigo)
-      { name: 'Dyphavsstrøm (AMOC)', type: 'deep', labelIdx: 2, pts: [[2,74],[-8,66],[-24,56],[-38,44],[-44,28],[-36,10],[-28,-12],[-24,-34]] }
+      // COLD SURFACE CURRENTS (blue)
+      { name: 'Labradorstrømmen', type: 'cold', strength: 3, labelIdx: 1, pts: [[-62,64],[-58,56],[-50,48],[-52,42]] },
+      { name: 'Øst-Grønlandsstrømmen', type: 'cold', strength: 3, labelIdx: 1, pts: [[-14,76],[-22,68],[-36,62],[-45,59]] },
+      { name: 'Kanariestrømmen', type: 'cold', strength: 1, labelIdx: 1, pts: [[-14,34],[-18,24],[-20,16]] },
+      { name: 'Benguelastrømmen', type: 'cold', strength: 2, labelIdx: 1, pts: [[16,-34],[12,-22],[8,-10]] },
+      { name: 'Perustrømmen (Humboldt)', type: 'cold', strength: 2, labelIdx: 1, elNinoAffected: true, pts: [[-76,-42],[-74,-28],[-78,-14],[-82,-4]] },
+      { name: 'Falklandstrømmen', type: 'cold', strength: 2, labelIdx: 1, pts: [[-66,-54],[-62,-44],[-56,-36]] },
+      { name: 'Californiastrømmen', type: 'cold', strength: 1, labelIdx: 1, pts: [[-126,42],[-122,32],[-114,22]] },
+      { name: 'Oyashiostrømmen', type: 'cold', strength: 2, labelIdx: 1, pts: [[164,54],[154,46],[146,40]] },
+      { name: 'Vest-Australiastrømmen', type: 'cold', strength: 1, labelIdx: 1, pts: [[110,-34],[111,-22],[108,-14]] },
+      { name: 'Sørishavsstrømmen (Vestavindsdriften)', type: 'cold', strength: 4, labelIdx: 2, pts: [[-60,-56],[-10,-55],[40,-54],[100,-55],[160,-56],[-140,-56],[-80,-56]] }
     ];
 
     function resize() {
@@ -682,40 +687,103 @@
         return true;
       };
 
+      const WIDTH_BY_STRENGTH = [1.8, 1.8, 3.0, 4.6, 6.4];
       OCEAN_CURRENTS.forEach(cur => {
         if (cur.type === 'warm' && !state.warmOn) return;
         if (cur.type === 'cold' && !state.coldOn) return;
         if (cur.type === 'deep' && !state.deepOn) return;
 
         const isElNinoWarm = state.elNinoOn && cur.elNinoAffected;
+        const isDeep = cur.type === 'deep';
+        const strength = cur.strength || 2;
+        const lw = WIDTH_BY_STRENGTH[strength] || 3.0;
+        const radiusScale = isDeep ? 0.996 : 1.014;
+
         const pts = (isElNinoWarm ? [[-140,-2],[-115,-2],[-92,-3],[-81,-5]] : cur.pts)
-          .map(([lon, lat]) => project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R * 1.012));
+          .map(([lon, lat]) => project(lon * Math.PI / 180, lat * Math.PI / 180, cx, cy, R * radiusScale));
         const vis = pts.filter(p => p.visible && p.z > 0.08);
         if (vis.length < 2) return;
 
         const col = isElNinoWarm ? '#f97316' : cur.type === 'warm' ? '#f43f5e' : cur.type === 'cold' ? '#38bdf8' : '#818cf8';
         ctx.save();
-        ctx.strokeStyle = col;
-        ctx.lineWidth = cur.type === 'deep' ? 2.6 : 3.0;
         ctx.lineCap = 'round';
-        ctx.setLineDash([12, 8]);
-        ctx.lineDashOffset = -state.t * 26 * state.spinSpeed;
-        ctx.beginPath();
-        vis.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-        ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.lineJoin = 'round';
 
-        // Arrowhead at end of visible segment
+        if (isDeep) {
+          // Deep water: sits beneath surface currents, dark casing + slower dotted/short-dashed flow
+          ctx.globalAlpha = 0.78;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
+          ctx.lineWidth = lw + 2.2;
+          ctx.setLineDash([4, 9]);
+          ctx.lineDashOffset = -state.t * 14 * state.spinSpeed;
+          ctx.beginPath();
+          vis.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.stroke();
+
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          vis.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          // Surface currents: solid luminous base scaled by strength + animated flow highlights on top
+          ctx.globalAlpha = 0.32;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw + 2.2;
+          ctx.beginPath();
+          vis.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.stroke();
+
+          ctx.globalAlpha = 0.94;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          vis.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.stroke();
+
+          // Bright animated flow pulse inside surface current (faster for stronger currents)
+          ctx.globalAlpha = 0.72;
+          ctx.strokeStyle = isElNinoWarm ? '#fed7aa' : cur.type === 'warm' ? '#fecdd3' : '#e0f2fe';
+          ctx.lineWidth = Math.max(1.0, lw * 0.36);
+          ctx.setLineDash([10 + strength * 2, 14]);
+          ctx.lineDashOffset = -state.t * (18 + strength * 6) * state.spinSpeed;
+          ctx.beginPath();
+          vis.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+
+        // Arrowhead scaled by current strength
         const head = vis[vis.length - 1];
         const prev = vis[vis.length - 2];
         const ang = Math.atan2(head.y - prev.y, head.x - prev.x);
+        const arrowLen = 6 + lw * 1.15;
         ctx.fillStyle = col;
         ctx.beginPath();
-        ctx.moveTo(head.x + Math.cos(ang) * 4, head.y + Math.sin(ang) * 4);
-        ctx.lineTo(head.x - Math.cos(ang - 0.55) * 8, head.y - Math.sin(ang - 0.55) * 8);
-        ctx.lineTo(head.x - Math.cos(ang + 0.55) * 8, head.y - Math.sin(ang + 0.55) * 8);
+        ctx.moveTo(head.x + Math.cos(ang) * (arrowLen * 0.45), head.y + Math.sin(ang) * (arrowLen * 0.45));
+        ctx.lineTo(head.x - Math.cos(ang - 0.55) * arrowLen, head.y - Math.sin(ang - 0.55) * arrowLen);
+        ctx.lineTo(head.x - Math.cos(ang + 0.55) * arrowLen, head.y - Math.sin(ang + 0.55) * arrowLen);
         ctx.closePath();
         ctx.fill();
+
+        // Downwelling sink indicator for deep water (where cold, salty water sinks)
+        if (isDeep && cur.sinkLonLat) {
+          const sp = project(cur.sinkLonLat[0] * Math.PI / 180, cur.sinkLonLat[1] * Math.PI / 180, cx, cy, R * 1.012);
+          if (sp.visible && sp.z > 0.25) {
+            const pulse = 6 + 3 * Math.sin(state.t * 3.5);
+            ctx.strokeStyle = 'rgba(129, 140, 248, 0.85)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, pulse, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#312e81';
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#c7d2fe';
+            ctx.font = '700 9.5px Inter, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('⬇ Synker', sp.x, sp.y - 13);
+          }
+        }
         ctx.restore();
 
         // Current name label
