@@ -1202,6 +1202,10 @@
           <p><strong>Levetid på drivhusgasser i atmosfæren:</strong> Ulike klimagasser blir værende svært ulik tid i atmosfæren. <strong>Vanndamp (H₂O)</strong> har bare noen dagers oppholdstid før den faller ut som nedbør. <strong>Metan (CH₄)</strong> brytes ned etter rundt <strong>12 år</strong>, men varmer kraftig mens den er der. <strong>Lystgass (N₂O)</strong> varer i over <strong>100 år</strong>, mens <strong>karbondioksid (CO₂)</strong> kan bli værende i atmosfæren og havet i <strong>hundrevis til tusenvis av år</strong>. Derfor påvirker dagens CO₂-utslipp klimaet i svært lang tid framover.</p>
         `,
         caseHtml: `
+          <figure class="overflow-hidden rounded-xl border border-slate-500/20 mb-3">
+            <img src="Images/fig-klimasystemet.jpg" alt="Klimasystemet: samspillet mellom solstråling, atmosfære, kryosfære, land og biosfære, og hav" class="w-full h-auto block" />
+            <figcaption class="px-3 py-1.5 text-xs text-sec">Klimasystemet: samspillet mellom atmosfæren, kryosfæren (is og snø), land og biosfæren og havet, drevet av solstråling.</figcaption>
+          </figure>
           <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Tilbakekobling når isen smelter</p>
             <p>1. Høyere temperatur fører til at havis og snødekke smelter tidligere på våren.</p>
@@ -1221,25 +1225,43 @@
       {
         id: 'n17', bookChapter: 4, chapter: 'vind-nedbor', type: 'hovedstamme', icon: '💨',
         x: 310, y: 390, parents: ['n16'],
-        period: 'Lufttrykk & vind', part: '3. Vind & coriolis',
-        title: '3. Lufttrykk, vind & corioliseffekten',
-        subtitle: 'Hvorfor luft beveger seg fra høytrykk til lavtrykk, og hvorfor vinden snur langs kysten',
+        period: 'Vindsystemer', part: '3. Vind & sirkulasjon',
+        title: '3. Lufttrykk, vind, coriolis & global vindsirkulasjon',
+        subtitle: 'Hvorfor luft beveger seg fra høytrykk til lavtrykk, lokal kystvind og globale vindbelter',
         image: 'Images/telemark-kyst-landbris.jpg',
         caption: 'Sommerdag langs Telemarkskysten ved Kragerø og Jomfruland med frisk pålandsvind inn fra sjøen. · Kilde: Nils',
         enkel: `
           <p>Når luft varmes opp, utvider den seg, blir lettere og stiger – da dannes ${g('lavtrykk', 'lavtrykk')}. Når luft avkjøles, synker den ned mot bakken og skaper ${g('hoytrykk', 'høytrykk')}.</p>
           <p>Vind er luft som strømmer fra høytrykk mot lavtrykk. På grunn av jordrotasjonen (${g('corioliseffekten', 'corioliseffekten')}) bøyes vinden av mot høyre på den nordlige halvkule. Langs kysten gir dette ${g('palandsvind', 'pålandsvind')} om dagen og ${g('fralandsvind', 'fralandsvind')} om natta.</p>
+          <p>Globalt skaper varmetransporten faste vindbelter: lavtrykk ved ekvator, ørkenbelter rundt 30°, passatvinder, milde <strong>vestavinder</strong> mot Norge og ${g('polarfronten', 'polarfronten')} ved ca. 60° nord med ${g('jetstrommen', 'jetstrømmen')} høyt over.</p>
         `,
         full: `
           <p><strong>Slik oppstår trykkforskjeller:</strong> Luft har vekt, og ved havnivå er normalt lufttrykk omtrent <strong>1013 hPa</strong> (hektopascal). Når sola varmer opp lufta ved bakken, beveger luftmolekylene seg raskere. Lufta utvider seg, får lavere tetthet og stiger oppover. Ved jordoverflaten oppstår et «underskudd» av luft, altså et ${g('lavtrykk', 'lavtrykk')} (ofte under 1000 hPa). Der luft derimot avkjøles, trekker den seg sammen, blir tyngre og synker mot bakken – da får vi et «overskudd» av luft og ${g('hoytrykk', 'høytrykk')} (ofte over 1020 hPa).</p>
           <p><strong>Vind, ${g('isobar', 'isobarer')} og ${g('corioliseffekten', 'corioliseffekten')}:</strong> Naturen forsøker alltid å utjevne trykkforskjeller, slik at luft strømmer fra høytrykk mot lavtrykk. På værkart tegnes linjer mellom steder med likt lufttrykk, kalt <strong>isobarer</strong>. Jo tettere isobarene ligger, desto større er trykkforskjellen og desto sterkere blåser vinden (målt i m/s eller etter Beauforts skala: bris, kuling, storm og orkan ≥ 32,7 m/s). Fordi jorda roterer under atmosfæren, bøyes vinden av mot <strong>høyre</strong> på den nordlige halvkule (og mot <strong>venstre</strong> på den sørlige). Resultatet er at vinden blåser <em>mot klokka</em> inn mot et lavtrykk og <em>med klokka</em> ut fra et høytrykk hos oss.</p>
           <p><strong>Lokal kystvind:</strong> Landjord varmes opp og avkjøles langt raskere enn havvann. På en varm sommerdag blir lufta over land varm og stiger opp (lokalt lavtrykk), slik at kjøligere luft fra sjøen strømmer inn mot land som ${g('palandsvind', 'pålandsvind')}. Om kvelden og natta kjøles bakken raskere ned enn havet; da dannes et lokalt høytrykk over land, og vinden snur ut mot sjøen som ${g('fralandsvind', 'fralandsvind')}.</p>
+          <p><strong>Global vindsirkulasjon (de tre sirkulasjonscellene):</strong> Temperaturforskjellen mellom ekvator og polene driver tre store sirkulasjonsceller på hver halvkule:</p>
+          <p>• <strong>${g('hadleycellen', 'Hadleycellen')} (0°–30°) og ${g('itcz', 'ITCZ')}:</strong> Ved ekvator gir sterk soloppvarming stigende luft, lavtrykk, mye skyer og tropisk regnskog (den intertropiske konvergenssonen, <em>ITCZ</em>). Når lufta når toppen av troposfæren, strømmer den nord- og sørover og synker ned rundt <strong>30° bredde</strong>. Her skaper den synkende lufta den subtropiske høytrykkssonen med tørt, skyfritt vær og verdens største ørkener som Sahara. Langs bakken blåser <em>passatvindene</em> tilbake mot ekvator. Fordi ITCZ flytter seg nord- og sørover med sola gjennom året, får tropiske savanner vekselvis regntid og tørketid.<br>• <strong>${g('ferrelcellen', 'Ferrelcellen')} (30°–60°):</strong> Mellom 30° og 60° strømmer mild luft fra det subtropiske høytrykket nordøstover mot Norge (bøyd mot høyre av ${g('corioliseffekten', 'corioliseffekten')}) som det stabile <strong>vestavindsbeltet</strong> over Atlanterhavet.<br>• <strong>${g('polarcellen', 'Polarcellen')} (60°–90°), ${g('polarfronten', 'polarfronten')} og ${g('jetstrommen', 'jetstrømmen')}:</strong> Ved polene synker iskald luft ned og strømmer sørover som kald, østlig polarvind. Rundt <strong>60° N</strong> møter denne kalde polarlufta den milde vestavinden langs <strong>polarfronten</strong>. Det gir ustabilt vær med lavtrykk og høst-/vinterstormer langs norskekysten. Omtrent 10 000 meter oppe blåser den kraftige ${g('jetstrommen', 'jetstrømmen')} fra vest mot øst, som både styrer lavtrykkene og gjør at fly fra USA til Europa bruker kortere tid enn motsatt vei.</p>
           <div class="elevated-surface border border-emerald-500/35 rounded-xl p-4 space-y-2 text-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">📍 Lokalt eksempel fra Telemark · Sjøbris i Kragerø og Langesund</p>
             <p>Ute på svabergene ved <strong>Langesund, Valle og Jomfruland</strong> merker båtfolk og badegjester dette tydelig på varme julidager: utpå formiddagen setter en frisk <strong>pålandsvind</strong> («solgangsbris») inn fra Skagerrak når Telemark-fastlandet varmes opp, før den stilner og snur til svak <strong>fralandsvind</strong> sent på kvelden.</p>
           </div>
         `,
         caseHtml: `
+          <div class="elevated-surface border rounded-xl p-4 space-y-3 text-sm mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">🌍 3D-simulator · Global vindsirkulasjon</p>
+                <p class="text-xs text-sec">Enkel visning av globale vindbelter og sirkulasjonsceller – klikk på kloden for å åpne full versjon.</p>
+              </div>
+              <a href="vindsimulator.html" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold hover:bg-amber-500/30 transition-colors">🌍 Åpne full simulator ↗</a>
+            </div>
+            <div class="relative overflow-hidden rounded-xl border border-slate-500/20 bg-[#050a14] aspect-[16/10]">
+              <iframe src="vindsimulator.html?embed=1" title="Enkel 3D-visning av global vindsirkulasjon" class="w-full h-full border-0 pointer-events-none" loading="lazy"></iframe>
+              <a href="vindsimulator.html" aria-label="Klikk for å åpne full 3D-vindsimulator" class="absolute inset-0 z-10 flex items-end justify-end p-3 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent hover:from-slate-950/75 transition-colors group">
+                <span class="px-3 py-1.5 rounded-full bg-slate-950/85 border border-emerald-500/40 text-xs font-semibold text-emerald-300 shadow-lg group-hover:scale-105 transition-transform">Klikk for full 3D-simulator (zoom, Norge, Coriolis &amp; statistikk) ↗</span>
+              </a>
+            </div>
+          </div>
           <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Huskeliste: Dag og natt ved kysten</p>
             <p>• <strong>Om dagen:</strong> Land varmes raskest → luft stiger over land (L) → <strong>pålandsvind</strong> fra hav (H) til land (L).</p>
@@ -1252,8 +1274,8 @@
           correct: 1,
           feedback: 'Riktig! Jordrotasjonen gjør at vind på den nordlige halvkule bøyes av mot høyre.'
         },
-        reflection: 'Hvorfor opplever seilere og vindsurfere langs kysten ofte at vinden er sterkest midt på ettermiddagen på solrike sommerdager?',
-        goal: 'Kunne forklare hvordan høytrykk, lavtrykk og vind dannes, hva corioliseffekten gjør, og hvorfor pålands- og fralandsvind snur mellom dag og natt.'
+        reflection: 'Hvorfor sparer et passasjerfly både tid og drivstoff på å fly fra New York til Oslo sammenlignet med å fly fra Oslo til New York?',
+        goal: 'Kunne forklare hvordan høytrykk, lavtrykk og vind dannes, hva corioliseffekten gjør, hvorfor kystvinden snur mellom dag og natt, og hvordan globale vindbelter fungerer.'
       },
       {
         id: 'n18', bookChapter: 4, chapter: 'vind-nedbor', type: 'fordypning', icon: '🌧️',
@@ -1296,49 +1318,34 @@
       {
         id: 'n19', bookChapter: 4, chapter: 'klimafaktorer', type: 'hovedstamme', icon: '🌐',
         x: 310, y: 220, parents: ['n17'],
-        period: 'Globale klimafaktorer', part: '5. Sol & vindbelter',
-        title: '5. Breddegrad, høyde & global vindsirkulasjon',
-        subtitle: 'Hvorfor solinnstrålingen styrer temperatursonene og skaper passatvinder, vestavinder og jetstrøm',
+        period: 'Globale klimafaktorer', part: '5. Breddegrad, høyde & hav',
+        title: '5. Breddegrad, høyde & avstand til havet',
+        subtitle: 'Hvorfor solinnstråling, høydemeter og nærhet til havet former temperaturen og årstidene på et sted',
         image: 'Images/info-vindsirkulasjon.jpg',
-        caption: 'Det globale vindsirkulasjonsmønsteret på den nordlige halvkule med trykksoner og vindbelter. · Kilde: Nils',
+        caption: 'Solinnstråling etter breddegrad og hvordan luftmasser og temperatursoner fordeler seg fra ekvator mot polene. · Kilde: Nils',
         enkel: `
           <p>Solinnstrålingen er sterkest ved ekvator og avtar mot polene fordi solstrålene fordeles over et større område jo lenger nord vi kommer. I tillegg synker temperaturen med <strong>ca. 0,5–1 °C per 100 meter</strong> stigning over havet.</p>
-          <p>Global varmetransport skaper faste vindbelter: lavtrykk ved ekvator, ørkenbelter i den subtropiske høytrykkssonen (30°), passatvinder, milde <strong>vestavinder</strong> mot Norge og ${g('polarfronten', 'polarfronten')} ved ca. 60° nord med ${g('jetstrommen', 'jetstrømmen')} høyt over.</p>
+          <p><strong>Avstand til havet</strong> avgjør hvor store temperatursvingningene blir gjennom året: havet varmes opp og kjøles ned langt saktere enn landjorda, noe som gir milde vintre og kjølige somre ved kysten, men kalde vintre og varme somre i innlandet.</p>
         `,
         full: `
-          <p><strong>Breddegrad og høyde over havet:</strong> Den viktigste klimafaktoren er hvor mye solenergi et område mottar. Ved ekvator treffer solstrålene nesten rett på en liten flate, mens strålene ved 60° nord treffer på skrå og spres over et langt større areal (og må gjennom mer atmosfære). Derfor blir det kaldere og større forskjell mellom årstidene jo nærmere polene vi kommer. Samtidig faller temperaturen med omtrent <strong>0,5–1 °C for hver 100 meter</strong> oppover i høyden (ca. 1 °C per 100 m i tørr luft, og ca. 0,5–0,6 °C per 100 m når det dannes skyer fordi kondensasjon frigjør varme) – slik at selv høye fjell nær ekvator, som Kilimanjaro, har snø på toppen.</p>
-          <p><strong>Global vindsirkulasjon (de tre sirkulasjonscellene):</strong> Temperaturforskjellen mellom ekvator og polene driver tre store sirkulasjonsceller på hver halvkule:</p>
-          <p>• <strong>${g('hadleycellen', 'Hadleycellen')} (0°–30°) og ${g('itcz', 'ITCZ')}:</strong> Ved ekvator gir sterk soloppvarming stigende luft, lavtrykk, mye skyer og tropisk regnskog (den intertropiske konvergenssonen, <em>ITCZ</em>). Når lufta når toppen av troposfæren, strømmer den nord- og sørover og synker ned rundt <strong>30° bredde</strong>. Her skaper den synkende lufta den subtropiske høytrykkssonen med tørt, skyfritt vær og verdens største ørkener som Sahara. Langs bakken blåser <em>passatvindene</em> tilbake mot ekvator. Fordi ITCZ flytter seg nord- og sørover med sola gjennom året, får tropiske savanner vekselvis regntid og tørketid.<br>• <strong>${g('ferrelcellen', 'Ferrelcellen')} (30°–60°):</strong> Mellom 30° og 60° strømmer mild luft fra det subtropiske høytrykket nordøstover mot Norge (bøyd mot høyre av ${g('corioliseffekten', 'corioliseffekten')}) som det stabile <strong>vestavindsbeltet</strong> over Atlanterhavet.<br>• <strong>${g('polarcellen', 'Polarcellen')} (60°–90°), ${g('polarfronten', 'polarfronten')} og ${g('jetstrommen', 'jetstrømmen')}:</strong> Ved polene synker iskald luft ned og strømmer sørover som kald, østlig polarvind. Rundt <strong>60° N</strong> møter denne kalde polarlufta den milde vestavinden langs <strong>polarfronten</strong>. Det gir ustabilt vær med lavtrykk og høst-/vinterstormer langs norskekysten. Omtrent 10 000 meter oppe blåser den kraftige ${g('jetstrommen', 'jetstrømmen')} fra vest mot øst, som både styrer lavtrykkene og gjør at fly fra USA til Europa bruker kortere tid enn motsatt vei.</p>
+          <p><strong>1. Breddegrad (avstand til ekvator):</strong> Den viktigste klimafaktoren er hvor mye solenergi et område mottar. Ved ekvator treffer solstrålene nesten rett på en liten flate, mens strålene ved 60° nord treffer på skrå og spres over et langt større areal (og må gjennom mer atmosfære). Derfor blir det kaldere og større forskjell mellom årstidene jo nærmere polene vi kommer.</p>
+          <p><strong>2. Høyde over havet:</strong> Temperaturen faller med omtrent <strong>0,5–1 °C for hver 100 meter</strong> oppover i høyden (ca. 1 °C per 100 m i tørr luft, og ca. 0,5–0,6 °C per 100 m når det dannes skyer fordi kondensasjon frigjør varme). Derfor har høye fjell nær ekvator – som Kilimanjaro – snø på toppen hele året, og derfor ligger tregrensa i Norge lavere jo lenger nord du kommer.</p>
+          <p><strong>3. Avstand til havet:</strong> Vann har svært høy <em>varmekapasitet</em> sammenlignet med stein og jord. Havet bruker lang tid på å varmes opp om våren og lang tid på å kjøles ned om høsten. Steder nær havet får derfor dempede temperatursvingninger gjennom året, mens steder langt inne på kontinentet (eller i lune dalfører bak fjell) får langt kaldere vintre og varmere somre.</p>
         `,
         caseHtml: `
-          <div class="elevated-surface border rounded-xl p-4 space-y-3 text-sm mb-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">🌍 3D-simulator · Global vindsirkulasjon</p>
-                <p class="text-xs text-sec">Enkel visning av globale vindbelter og sirkulasjonsceller – klikk på kloden for å åpne full versjon.</p>
-              </div>
-              <a href="vindsimulator.html" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold hover:bg-amber-500/30 transition-colors">🌍 Åpne full simulator ↗</a>
-            </div>
-            <div class="relative overflow-hidden rounded-xl border border-slate-500/20 bg-[#050a14] aspect-[16/10]">
-              <iframe src="vindsimulator.html?embed=1" title="Enkel 3D-visning av global vindsirkulasjon" class="w-full h-full border-0 pointer-events-none" loading="lazy"></iframe>
-              <a href="vindsimulator.html" aria-label="Klikk for å åpne full 3D-vindsimulator" class="absolute inset-0 z-10 flex items-end justify-end p-3 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent hover:from-slate-950/75 transition-colors group">
-                <span class="px-3 py-1.5 rounded-full bg-slate-950/85 border border-emerald-500/40 text-xs font-semibold text-emerald-300 shadow-lg group-hover:scale-105 transition-transform">Klikk for full 3D-simulator (zoom, Norge, Coriolis &amp; statistikk) ↗</span>
-              </a>
-            </div>
-          </div>
           <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Høyden over havet i praksis: Telemark</p>
             <p>Fra <strong>Skien</strong> (nær havnivå) til toppen av <strong>Gaustatoppen</strong> (1883 moh.) er det nesten 1900 høydemeter. Med et temperaturfall på 0,6–1 °C per 100 meter er det ofte <strong>11 til 18 °C kaldere</strong> på toppen enn nede i dalen samme dag.</p>
           </div>
         `,
         quiz: {
-          q: 'Hvorfor ligger mange av verdens største ørkener, som Sahara, rundt 30 grader nord og sør for ekvator?',
-          options: ['Fordi sola skinner bare om vinteren der', 'Fordi luft synker ned i den subtropiske høytrykkssonen, varmes opp og gir tørt, skyfritt vær', 'Fordi det blåser polarvind dit', 'Fordi havstrømmene fryser til is'],
-          correct: 1,
-          feedback: 'Riktig! Synkende luft i den subtropiske høytrykkssonen gir høytrykk, lite skyer og svært lite nedbør.'
+          q: 'Omtrent hvor mye synker temperaturen i gjennomsnitt når du beveger deg 100 meter oppover i høyden?',
+          options: ['Ca. 0,5–1 °C', 'Ca. 3–4 °C', 'Ca. 5 °C', 'Temperaturen stiger med høyden'],
+          correct: 0,
+          feedback: 'Riktig! Temperaturen faller typisk med ca. 0,5–0,6 °C per 100 meter i fuktig luft og rundt 1 °C per 100 meter i tørr luft.'
         },
-        reflection: 'Hvorfor sparer et passasjerfly både tid og drivstoff på å fly fra New York til Oslo sammenlignet med å fly fra Oslo til New York?',
-        goal: 'Kunne forklare hvordan breddegrad, høyde over havet og det globale vindsirkulasjonsmønsteret (inkludert jetstrømmen) styrer klimaet.'
+        reflection: 'Hvorfor kan høye fjell nær ekvator, som Kilimanjaro i Afrika, ha snø på toppen hele året?',
+        goal: 'Kunne forklare hvordan breddegrad, høyde over havet og avstand til havet bestemmer temperaturen og årstidene på et sted.'
       },
       {
         id: 'n20', bookChapter: 4, chapter: 'klimafaktorer', type: 'fordypning', icon: '🌊',
@@ -1407,9 +1414,19 @@
           </div>
         `,
         caseHtml: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+            <figure class="overflow-hidden rounded-xl border border-slate-500/20">
+              <img src="Images/fig-klimasoner-norge.jpg" alt="Klimasoner i Norge og på Svalbard: varmtemperert, kaldtemperert og polar" class="w-full h-auto block" />
+              <figcaption class="px-3 py-1.5 text-xs text-sec">Klimasonene i Norge og på Svalbard: varmtemperert langs kysten, kaldtemperert i innlandet og polart klima i høyfjellet og i nord.</figcaption>
+            </figure>
+            <figure class="overflow-hidden rounded-xl border border-slate-500/20">
+              <img src="Images/fig-klimasoner-telemark.jpg" alt="Klimasoner i Telemark med Skien som utgangspunkt" class="w-full h-auto block" />
+              <figcaption class="px-3 py-1.5 text-xs text-sec">Klimasoner i Telemark med utgangspunkt i Skien – fra varmtemperert ved Kragerø til kaldtemperert ved Notodden og polart preg på Gaustatoppen.</figcaption>
+            </figure>
+          </div>
           <figure class="overflow-hidden rounded-xl border border-slate-500/20 mb-3">
-            <img src="Images/info-telemark-klimaprofil.jpg" alt="Telemark som klimaprofil fra kyst til høyfjell" class="w-full h-auto block" />
-            <figcaption class="px-3 py-1.5 text-xs text-sec">Klimaprofil gjennom Telemark fra kystklima ved Skagerrak til polart høyfjellspreg på Gaustatoppen. · Kilde: Nils</figcaption>
+            <img src="Images/info-telemark-klimaprofil.jpg" alt="Telemark som klimaprofil fra kyst til høyfjell og hvorfor det blir kaldere i høyden" class="w-full h-auto block" />
+            <figcaption class="px-3 py-1.5 text-xs text-sec">Klimaprofil gjennom Telemark fra Skagerrak til Gaustatoppen (1883 moh.), med forklaring på hvorfor temperaturen faller ca. 0,6–1 °C per 100 høydemeter. · Kilde: Nils</figcaption>
           </figure>
         `,
         quiz: {
@@ -2512,8 +2529,8 @@
       { id: 'isbreer', bookChapter: 3, title: '3.3 Isbreer', dot: 'bg-sky-400', nodeIds: ['n8', 'n9', 'n10'] },
       { id: 'norge', bookChapter: 3, title: '3.4 Norges landformer & løsmasser', dot: 'bg-violet-400', nodeIds: ['n11', 'n12'] },
       { id: 'skred', bookChapter: 3, title: '3.5 Skred og ras', dot: 'bg-rose-400', nodeIds: ['n13', 'n14'] },
-      { id: 'klima-grunnlag', bookChapter: 4, title: '4.1 Vær, klima & drivhuseffekt', dot: 'bg-sky-400', nodeIds: ['n15', 'n16'] },
-      { id: 'vind-nedbor', bookChapter: 4, title: '4.2 Vind & nedbørstyper', dot: 'bg-emerald-400', nodeIds: ['n17', 'n18'] },
+      { id: 'klima-grunnlag', bookChapter: 4, title: '4.1 Vær, klima & klimasystemet', dot: 'bg-sky-400', nodeIds: ['n15', 'n16'] },
+      { id: 'vind-nedbor', bookChapter: 4, title: '4.2 Vindsystemer & nedbør', dot: 'bg-emerald-400', nodeIds: ['n17', 'n18'] },
       { id: 'klimafaktorer', bookChapter: 4, title: '4.3 Hva bestemmer klimaet?', dot: 'bg-amber-400', nodeIds: ['n19', 'n20'] },
       { id: 'klimasoner', bookChapter: 4, title: '4.4 Klimasoner, oppgaver & ordliste', dot: 'bg-violet-400', nodeIds: ['n21', 'n21b'] },
       { id: 'klima-oppvarming', bookChapter: 5, title: '5.1 Global oppvarming & årsaker', dot: 'bg-amber-400', nodeIds: ['n22', 'n23'] },
