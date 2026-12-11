@@ -226,9 +226,10 @@
       { id: 'langesund',    name: 'Langesund',        px: 0.86, py: 0.82, lat: 58.9992, lon: 9.7492, alt: 5,    zone: 'Kyst', note: 'Skagerrak-kysten har mildt kystklima fordi havet jevner ut temperaturen.' },
       { id: 'skien',        name: 'Skien',            px: 0.84, py: 0.66, lat: 59.2096, lon: 9.6090, alt: 15,   zone: 'Lavland', note: 'Grenland ligger lavt (0–50 moh.) og beskyttet av fjellene i vest, med varme somre.' },
       { id: 'naas',         name: 'Nås',              px: 0.56, py: 0.77, lat: 59.1504, lon: 9.0394, alt: 109,  zone: 'Skogbygd / Dal', note: 'Ligger ved Toke-vassdraget (ca. 109 moh.), omgitt av skogkledde åser.' },
+      { id: 'ajer',         name: 'Ajer',             px: 0.59, py: 0.67, lat: 59.3060, lon: 9.0969, alt: 92,   zone: 'Nome / Dal', note: 'Ligger mellom Nås og Bø (ca. 92 moh.), i overgangen mellom skogbygd og Telemarkskanalen.' },
       { id: 'treungen',     name: 'Treungen',         px: 0.34, py: 0.73, lat: 59.0205, lon: 8.5228, alt: 250,  zone: 'Nissedal', note: 'Skogkledd dalføre ved sørenden av Nisser.' },
       { id: 'fyresdal',     name: 'Fyresdal',         px: 0.16, py: 0.69, lat: 59.1856, lon: 8.0902, alt: 280,  zone: 'Vest-Telemark', note: 'Langstrakt dalføre omgitt av hei og fjell på over 1000 moh.' },
-      { id: 'bo',           name: 'Bø',               px: 0.58, py: 0.57, lat: 59.4126, lon: 9.0650, alt: 75,   zone: 'Midt-Telemark', note: 'Fruktbart lavland sør for Lifjell med gode dyrkingsforhold.' },
+      { id: 'bo',           name: 'Bø',               px: 0.57, py: 0.56, lat: 59.4126, lon: 9.0650, alt: 75,   zone: 'Midt-Telemark', note: 'Fruktbart lavland sør for Lifjell med gode dyrkingsforhold.' },
       { id: 'notodden',     name: 'Notodden',         px: 0.77, py: 0.47, lat: 59.5594, lon: 9.2585, alt: 35,   zone: 'Dalbunn', note: 'Ligger ved Heddalsvatnet, omgitt av bratte åser og Blefjell i nordøst.' },
       { id: 'seljord',      name: 'Seljord',          px: 0.41, py: 0.49, lat: 59.4852, lon: 8.6270, alt: 125,  zone: 'Dalføre', note: 'Dalbunn mellom bratte fjellsider; på klare netter kan kaldluft samle seg i dalen.' },
       { id: 'rjukan',       name: 'Rjukan',           px: 0.66, py: 0.32, lat: 59.8789, lon: 8.5944, alt: 305,  zone: 'Vestfjorddalen', note: 'Trang øst–vest-dal rett nord for Gaustatoppen; ofte kald dalbunn om vinteren.' },
@@ -461,7 +462,7 @@
         const bx = Math.max(6, Math.min(W - tw - 6, x - tw / 2));
         const by = Math.max(6, y - 31);
 
-        const underMG = state.marineOn && ['kragero', 'langesund', 'skien', 'naas', 'bo', 'notodden'].includes(st.id);
+        const underMG = state.marineOn && ['kragero', 'langesund', 'skien', 'naas', 'ajer', 'bo', 'notodden'].includes(st.id);
         ctx.fillStyle = isSel ? 'rgba(180, 83, 9, 0.95)' : underMG ? 'rgba(8, 47, 73, 0.92)' : 'rgba(15, 23, 42, 0.88)';
         ctx.beginPath(); ctx.roundRect(bx, by, tw, th, 6); ctx.fill();
         ctx.strokeStyle = isSel ? '#fbbf24' : underMG ? '#38bdf8' : 'rgba(226, 232, 240, 0.5)';
