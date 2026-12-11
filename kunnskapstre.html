@@ -1291,6 +1291,18 @@
             <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">📍 Lokalt eksempel fra Telemark · Vær og jordbruk</p>
             <p>En kjølig junikveld kan gi nattefrost på <strong>Haukelifjell</strong> i Vinje, mens det samme dag er 22 grader i <strong>Skien</strong>. Samtidig gjør det varme sommerklimaet i <strong>Grenland og Midt-Telemark</strong> at det dyrkes mye korn, frukt og grønnsaker der, mens høyfjellsbygdene lenger vest har et klima som egner seg best til beite og skogbruk.</p>
           </div>
+          <div class="mt-4 rounded-xl overflow-hidden border border-emerald-500/30 bg-[#080f1d]">
+            <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-900/90 border-b border-white/10 text-xs">
+              <span class="font-semibold text-emerald-300">⛰️ Topografisk Telemarkskart · Sanntidsvær fra Yr</span>
+              <span class="text-slate-400 hidden sm:inline">Se høydeforskjeller (0–1 883 moh.) og temperatur akkurat nå</span>
+            </div>
+            <div class="relative w-full h-72 sm:h-80">
+              <iframe src="telemarkvaer.html?embed=1" title="Topografisk Telemarkskart med sanntidsvær fra Yr" class="w-full h-full border-0 pointer-events-none" loading="lazy"></iframe>
+              <a href="telemarkvaer.html" class="absolute inset-0 flex items-end justify-end p-3 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent group">
+                <span class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg transition-transform group-hover:scale-105">⛰️ Åpne fullt Telemarkskart ↗</span>
+              </a>
+            </div>
+          </div>
         `,
         caseHtml: `
           <div class="elevated-surface border rounded-xl p-4 space-y-2 text-sm">

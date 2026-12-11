@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="nb" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topografisk Telemarkskart med sanntidsvær fra Yr</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #0b1120; --panel: #111827; --elev: #1e293b; --text: #f1f5f9; --sec: #94a3b8; --border: rgba(148,163,184,0.22); }
+    html.light { --bg: #f8fafc; --panel: #ffffff; --elev: #f1f5f9; --text: #0f172a; --sec: #475569; --border: rgba(15,23,42,0.12); }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; }
+    .font-serif { font-family: 'Source Serif 4', Georgia, serif; }
+    .panel-surface { background: var(--panel); border-color: var(--border); }
+    .elevated-surface { background: var(--elev); border-color: var(--border); }
+    .text-sec { color: var(--sec); }
+    body.embed-mode header, body.embed-mode aside, body.embed-mode #map-toolbar { display: none !important; }
+    body.embed-mode main { padding: 0 !important; max-width: none !important; }
+    body.embed-mode #map-stage { border: 0 !important; border-radius: 0 !important; }
+    body.embed-mode #telemark-canvas { height: 100vh !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="panel-surface border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <a href="kunnskapstre.html#n15" class="elevated-surface border px-3 py-1.5 rounded-lg text-xs font-medium hover:border-emerald-500/60 transition-colors">← Tilbake til boka</a>
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Kapittel 4.1 · Topografisk panoramakart</span>
+        <h1 class="font-serif text-lg sm:text-xl font-bold leading-tight">Telemark: Høydeforskjeller &amp; sanntidsvær fra Yr</h1>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="vindsimulator.html" class="elevated-surface border px-2.5 py-1.5 rounded-lg text-xs font-medium hover:border-amber-500/60 transition-colors">🌍 Vindsimulator</a>
+      <button id="theme-toggle" type="button" class="elevated-surface border px-2.5 py-1.5 rounded-lg text-xs font-medium" title="Bytt tema">🌙</button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- Map Column -->
+    <div class="lg:col-span-8 flex flex-col gap-3">
+      <!-- Live Date Bar above the map -->
+      <div class="panel-surface border rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="live-date-label" class="font-bold text-slate-100">📅 Sanntidsvær</span>
+        </div>
+        <span id="yr-status-pill" class="text-[11px] font-semibold text-sky-300">⏳ Henter vær fra Yr…</span>
+      </div>
+
+      <div id="map-stage" class="relative panel-surface border rounded-2xl overflow-hidden shadow-xl bg-[#0b192c]">
+        <canvas id="telemark-canvas" class="w-full aspect-[16/9] block cursor-pointer"></canvas>
+
+        <!-- Embed-only date badge -->
+        <div id="embed-date-pill" class="hidden absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/85 text-slate-100 text-[11px] font-semibold border border-emerald-500/40 backdrop-blur-xs z-10 pointer-events-none"></div>
+
+        <!-- Top-right hint -->
+        <div class="absolute top-2.5 right-2.5 hidden sm:flex items-center gap-2 z-10 pointer-events-none">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 text-slate-200 text-[11px] border border-slate-700/60 backdrop-blur-xs">Klikk på et sted for detaljert Yr-varsel</span>
+        </div>
+
+        <!-- Bottom-left: Minimizable Legend -->
+        <div id="legend-box" class="absolute bottom-2.5 left-2.5 bg-slate-950/88 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-1.5 text-[10.5px] text-slate-200 z-10">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-bold text-[10px] uppercase tracking-wider text-slate-400">Tegnforklaring</span>
+            <button id="btn-toggle-legend" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold">− Minimer</button>
+          </div>
+          <div id="legend-body" class="mt-1 space-y-0.5 text-[10px] text-slate-300">
+            <p>🏔️ <strong>Topografi:</strong> Kyst &amp; skog nederst → daler → høyfjell øverst</p>
+            <p>💨 <strong>Blå pil:</strong> Vindretning og styrke (Yr sanntid)</p>
+            <p>📍 <strong>Tall i grått:</strong> Høyde over havet (moh.)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Elevation Profile -->
+      <div id="map-toolbar" class="panel-surface border rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">📈 Høydeprofil &amp; temperatur akkurat nå (Kyst → Høyfjell)</h2>
+            <p class="text-[11px] text-sec">Sammenlign hvordan høyden over havet påvirker temperaturen fra Kragerø og Nås opp til Gaustatoppen.</p>
+          </div>
+          <button id="btn-refresh-yr" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors">🔄 Oppdater Yr-data</button>
+        </div>
+        <canvas id="profile-canvas" class="w-full rounded-xl border border-slate-500/20 bg-[#080f1d]" width="760" height="175"></canvas>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="lg:col-span-4 flex flex-col gap-3">
+      <!-- Selected Place Yr Forecast -->
+      <div class="panel-surface border border-sky-500/30 rounded-2xl p-4 space-y-3 shadow-lg">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p id="sel-meta" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Valgt sted · ca. 15 moh.</p>
+            <h3 id="sel-name" class="font-serif text-xl font-bold leading-tight">Skien</h3>
+          </div>
+          <span id="sel-icon" class="text-3xl leading-none">🌤️</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="elevated-surface border rounded-xl p-2.5">
+            <p class="text-[10px] uppercase text-sec">Temperatur nå</p>
+            <p id="sel-temp" class="font-bold text-base text-amber-400 mt-0.5">—</p>
+          </div>
+          <div class="elevated-surface border rounded-xl p-2.5">
+            <p class="text-[10px] uppercase text-sec">Vind</p>
+            <p id="sel-wind" class="font-bold text-sm text-emerald-400 mt-0.5">—</p>
+          </div>
+          <div class="elevated-surface border rounded-xl p-2.5">
+            <p class="text-[10px] uppercase text-sec">Nedbør (neste t.)</p>
+            <p id="sel-precip" class="font-bold text-sky-400 mt-0.5">—</p>
+          </div>
+          <div class="elevated-surface border rounded-xl p-2.5">
+            <p class="text-[10px] uppercase text-sec">Lufttrykk</p>
+            <p id="sel-pressure" class="font-bold mt-0.5">—</p>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-sec mb-1.5">De neste timene (Yr)</p>
+          <div id="sel-hourly" class="grid grid-cols-6 gap-1.5 text-center"></div>
+        </div>
+
+        <p id="sel-note" class="text-xs text-sec leading-relaxed"></p>
+        <p class="text-[10px] text-sec">Kilde: Meteorologisk institutt / Yr (locationforecast/2.0).</p>
+      </div>
+
+      <!-- Map Layer Controls -->
+      <div class="panel-surface border rounded-2xl p-4 space-y-2.5 text-xs">
+        <h3 class="font-bold text-sm">⚙️ Kartlag</h3>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">💨 Vindpiler (Yr)</p>
+            <p class="text-[11px] text-sec">Vindretning og styrke på stasjoner</p>
+          </div>
+          <button id="toggle-wind" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold shrink-0">PÅ</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">🏷️ Stedsnavn &amp; moh.</p>
+            <p class="text-[11px] text-sec">Vis høyde over havet</p>
+          </div>
+          <button id="toggle-labels" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold shrink-0">PÅ</button>
+        </div>
+      </div>
+
+      <!-- Pedagogical Note -->
+      <div class="panel-surface border rounded-2xl p-4 space-y-2 text-xs">
+        <h3 class="font-bold text-emerald-400">🎓 Høydeforskjeller i Telemark</h3>
+        <p class="text-sec leading-relaxed">
+          Fra skjærgården ved <strong>Kragerø og Langesund</strong> (0–15 moh.) stiger landskapet gjennom skogbygdene rundt <strong>Nås i Drangedal</strong>, <strong>Skien</strong>, <strong>Bø</strong> og <strong>Seljord</strong>, opp mot <strong>Rauland</strong>, <strong>Haukelifjell</strong> og <strong>Gaustatoppen</strong> (1 883 moh.).
+        </p>
+        <p class="text-sec leading-relaxed">
+          Normalt synker temperaturen med ca. <strong>0,65 °C per 100 høydemeter</strong>. På klare, kalde vinterdager kan kald luft synke ned i dalene (<em>inversjon</em>), så Rjukan eller Nås kan bli kaldere enn åsene rundt!
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const isEmbed = new URLSearchParams(location.search).get('embed') === '1';
+    if (isEmbed) {
+      document.body.classList.add('embed-mode');
+      document.getElementById('embed-date-pill')?.classList.remove('hidden');
+    }
+
+    const themeBtn = document.getElementById('theme-toggle');
+    if (localStorage.getItem('geo_theme') === 'light') {
+      document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light');
+      themeBtn.textContent = '☀️';
+    }
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.classList.toggle('light');
+      document.documentElement.classList.toggle('dark', !isLight);
+      themeBtn.textContent = isLight ? '☀️' : '🌙';
+      localStorage.setItem('geo_theme', isLight ? 'light' : 'dark');
+    });
+
+    // Live today's date above map
+    function updateLiveDate() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+      const capDate = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+      const fullTxt = `📅 ${capDate} · kl. ${timeStr} (Sanntid)`;
+      const lbl = document.getElementById('live-date-label');
+      if (lbl) lbl.textContent = fullTxt;
+      const emp = document.getElementById('embed-date-pill');
+      if (emp) emp.textContent = `📅 ${capDate} · kl. ${timeStr}`;
+    }
+    updateLiveDate();
+    setInterval(updateLiveDate, 30000);
+
+    // Panoramic map illustration (Visit Rauland style)
+    const mapImg = new Image();
+    let mapImgReady = false;
+    mapImg.onload = () => { mapImgReady = true; drawMap(); };
+    mapImg.src = 'Images/telemark-panoramakart.jpg';
+
+    // Stations with exact panoramic (px, py) coordinates + real lat/lon/altitude for Yr API
+    const STATIONS = [
+      { id: 'kragero',      name: 'Kragerø',          px: 0.67, py: 0.90, lat: 58.8692, lon: 9.4149, alt: 12,   zone: 'Skjærgård / Kyst', note: 'Kystby helt sør i Telemark med mildt skjærgårdsklima.' },
+      { id: 'langesund',    name: 'Langesund',        px: 0.86, py: 0.82, lat: 58.9992, lon: 9.7492, alt: 5,    zone: 'Kyst', note: 'Skagerrak-kysten har mildt kystklima fordi havet jevner ut temperaturen.' },
+      { id: 'skien',        name: 'Skien',            px: 0.84, py: 0.66, lat: 59.2096, lon: 9.6090, alt: 15,   zone: 'Lavland', note: 'Grenland ligger lavt (0–50 moh.) og beskyttet av fjellene i vest, med varme somre.' },
+      { id: 'naas',         name: 'Nås (Drangedal)',  px: 0.56, py: 0.77, lat: 59.0965, lon: 9.0545, alt: 85,   zone: 'Skogbygd / Dal', note: 'Ligger i Drangedal ved Toke-vassdraget, omgitt av skogkledde åser.' },
+      { id: 'treungen',     name: 'Treungen',         px: 0.34, py: 0.73, lat: 59.0205, lon: 8.5228, alt: 250,  zone: 'Nissedal', note: 'Skogkledd dalføre ved sørenden av Nisser.' },
+      { id: 'fyresdal',     name: 'Fyresdal',         px: 0.16, py: 0.69, lat: 59.1856, lon: 8.0902, alt: 280,  zone: 'Vest-Telemark', note: 'Langstrakt dalføre omgitt av hei og fjell på over 1000 moh.' },
+      { id: 'bo',           name: 'Bø',               px: 0.58, py: 0.57, lat: 59.4126, lon: 9.0650, alt: 75,   zone: 'Midt-Telemark', note: 'Fruktbart lavland sør for Lifjell med gode dyrkingsforhold.' },
+      { id: 'notodden',     name: 'Notodden',         px: 0.77, py: 0.47, lat: 59.5594, lon: 9.2585, alt: 35,   zone: 'Dalbunn', note: 'Ligger ved Heddalsvatnet, omgitt av bratte åser og Blefjell i nordøst.' },
+      { id: 'seljord',      name: 'Seljord',          px: 0.41, py: 0.49, lat: 59.4852, lon: 8.6270, alt: 125,  zone: 'Dalføre', note: 'Dalbunn mellom bratte fjellsider; på klare netter kan kaldluft samle seg i dalen.' },
+      { id: 'rjukan',       name: 'Rjukan',           px: 0.66, py: 0.32, lat: 59.8789, lon: 8.5944, alt: 305,  zone: 'Vestfjorddalen', note: 'Trang øst–vest-dal rett nord for Gaustatoppen; ofte kald dalbunn om vinteren.' },
+      { id: 'rauland',      name: 'Rauland',          px: 0.34, py: 0.34, lat: 59.7344, lon: 7.9972, alt: 705,  zone: 'Fjellbygd', note: 'Høytliggende fjellbygd i Vinje med lange, snørike vintre.' },
+      { id: 'haukelifjell', name: 'Haukelifjell',     px: 0.17, py: 0.21, lat: 59.8247, lon: 7.1964, alt: 1000, zone: 'Høyfjell', note: 'Fjellovergangen mot Vestland fanger opp mye vestavindsnedbør.' },
+      { id: 'gaustatoppen', name: 'Gaustatoppen',     px: 0.76, py: 0.17, lat: 59.8503, lon: 8.6556, alt: 1883, zone: 'Topp', note: 'Telemarks høyeste fjell (1 883 moh.). Normalt ~12 °C kaldere enn i Skien!' }
+    ];
+
+    const yrCache = new Map();
+    const stationWeather = new Map();
+    const state = {
+      windOn: true,
+      labelsOn: true,
+      selectedId: 'skien'
+    };
+
+    function yrSymbolMeta(code) {
+      if (!code) return { icon: '🌤️', text: 'Skiftende' };
+      const base = code.split('_')[0];
+      const map = {
+        clearsky: ['☀️', 'Klarvær'], fair: ['🌤️', 'Lettskyet'], partlycloudy: ['⛅', 'Delvis skyet'],
+        cloudy: ['☁️', 'Skyet'], fog: ['🌫️', 'Tåke'], lightrain: ['🌦️', 'Lett regn'],
+        rain: ['🌧️', 'Regn'], heavyrain: ['🌧️', 'Kraftig regn'], rainshowers: ['🌦️', 'Regnbyger'],
+        lightsnow: ['❄️', 'Lett snø'], snow: ['❄️', 'Snø'], heavysnow: ['❄️', 'Kraftig snø'],
+        sleet: ['🌨️', 'Sludd'], thunderstorm: ['⛈️', 'Tordenvær']
+      };
+      for (const [k, [icon, text]] of Object.entries(map)) {
+        if (base === k || base.includes(k)) return { icon, text };
+      }
+      if (base.includes('rain')) return { icon: '🌧️', text: 'Regn' };
+      if (base.includes('snow')) return { icon: '❄️', text: 'Snø' };
+      return { icon: '☁️', text: 'Skyet' };
+    }
+
+    function windDirLabel(deg) {
+      if (typeof deg !== 'number') return '—';
+      const dirs = ['N', 'NØ', 'Ø', 'SØ', 'S', 'SV', 'V', 'NV'];
+      return dirs[Math.round(((deg % 360) / 45)) % 8];
+    }
+
+    async function fetchYrPoint(lat, lon, alt) {
+      const rLat = Math.round(lat * 10000) / 10000;
+      const rLon = Math.round(lon * 10000) / 10000;
+      const rAlt = Math.round(alt || 0);
+      const key = `${rLat},${rLon},${rAlt}`;
+      const cached = yrCache.get(key);
+      if (cached && (Date.now() - cached.ts) < 20 * 60 * 1000) return cached.data;
+
+      const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${rLat}&lon=${rLon}&altitude=${rAlt}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      yrCache.set(key, { ts: Date.now(), data: json });
+      return json;
+    }
+
+    function parseYrSummary(json) {
+      const series = json?.properties?.timeseries || [];
+      if (!series.length) return null;
+      const now = series[0];
+      const inst = now.data?.instant?.details || {};
+      const next1 = now.data?.next_1_hours || now.data?.next_6_hours || {};
+      const sym = yrSymbolMeta(next1?.summary?.symbol_code);
+      return {
+        temp: inst.air_temperature,
+        windSpd: inst.wind_speed,
+        windDeg: inst.wind_from_direction,
+        windDir: windDirLabel(inst.wind_from_direction),
+        pressure: inst.air_pressure_at_sea_level,
+        precip: next1?.details?.precipitation_amount ?? 0,
+        icon: sym.icon,
+        text: sym.text,
+        hourly: series.slice(1, 7)
+      };
+    }
+
+    function updateSidebar(st, parsed) {
+      document.getElementById('sel-name').textContent = st.name;
+      document.getElementById('sel-meta').textContent = `${st.zone} · ${st.alt} moh.`;
+      document.getElementById('sel-icon').textContent = parsed ? parsed.icon : '⏳';
+      document.getElementById('sel-temp').textContent = parsed && typeof parsed.temp === 'number' ? `${parsed.temp.toFixed(1)} °C` : '—';
+      document.getElementById('sel-wind').textContent = parsed && typeof parsed.windSpd === 'number' ? `${parsed.windSpd.toFixed(1)} m/s (${parsed.windDir})` : '—';
+      document.getElementById('sel-precip').textContent = parsed ? `${Number(parsed.precip).toFixed(1)} mm` : '—';
+      document.getElementById('sel-pressure').textContent = parsed && typeof parsed.pressure === 'number' ? `${Math.round(parsed.pressure)} hPa` : '—';
+      document.getElementById('sel-note').textContent = st.note || '';
+
+      const hourlyEl = document.getElementById('sel-hourly');
+      if (parsed?.hourly?.length) {
+        hourlyEl.innerHTML = parsed.hourly.map(it => {
+          const hh = new Date(it.time).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+          const s = yrSymbolMeta((it.data?.next_1_hours || it.data?.next_6_hours)?.summary?.symbol_code);
+          const t = it.data?.instant?.details?.air_temperature;
+          return `<div class="elevated-surface border rounded-lg py-1 px-1">
+            <div class="text-[9px] text-sec">${hh}</div>
+            <div class="text-sm leading-tight">${s.icon}</div>
+            <div class="text-[11px] font-bold">${typeof t === 'number' ? Math.round(t) + '°' : '—'}</div>
+          </div>`;
+        }).join('');
+      } else {
+        hourlyEl.innerHTML = '';
+      }
+    }
+
+    async function loadAllStations(force = false) {
+      const pill = document.getElementById('yr-status-pill');
+      pill.textContent = '⏳ Henter vær fra Yr…';
+      if (force) yrCache.clear();
+      let okCount = 0;
+      await Promise.all(STATIONS.map(async st => {
+        try {
+          const json = await fetchYrPoint(st.lat, st.lon, st.alt);
+          const parsed = parseYrSummary(json);
+          if (parsed) {
+            stationWeather.set(st.id, parsed);
+            okCount++;
+          }
+        } catch (e) { /* skip quietly */ }
+      }));
+      pill.textContent = okCount > 0 ? `✅ Yr sanntid (${okCount}/${STATIONS.length} stasjoner)` : '⚠️ Kunne ikke nå Yr';
+      const activeSt = STATIONS.find(s => s.id === state.selectedId);
+      if (activeSt) updateSidebar(activeSt, stationWeather.get(activeSt.id));
+      drawMap();
+      drawProfile();
+    }
+
+    const canvas = document.getElementById('telemark-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(480, Math.floor(rect.width));
+      canvas.height = Math.max(270, Math.floor(rect.height));
+      drawMap();
+    }
+    window.addEventListener('resize', resize);
+
+    function drawMap() {
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (mapImgReady) {
+        ctx.drawImage(mapImg, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Draw Visit Rauland-style signpost pins + live Yr weather
+      STATIONS.forEach(st => {
+        const x = st.px * W;
+        const y = st.py * H;
+        const w = stationWeather.get(st.id);
+        const isSel = state.selectedId === st.id;
+
+        // Wind direction arrow
+        if (state.windOn && w && typeof w.windDeg === 'number') {
+          const blowRad = ((w.windDeg + 180) - 90) * Math.PI / 180;
+          const len = Math.min(26, 12 + (w.windSpd || 0) * 1.5);
+          const wx = x + Math.cos(blowRad) * len;
+          const wy = y + Math.sin(blowRad) * len;
+          ctx.save();
+          ctx.strokeStyle = '#0ea5e9';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(wx, wy); ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.moveTo(wx + Math.cos(blowRad) * 4, wy + Math.sin(blowRad) * 4);
+          ctx.lineTo(wx - Math.cos(blowRad - 0.6) * 7, wy - Math.sin(blowRad - 0.6) * 7);
+          ctx.lineTo(wx - Math.cos(blowRad + 0.6) * 7, wy - Math.sin(blowRad + 0.6) * 7);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+
+        // Signpost stick + dot
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 10); ctx.stroke();
+
+        ctx.fillStyle = isSel ? '#f59e0b' : '#ffffff';
+        ctx.beginPath(); ctx.arc(x, y, isSel ? 5 : 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4; ctx.stroke();
+
+        // Signpost badge
+        const tempTxt = w && typeof w.temp === 'number' ? `${Math.round(w.temp)}°` : '…';
+        const iconTxt = w ? w.icon : '⏳';
+        const mainLbl = state.labelsOn ? `${iconTxt} ${st.name} ${tempTxt}` : `${iconTxt} ${tempTxt}`;
+        const subLbl = state.labelsOn ? `${st.alt} m` : '';
+
+        ctx.font = '700 11px Inter, sans-serif';
+        const mainW = ctx.measureText(mainLbl).width;
+        ctx.font = '600 9.5px Inter, sans-serif';
+        const subW = subLbl ? ctx.measureText(subLbl).width + 6 : 0;
+        const tw = mainW + subW + 12;
+        const th = 21;
+        const bx = Math.max(6, Math.min(W - tw - 6, x - tw / 2));
+        const by = Math.max(6, y - 31);
+
+        ctx.fillStyle = isSel ? 'rgba(180, 83, 9, 0.95)' : 'rgba(15, 23, 42, 0.88)';
+        ctx.beginPath(); ctx.roundRect(bx, by, tw, th, 6); ctx.fill();
+        ctx.strokeStyle = isSel ? '#fbbf24' : 'rgba(226, 232, 240, 0.5)';
+        ctx.lineWidth = isSel ? 1.6 : 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(mainLbl, bx + 6, by + th / 2);
+        if (subLbl) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 9.5px Inter, sans-serif';
+          ctx.fillText(subLbl, bx + 6 + mainW + 5, by + th / 2);
+        }
+      });
+    }
+
+    function drawProfile() {
+      const pc = document.getElementById('profile-canvas');
+      if (!pc) return;
+      const pctx = pc.getContext('2d');
+      const W = pc.width, H = pc.height;
+      pctx.clearRect(0, 0, W, H);
+      pctx.fillStyle = '#080f1d';
+      pctx.fillRect(0, 0, W, H);
+
+      const profileIds = ['kragero', 'skien', 'naas', 'seljord', 'rjukan', 'rauland', 'haukelifjell', 'gaustatoppen'];
+      const pts = profileIds.map(id => STATIONS.find(s => s.id === id)).filter(Boolean);
+      const padL = 46, padR = 46, padT = 24, padB = 34;
+      const cw = W - padL - padR, ch = H - padT - padB;
+      const maxAlt = 2000;
+
+      pctx.beginPath();
+      pctx.moveTo(padL, padT + ch);
+      pts.forEach((st, i) => {
+        const x = padL + (i / (pts.length - 1)) * cw;
+        const y = padT + ch - (st.alt / maxAlt) * ch;
+        pctx.lineTo(x, y);
+      });
+      pctx.lineTo(padL + cw, padT + ch);
+      pctx.closePath();
+      const grad = pctx.createLinearGradient(0, padT, 0, padT + ch);
+      grad.addColorStop(0, 'rgba(214, 211, 209, 0.45)');
+      grad.addColorStop(0.6, 'rgba(136, 179, 102, 0.35)');
+      grad.addColorStop(1, 'rgba(63, 125, 78, 0.45)');
+      pctx.fillStyle = grad;
+      pctx.fill();
+
+      pctx.strokeStyle = '#94a3b8';
+      pctx.lineWidth = 2;
+      pctx.beginPath();
+      pts.forEach((st, i) => {
+        const x = padL + (i / (pts.length - 1)) * cw;
+        const y = padT + ch - (st.alt / maxAlt) * ch;
+        if (i === 0) pctx.moveTo(x, y); else pctx.lineTo(x, y);
+      });
+      pctx.stroke();
+
+      pts.forEach((st, i) => {
+        const x = padL + (i / (pts.length - 1)) * cw;
+        const y = padT + ch - (st.alt / maxAlt) * ch;
+        const w = stationWeather.get(st.id);
+
+        pctx.fillStyle = '#fbbf24';
+        pctx.beginPath(); pctx.arc(x, y, 4, 0, Math.PI * 2); pctx.fill();
+
+        const tempStr = w && typeof w.temp === 'number' ? `${w.icon} ${w.temp.toFixed(1)}°` : '…';
+        pctx.fillStyle = '#f8fafc';
+        pctx.font = '700 10.5px Inter, sans-serif';
+        pctx.textAlign = 'center';
+        pctx.fillText(tempStr, x, Math.max(13, y - 9));
+
+        pctx.fillStyle = '#cbd5e1';
+        pctx.font = '600 9.5px Inter, sans-serif';
+        pctx.fillText(st.name.replace(' (Drangedal)', ''), x, H - 18);
+        pctx.fillStyle = '#64748b';
+        pctx.font = '500 9px Inter, sans-serif';
+        pctx.fillText(`${st.alt} m`, x, H - 6);
+      });
+    }
+
+    // Click handler on map
+    canvas.addEventListener('click', e => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+      let hit = null, bestDist = 42;
+      STATIONS.forEach(st => {
+        const sx = st.px * canvas.width;
+        const sy = st.py * canvas.height - 16;
+        const d = Math.hypot(x - sx, y - sy);
+        if (d < bestDist) { bestDist = d; hit = st; }
+      });
+
+      if (hit) {
+        state.selectedId = hit.id;
+        updateSidebar(hit, stationWeather.get(hit.id));
+        drawMap();
+      }
+    });
+
+    function bindToggle(id, key, activeCls) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        state[key] = !state[key];
+        btn.textContent = state[key] ? 'PÅ' : 'AV';
+        btn.className = state[key]
+          ? `px-3 py-1.5 rounded-lg ${activeCls} text-white font-semibold shrink-0`
+          : 'px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0';
+        drawMap();
+      });
+    }
+    bindToggle('toggle-wind', 'windOn', 'bg-sky-600');
+    bindToggle('toggle-labels', 'labelsOn', 'bg-amber-600');
+
+    let legMin = false;
+    document.getElementById('btn-toggle-legend').addEventListener('click', () => {
+      legMin = !legMin;
+      document.getElementById('legend-body').classList.toggle('hidden', legMin);
+      document.getElementById('btn-toggle-legend').textContent = legMin ? '+ Vis' : '− Minimer';
+    });
+
+    document.getElementById('btn-refresh-yr')?.addEventListener('click', () => loadAllStations(true));
+
+    resize();
+    loadAllStations(false);
+  </script>
+</body>
+</html>
