@@ -146,6 +146,25 @@
           </div>
           <button id="toggle-labels" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold shrink-0">PÅ</button>
         </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">🌊 Marin grense (~150 moh.)</p>
+            <p class="text-[11px] text-sec">Havnivået i Telemark rett etter istida</p>
+          </div>
+          <button id="toggle-marine" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0">AV</button>
+        </div>
+      </div>
+
+      <!-- Marine Limit Info Card (shown when toggled ON) -->
+      <div id="marine-info-card" class="hidden panel-surface border border-cyan-500/40 rounded-2xl p-4 space-y-2 text-xs">
+        <h3 class="font-bold text-cyan-300">🌊 Marin grense i Telemark (~120–155 moh.)</h3>
+        <p class="text-sec leading-relaxed">
+          Rett etter siste istid for ca. <strong>10 000 år siden</strong> sto havet mye høyere før landet hevet seg (<em>landhevning</em>). En lang fjord strakte seg fra <strong>Kragerø og Langesund</strong> inn over <strong>Skien, Nås i Drangedal, Bø og Notodden</strong>.
+        </p>
+        <p class="text-sec leading-relaxed">
+          Under marin grense ble det avsatt <strong>marin leire</strong>, som gir svært fruktbar dyrkingsjord i Grenland og Midt-Telemark – men også risiko for kvikkleireskred.
+        </p>
       </div>
 
       <!-- Pedagogical Note -->
@@ -223,6 +242,7 @@
     const state = {
       windOn: true,
       labelsOn: true,
+      marineOn: false,
       selectedId: 'skien'
     };
 
@@ -357,6 +377,40 @@
         ctx.fillRect(0, 0, W, H);
       }
 
+      // Post-glacial Marin grense (~150 moh.) fjord overlay
+      if (state.marineOn) {
+        ctx.save();
+        const fjordPoly = [
+          [0.99, 0.99], [0.58, 0.99], [0.56, 0.88], [0.49, 0.80], [0.53, 0.72],
+          [0.64, 0.70], [0.68, 0.63], [0.52, 0.60], [0.55, 0.52], [0.66, 0.54],
+          [0.70, 0.45], [0.80, 0.43], [0.83, 0.54], [0.91, 0.60], [0.99, 0.68]
+        ];
+        ctx.beginPath();
+        fjordPoly.forEach(([px, py], i) => {
+          if (i === 0) ctx.moveTo(px * W, py * H);
+          else ctx.lineTo(px * W, py * H);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.36)';
+        ctx.fill();
+
+        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Label along the marine limit edge
+        ctx.fillStyle = 'rgba(8, 47, 73, 0.9)';
+        ctx.beginPath(); ctx.roundRect(W * 0.46, H * 0.62, 186, 20, 6); ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = '700 10px Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🌊 Marin grense (~150 moh.)', W * 0.46 + 93, H * 0.62 + 10);
+        ctx.restore();
+      }
+
       // Draw Visit Rauland-style signpost pins + live Yr weather
       STATIONS.forEach(st => {
         const x = st.px * W;
@@ -407,10 +461,11 @@
         const bx = Math.max(6, Math.min(W - tw - 6, x - tw / 2));
         const by = Math.max(6, y - 31);
 
-        ctx.fillStyle = isSel ? 'rgba(180, 83, 9, 0.95)' : 'rgba(15, 23, 42, 0.88)';
+        const underMG = state.marineOn && ['kragero', 'langesund', 'skien', 'naas', 'bo', 'notodden'].includes(st.id);
+        ctx.fillStyle = isSel ? 'rgba(180, 83, 9, 0.95)' : underMG ? 'rgba(8, 47, 73, 0.92)' : 'rgba(15, 23, 42, 0.88)';
         ctx.beginPath(); ctx.roundRect(bx, by, tw, th, 6); ctx.fill();
-        ctx.strokeStyle = isSel ? '#fbbf24' : 'rgba(226, 232, 240, 0.5)';
-        ctx.lineWidth = isSel ? 1.6 : 1;
+        ctx.strokeStyle = isSel ? '#fbbf24' : underMG ? '#38bdf8' : 'rgba(226, 232, 240, 0.5)';
+        ctx.lineWidth = (isSel || underMG) ? 1.6 : 1;
         ctx.stroke();
 
         ctx.fillStyle = '#f8fafc';
@@ -465,6 +520,24 @@
         if (i === 0) pctx.moveTo(x, y); else pctx.lineTo(x, y);
       });
       pctx.stroke();
+
+      // Marin grense (~150 m) line on elevation profile
+      if (state.marineOn) {
+        const mgY = padT + ch - (150 / maxAlt) * ch;
+        pctx.save();
+        pctx.fillStyle = 'rgba(14, 165, 233, 0.22)';
+        pctx.fillRect(padL, mgY, cw, padT + ch - mgY);
+        pctx.setLineDash([6, 4]);
+        pctx.strokeStyle = '#38bdf8';
+        pctx.lineWidth = 1.6;
+        pctx.beginPath(); pctx.moveTo(padL, mgY); pctx.lineTo(padL + cw, mgY); pctx.stroke();
+        pctx.setLineDash([]);
+        pctx.fillStyle = '#7dd3fc';
+        pctx.font = '700 9.5px Inter, sans-serif';
+        pctx.textAlign = 'right';
+        pctx.fillText('🌊 Marin grense (~150 moh.)', padL + cw - 4, mgY - 5);
+        pctx.restore();
+      }
 
       pts.forEach((st, i) => {
         const x = padL + (i / (pts.length - 1)) * cw;
@@ -524,6 +597,18 @@
     }
     bindToggle('toggle-wind', 'windOn', 'bg-sky-600');
     bindToggle('toggle-labels', 'labelsOn', 'bg-amber-600');
+
+    const btnMarine = document.getElementById('toggle-marine');
+    btnMarine?.addEventListener('click', () => {
+      state.marineOn = !state.marineOn;
+      btnMarine.textContent = state.marineOn ? 'PÅ' : 'AV';
+      btnMarine.className = state.marineOn
+        ? 'px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-semibold shrink-0'
+        : 'px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0';
+      document.getElementById('marine-info-card')?.classList.toggle('hidden', !state.marineOn);
+      drawMap();
+      drawProfile();
+    });
 
     let legMin = false;
     document.getElementById('btn-toggle-legend').addEventListener('click', () => {
