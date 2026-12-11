@@ -160,7 +160,7 @@
       <div id="marine-info-card" class="hidden panel-surface border border-cyan-500/40 rounded-2xl p-4 space-y-2 text-xs">
         <h3 class="font-bold text-cyan-300">🌊 Marin grense i Telemark (~120–155 moh.)</h3>
         <p class="text-sec leading-relaxed">
-          Rett etter siste istid for ca. <strong>10 000 år siden</strong> sto havet mye høyere før landet hevet seg (<em>landhevning</em>). En lang fjord strakte seg fra <strong>Kragerø og Langesund</strong> inn over <strong>Skien, Nås i Drangedal, Bø og Notodden</strong>.
+          Rett etter siste istid for ca. <strong>10 000 år siden</strong> sto havet mye høyere før landet hevet seg (<em>landhevning</em>). En lang fjord strakte seg fra <strong>Kragerø og Langesund</strong> inn over <strong>Skien, Nås, Bø og Notodden</strong>.
         </p>
         <p class="text-sec leading-relaxed">
           Under marin grense ble det avsatt <strong>marin leire</strong>, som gir svært fruktbar dyrkingsjord i Grenland og Midt-Telemark – men også risiko for kvikkleireskred.
@@ -171,7 +171,7 @@
       <div class="panel-surface border rounded-2xl p-4 space-y-2 text-xs">
         <h3 class="font-bold text-emerald-400">🎓 Høydeforskjeller i Telemark</h3>
         <p class="text-sec leading-relaxed">
-          Fra skjærgården ved <strong>Kragerø og Langesund</strong> (0–15 moh.) stiger landskapet gjennom skogbygdene rundt <strong>Nås i Drangedal</strong>, <strong>Skien</strong>, <strong>Bø</strong> og <strong>Seljord</strong>, opp mot <strong>Rauland</strong>, <strong>Haukelifjell</strong> og <strong>Gaustatoppen</strong> (1 883 moh.).
+          Fra skjærgården ved <strong>Kragerø og Langesund</strong> (0–15 moh.) stiger landskapet gjennom skogbygdene rundt <strong>Nås</strong>, <strong>Skien</strong>, <strong>Bø</strong> og <strong>Seljord</strong>, opp mot <strong>Rauland</strong>, <strong>Haukelifjell</strong> og <strong>Gaustatoppen</strong> (1 883 moh.).
         </p>
         <p class="text-sec leading-relaxed">
           Normalt synker temperaturen med ca. <strong>0,65 °C per 100 høydemeter</strong>. På klare, kalde vinterdager kan kald luft synke ned i dalene (<em>inversjon</em>), så Rjukan eller Nås kan bli kaldere enn åsene rundt!
@@ -225,7 +225,7 @@
       { id: 'kragero',      name: 'Kragerø',          px: 0.67, py: 0.90, lat: 58.8692, lon: 9.4149, alt: 12,   zone: 'Skjærgård / Kyst', note: 'Kystby helt sør i Telemark med mildt skjærgårdsklima.' },
       { id: 'langesund',    name: 'Langesund',        px: 0.86, py: 0.82, lat: 58.9992, lon: 9.7492, alt: 5,    zone: 'Kyst', note: 'Skagerrak-kysten har mildt kystklima fordi havet jevner ut temperaturen.' },
       { id: 'skien',        name: 'Skien',            px: 0.84, py: 0.66, lat: 59.2096, lon: 9.6090, alt: 15,   zone: 'Lavland', note: 'Grenland ligger lavt (0–50 moh.) og beskyttet av fjellene i vest, med varme somre.' },
-      { id: 'naas',         name: 'Nås (Drangedal)',  px: 0.56, py: 0.77, lat: 59.0965, lon: 9.0545, alt: 85,   zone: 'Skogbygd / Dal', note: 'Ligger i Drangedal ved Toke-vassdraget, omgitt av skogkledde åser.' },
+      { id: 'naas',         name: 'Nås',              px: 0.56, py: 0.77, lat: 59.1504, lon: 9.0394, alt: 109,  zone: 'Skogbygd / Dal', note: 'Ligger ved Toke-vassdraget (ca. 109 moh.), omgitt av skogkledde åser.' },
       { id: 'treungen',     name: 'Treungen',         px: 0.34, py: 0.73, lat: 59.0205, lon: 8.5228, alt: 250,  zone: 'Nissedal', note: 'Skogkledd dalføre ved sørenden av Nisser.' },
       { id: 'fyresdal',     name: 'Fyresdal',         px: 0.16, py: 0.69, lat: 59.1856, lon: 8.0902, alt: 280,  zone: 'Vest-Telemark', note: 'Langstrakt dalføre omgitt av hei og fjell på over 1000 moh.' },
       { id: 'bo',           name: 'Bø',               px: 0.58, py: 0.57, lat: 59.4126, lon: 9.0650, alt: 75,   zone: 'Midt-Telemark', note: 'Fruktbart lavland sør for Lifjell med gode dyrkingsforhold.' },
@@ -555,7 +555,7 @@
 
         pctx.fillStyle = '#cbd5e1';
         pctx.font = '600 9.5px Inter, sans-serif';
-        pctx.fillText(st.name.replace(' (Drangedal)', ''), x, H - 18);
+        pctx.fillText(st.name, x, H - 18);
         pctx.fillStyle = '#64748b';
         pctx.font = '500 9px Inter, sans-serif';
         pctx.fillText(`${st.alt} m`, x, H - 6);
