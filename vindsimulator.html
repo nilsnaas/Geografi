@@ -141,6 +141,7 @@
               <button type="button" data-layer="jet" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">✈️ Jet: AV</button>
               <button type="button" data-layer="zones" class="fs-layer-btn px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">🗺️ Soner: AV</button>
               <button type="button" data-layer="pressure" class="fs-layer-btn px-2 py-1 rounded-lg border border-blue-500/50 bg-blue-600/80 text-white text-left font-medium">🔵 H/L: PÅ</button>
+              <button type="button" data-layer="yr" class="fs-layer-btn col-span-2 px-2 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-left font-medium">🌤️ Yr-vær i Norge: AV</button>
             </div>
             <div class="flex items-center gap-1.5 pt-1 border-t border-slate-700/60">
               <button id="fs-zoom-out" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">−</button>
@@ -178,6 +179,15 @@
                   <p class="text-[10px] uppercase text-sec">Klimasone</p>
                   <p id="modal-zone" class="font-bold mt-0.5">—</p>
                 </div>
+              </div>
+
+              <!-- Live Yr / MET Weather Box -->
+              <div id="modal-yr-box" class="elevated-surface border border-sky-500/30 rounded-xl p-3 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-sky-300">🌤️ Sanntidsvær fra Yr / MET</span>
+                  <button id="modal-yr-btn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold transition-colors">Hent fra Yr</button>
+                </div>
+                <div id="modal-yr-content" class="text-sec">Klikk for å hente ferskt værvarsel fra Meteorologisk institutt.</div>
               </div>
 
               <div>
@@ -247,6 +257,14 @@
             <p class="text-[11px] text-sec">Globale høy- og lavtrykk</p>
           </div>
           <button id="toggle-pressure" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold shrink-0 transition-colors">PÅ</button>
+        </div>
+
+        <div class="elevated-surface border rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">🌤️ Yr-vær i Norge</p>
+            <p class="text-[11px] text-sec">Sanntidsvær fra Meteorologisk institutt</p>
+          </div>
+          <button id="toggle-yr" type="button" class="px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors">AV</button>
         </div>
 
         <div class="elevated-surface border rounded-xl p-2.5 space-y-1">
@@ -504,6 +522,7 @@
       cellsOn: false,
       pressureOn: true,
       zonesOn: false,
+      yrOn: false,
       clickMode: 'popup', // 'popup' | 'coriolis'
       lastSampleLon: 8 * Math.PI / 180,
       lastSampleLat: 60 * Math.PI / 180,
@@ -808,7 +827,175 @@
       state.chartData = { temps, rains, maxR };
       drawModalChart(-1);
 
+      // Yr / MET live weather integration in popup
+      updateModalYrSection(latDeg, lonDeg);
+
       document.getElementById('stats-modal').classList.remove('hidden');
+    }
+
+    // --- YR / MET WEATHER API INTEGRATION ---
+    const yrCache = new Map();
+    const YR_CACHE_TTL_MS = 20 * 60 * 1000;
+    const NORWAY_YR_CITIES = [
+      { name: 'Oslo', lat: 59.9139, lon: 10.7522 },
+      { name: 'Bergen', lat: 60.3913, lon: 5.3221 },
+      { name: 'Stavanger', lat: 58.9700, lon: 5.7331 },
+      { name: 'Kristiansand', lat: 58.1599, lon: 8.0182 },
+      { name: 'Trondheim', lat: 63.4305, lon: 10.3951 },
+      { name: 'Bodø', lat: 67.2804, lon: 14.4049 },
+      { name: 'Tromsø', lat: 69.6492, lon: 18.9553 },
+      { name: 'Alta', lat: 69.9689, lon: 23.2717 }
+    ];
+    const yrCityData = new Map();
+
+    function isNorwayArea(latDeg, lonDeg) {
+      return (lonDeg >= 4 && lonDeg <= 32 && latDeg >= 57.5 && latDeg <= 71.5) ||
+             (lonDeg >= 10 && lonDeg <= 34 && latDeg >= 74 && latDeg <= 81);
+    }
+
+    function yrSymbolMeta(code) {
+      if (!code) return { icon: '🌤️', text: 'Skiftende' };
+      const base = code.split('_')[0];
+      const map = {
+        clearsky: ['☀️', 'Klarvær'],
+        fair: ['🌤️', 'Lettskyet'],
+        partlycloudy: ['⛅', 'Delvis skyet'],
+        cloudy: ['☁️', 'Skyet'],
+        fog: ['🌫️', 'Tåke'],
+        lightrain: ['🌦️', 'Lett regn'],
+        rain: ['🌧️', 'Regn'],
+        heavyrain: ['🌧️', 'Kraftig regn'],
+        lightrainshowers: ['🌦️', 'Lette regnbyger'],
+        rainshowers: ['🌦️', 'Regnbyger'],
+        heavyrainshowers: ['⛈️', 'Kraftige byger'],
+        lightsleet: ['🌨️', 'Lett sludd'],
+        sleet: ['🌨️', 'Sludd'],
+        heavysleet: ['🌨️', 'Kraftig sludd'],
+        lightsnow: ['❄️', 'Lett snø'],
+        snow: ['❄️', 'Snø'],
+        heavysnow: ['❄️', 'Kraftig snø'],
+        snowshowers: ['❄️', 'Snøbyger'],
+        thunderstorm: ['⛈️', 'Tordenvær']
+      };
+      for (const [k, [icon, text]] of Object.entries(map)) {
+        if (base === k || base.includes(k)) return { icon, text };
+      }
+      if (base.includes('rain')) return { icon: '🌧️', text: 'Regn' };
+      if (base.includes('snow')) return { icon: '❄️', text: 'Snø' };
+      if (base.includes('sleet')) return { icon: '🌨️', text: 'Sludd' };
+      if (base.includes('thunder')) return { icon: '⛈️', text: 'Torden' };
+      return { icon: '☁️', text: 'Skyet' };
+    }
+
+    function windDirLabel(deg) {
+      if (typeof deg !== 'number') return '—';
+      const dirs = ['N', 'NØ', 'Ø', 'SØ', 'S', 'SV', 'V', 'NV'];
+      return dirs[Math.round(((deg % 360) / 45)) % 8];
+    }
+
+    async function fetchYrWeather(latDeg, lonDeg) {
+      // MET API rule: round to max 4 decimals
+      const lat = Math.round(latDeg * 10000) / 10000;
+      const lon = Math.round(lonDeg * 10000) / 10000;
+      const key = `${lat},${lon}`;
+      const cached = yrCache.get(key);
+      if (cached && (Date.now() - cached.ts) < YR_CACHE_TTL_MS) return cached.data;
+
+      const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`MET HTTP ${res.status}`);
+      const json = await res.json();
+      yrCache.set(key, { ts: Date.now(), data: json });
+      return json;
+    }
+
+    function renderYrWeatherHtml(json) {
+      const series = json?.properties?.timeseries;
+      if (!series || !series.length) return '<p class="text-rose-400">Ingen værdata funnet for dette punktet.</p>';
+      const now = series[0];
+      const inst = now.data?.instant?.details || {};
+      const next1 = now.data?.next_1_hours || now.data?.next_6_hours || {};
+      const sym = yrSymbolMeta(next1?.summary?.symbol_code);
+      const temp = typeof inst.air_temperature === 'number' ? `${inst.air_temperature.toFixed(1)} °C` : '—';
+      const windSpd = typeof inst.wind_speed === 'number' ? `${inst.wind_speed.toFixed(1)} m/s` : '—';
+      const windDir = windDirLabel(inst.wind_from_direction);
+      const press = typeof inst.air_pressure_at_sea_level === 'number' ? `${Math.round(inst.air_pressure_at_sea_level)} hPa` : '—';
+      const precip = typeof next1?.details?.precipitation_amount === 'number' ? `${next1.details.precipitation_amount.toFixed(1)} mm` : '0.0 mm';
+
+      const hourly = series.slice(1, 7).map(item => {
+        const hh = new Date(item.time).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+        const s = yrSymbolMeta((item.data?.next_1_hours || item.data?.next_6_hours)?.summary?.symbol_code);
+        const t = item.data?.instant?.details?.air_temperature;
+        return `<div class="rounded-lg bg-slate-900/70 border border-slate-700/50 px-2 py-1 text-center">
+          <div class="text-[10px] text-slate-400">${hh}</div>
+          <div class="text-sm leading-tight">${s.icon}</div>
+          <div class="text-[11px] font-bold text-slate-100">${typeof t === 'number' ? Math.round(t) + '°' : '—'}</div>
+        </div>`;
+      }).join('');
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl leading-none">${sym.icon}</span>
+            <div>
+              <p class="font-bold text-sm text-slate-100">${temp} · ${sym.text}</p>
+              <p class="text-[11px] text-sec">Vind: <strong class="text-emerald-300">${windSpd} (${windDir})</strong> · Trykk: <strong>${press}</strong> · Nedbør (1t): <strong>${precip}</strong></p>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-6 gap-1.5 pt-1">${hourly}</div>
+        <p class="text-[10px] text-slate-400">Kilde: Meteorologisk institutt (Yr.no) · Sanntidsprognose</p>
+      `;
+    }
+
+    async function loadYrForModal(latDeg, lonDeg) {
+      const contentEl = document.getElementById('modal-yr-content');
+      const btnEl = document.getElementById('modal-yr-btn');
+      if (!contentEl) return;
+      contentEl.innerHTML = '<p class="text-sky-300 animate-pulse">Henter ferskt vær fra Yr / Meteorologisk institutt…</p>';
+      if (btnEl) btnEl.classList.add('hidden');
+      try {
+        const data = await fetchYrWeather(latDeg, lonDeg);
+        contentEl.innerHTML = renderYrWeatherHtml(data);
+      } catch (err) {
+        contentEl.innerHTML = '<p class="text-rose-400">Kunne ikke hente Yr-data akkurat nå (nettverk eller kvote).</p>';
+        if (btnEl) { btnEl.textContent = 'Prøv igjen'; btnEl.classList.remove('hidden'); }
+      }
+    }
+
+    function updateModalYrSection(latDeg, lonDeg) {
+      const contentEl = document.getElementById('modal-yr-content');
+      const btnEl = document.getElementById('modal-yr-btn');
+      if (!contentEl || !btnEl) return;
+      btnEl.onclick = () => loadYrForModal(latDeg, lonDeg);
+      if (isNorwayArea(latDeg, lonDeg)) {
+        loadYrForModal(latDeg, lonDeg);
+      } else {
+        btnEl.textContent = 'Hent fra Yr';
+        btnEl.classList.remove('hidden');
+        contentEl.textContent = 'Klikk «Hent fra Yr» for å se sanntidsvær for dette stedet (hentes automatisk i Norge).';
+      }
+    }
+
+    async function loadNorwayYrOverlay() {
+      await Promise.all(NORWAY_YR_CITIES.map(async city => {
+        if (yrCityData.has(city.name) && (Date.now() - yrCityData.get(city.name).ts) < YR_CACHE_TTL_MS) return;
+        try {
+          const json = await fetchYrWeather(city.lat, city.lon);
+          const now = json?.properties?.timeseries?.[0];
+          if (!now) return;
+          const inst = now.data?.instant?.details || {};
+          const next1 = now.data?.next_1_hours || now.data?.next_6_hours || {};
+          const sym = yrSymbolMeta(next1?.summary?.symbol_code);
+          yrCityData.set(city.name, {
+            ts: Date.now(),
+            temp: inst.air_temperature,
+            windSpd: inst.wind_speed,
+            windDir: windDirLabel(inst.wind_from_direction),
+            icon: sym.icon
+          });
+        } catch (e) { /* skip failed city quietly */ }
+      }));
     }
 
     function drawModalChart(hoverIdx = -1) {
@@ -1563,6 +1750,32 @@
         }
       });
 
+      // Live Yr weather badges over Norway when enabled
+      if (state.yrOn) {
+        ctx.font = 'bold 11px Inter, sans-serif';
+        NORWAY_YR_CITIES.forEach(city => {
+          const p = project(city.lon * Math.PI / 180, city.lat * Math.PI / 180, cx, cy, R);
+          if (!p.visible || p.z < 0.25) return;
+          const w = yrCityData.get(city.name);
+          const lbl = w
+            ? `${w.icon} ${city.name} ${typeof w.temp === 'number' ? Math.round(w.temp) + '°' : ''} · ${typeof w.windSpd === 'number' ? Math.round(w.windSpd) + 'm/s ' + w.windDir : ''}`
+            : `⏳ ${city.name}`;
+          const tw = ctx.measureText(lbl).width + 14;
+          const th = 22;
+          const x1 = p.x - tw / 2, y1 = p.y - th / 2, x2 = p.x + tw / 2, y2 = p.y + th / 2;
+          if (!canPlaceLabel(x1, y1, x2, y2, 4)) return;
+
+          ctx.fillStyle = 'rgba(8, 47, 73, 0.92)';
+          ctx.beginPath(); ctx.roundRect(x1, y1, tw, th, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, p.x, p.y);
+        });
+      }
+
       // World Capitals (shown on zoom >= 1.55 with shared collision avoidance; click for local weather popup)
       if (state.zoom >= 1.55 && WORLD_CAPITALS.length) {
         ctx.save();
@@ -2263,7 +2476,8 @@
         precip: [state.precipOn, '☁️ Skyer', 'bg-sky-600/85 border-sky-400/60'],
         jet: [state.jetOn, '✈️ Jet', 'bg-fuchsia-600/85 border-fuchsia-400/60'],
         zones: [state.zonesOn, '🗺️ Soner', 'bg-amber-600/85 border-amber-400/60'],
-        pressure: [state.pressureOn, '🔵 H/L', 'bg-blue-600/85 border-blue-400/60']
+        pressure: [state.pressureOn, '🔵 H/L', 'bg-blue-600/85 border-blue-400/60'],
+        yr: [state.yrOn, '🌤️ Yr-vær i Norge', 'bg-sky-600/85 border-sky-400/60']
       };
       document.querySelectorAll('.fs-layer-btn').forEach(b => {
         const [on, label, activeCls] = map[b.dataset.layer];
@@ -2286,7 +2500,8 @@
           precip: 'toggle-precip',
           jet: 'toggle-jet',
           zones: 'toggle-zones',
-          pressure: 'toggle-pressure'
+          pressure: 'toggle-pressure',
+          yr: 'toggle-yr'
         };
         document.getElementById(idMap[b.dataset.layer])?.click();
         syncFullscreenLayerUI();
@@ -2363,6 +2578,26 @@
       btnPressure.className = state.pressureOn
         ? 'px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold shrink-0 transition-colors'
         : 'px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors';
+    });
+
+    const btnYr = document.getElementById('toggle-yr');
+    btnYr?.addEventListener('click', () => {
+      state.yrOn = !state.yrOn;
+      btnYr.textContent = state.yrOn ? 'PÅ' : 'AV';
+      btnYr.className = state.yrOn
+        ? 'px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold shrink-0 transition-colors'
+        : 'px-3 py-1.5 rounded-lg elevated-surface border text-sec font-semibold shrink-0 transition-colors';
+      if (state.yrOn) {
+        loadNorwayYrOverlay();
+        if (state.zoom < 1.8) {
+          state.autoSpin = false;
+          state.targetLon = 11 * Math.PI / 180;
+          state.targetLat = 63.5 * Math.PI / 180;
+          state.targetZoom = 2.3;
+          btnSpin.textContent = '⏸ Rotasjon: AV';
+          btnSpin.className = 'elevated-surface border px-2.5 py-1.5 rounded-lg text-sec font-semibold hover:border-emerald-500/50 transition-colors';
+        }
+      }
     });
 
     const btnClickMode = document.getElementById('btn-click-mode');
