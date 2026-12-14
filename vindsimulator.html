@@ -1230,8 +1230,8 @@
       let color = '#fbbf24';
       let strength = 2; // 1 = svak, 2 = moderat/frisk, 3 = sterk vind
 
-      // Gentle Rossby wave undulation along mid-latitude / polar front for realistic Ventusky-style flow
-      const wave = Math.sin((lonDeg * Math.PI / 180) * 3 + state.t * 0.15) * 0.18;
+      // Gentle Rossby wave undulation along mid-latitude / polar front (only when Coriolis is ON)
+      const wave = coriolisOn ? Math.sin((lonDeg * Math.PI / 180) * 3 + state.t * 0.15) * 0.18 : 0;
 
       if (absRel < 30) {
         // Hadley cell: air moves toward ITCZ along surface
@@ -1840,13 +1840,22 @@
         const vel = getWindVelocity(latDeg, state.coriolisOn, state.seasonOffset, lonDeg);
 
         if (spd > 0) {
+          const prevRel = latDeg - state.seasonOffset * 10;
           wp.lon += vel.dLon * 0.0044 * spd;
           wp.lat += vel.dLat * 0.0034 * spd;
           wp.life += 0.0055 * spd;
 
-          wp.trail.push({ lon: wp.lon, lat: wp.lat });
-          const maxTrail = vel.strength === 3 ? 26 : vel.strength === 2 ? 19 : 13;
-          if (wp.trail.length > maxTrail) wp.trail.shift();
+          // Respawn cleanly when converging at ITCZ (0°) or Polar Front (60°) so air doesn't ping-pong
+          const newRel = (wp.lat * 180 / Math.PI) - state.seasonOffset * 10;
+          const crossedITCZ = (prevRel > 0 && newRel <= 0) || (prevRel < 0 && newRel >= 0);
+          const crossedPolar = (Math.abs(prevRel) < 60 && Math.abs(newRel) >= 60) || (Math.abs(prevRel) > 60 && Math.abs(newRel) <= 60);
+          if (crossedITCZ || crossedPolar) {
+            wp.life = (wp.maxLife || 1) + 1;
+          } else {
+            wp.trail.push({ lon: wp.lon, lat: wp.lat });
+            const maxTrail = vel.strength === 3 ? 26 : vel.strength === 2 ? 19 : 13;
+            if (wp.trail.length > maxTrail) wp.trail.shift();
+          }
         }
 
         if (wp.life > (wp.maxLife || 1) || Math.abs(wp.lat) > 1.48) {
@@ -1902,7 +1911,8 @@
           ctx.globalAlpha = fade * 0.92;
           tipIndices.forEach(ti => {
             const head = visPts[ti];
-            const prev = visPts[Math.max(0, ti - 1)];
+            const prev = visPts[Math.max(0, ti - 2)];
+            if (Math.hypot(head.x - prev.x, head.y - prev.y) < 0.8) return;
             const ang = Math.atan2(head.y - prev.y, head.x - prev.x);
             ctx.beginPath();
             ctx.moveTo(head.x + Math.cos(ang) * 2, head.y + Math.sin(ang) * 2);
